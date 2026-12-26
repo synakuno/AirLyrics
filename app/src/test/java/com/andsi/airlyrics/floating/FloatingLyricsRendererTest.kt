@@ -204,10 +204,10 @@ class FloatingLyricsRendererTest {
         // Exercise the render cache directly: the LRC parser deduplicates identical translations.
         val render = FloatingLyricsRenderer::class.java.getDeclaredMethod(
             "wordByWordLineSpan", WordByWordLine::class.java, String::class.java,
-            Long::class.javaPrimitiveType, List::class.java,
+            Long::class.javaPrimitiveType, List::class.java, Int::class.javaPrimitiveType,
         ).apply { isAccessible = true }
         fun timing(segments: List<WordByWordSegment>): SpicyTiming {
-            val text = render.invoke(renderer, line, "Hello", 1_500L, segments) as Spanned
+            val text = render.invoke(renderer, line, "Hello", 1_500L, segments, Color.MAGENTA) as Spanned
             return text.getSpans(0, text.length, SpicyLyricsSpan::class.java).single().timing
         }
         assertEquals(1_000L, timing(line.segments).startMs)
