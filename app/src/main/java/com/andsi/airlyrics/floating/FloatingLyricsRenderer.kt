@@ -8,7 +8,10 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
+import android.text.Layout
 import android.text.style.AbsoluteSizeSpan
+import android.text.style.AlignmentSpan
+import android.text.style.RelativeSizeSpan
 import com.andsi.airlyrics.core.model.LyricsAttribution
 import com.andsi.airlyrics.core.model.displayText
 import com.andsi.airlyrics.lyrics.LyricsAccess
@@ -18,8 +21,12 @@ import androidx.core.graphics.ColorUtils
 import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import com.andsi.airlyrics.lyrics.display.LineLyricsDisplayFormatter
+import com.andsi.airlyrics.lyrics.display.VoiceLayout
+import com.andsi.airlyrics.lyrics.display.VoiceSide
+import com.andsi.airlyrics.lyrics.display.VoiceStyle
 import com.andsi.airlyrics.lyrics.display.conversionSegments
 import com.andsi.airlyrics.lyrics.display.mapDisplaySegments
+import com.andsi.airlyrics.lyrics.display.romajiFor
 import com.andsi.airlyrics.lyrics.parser.LrcLine
 import com.andsi.airlyrics.core.text.ChineseText
 import com.andsi.airlyrics.core.text.LyricsDisplayPolicy
@@ -29,6 +36,7 @@ import com.andsi.airlyrics.core.model.LyricsScriptPreference
 import com.andsi.airlyrics.core.model.LyricsLineDisplayMode
 import com.andsi.airlyrics.core.model.LyricsInterludeSettings
 import com.andsi.airlyrics.core.model.LyricsSwitchAnimationMode
+import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.model.WordByWordAnimationMode
 import com.andsi.airlyrics.core.model.LyricsGlowStyle
 import com.andsi.airlyrics.design.tokens.AirUiTokens
@@ -39,6 +47,8 @@ internal enum class ParsedLyricsAvailability {
     AVAILABLE,
     EMPTY
 }
+
+private const val VOICE_NAME_SCALE = .55f
 
 internal class FloatingLyricsRenderer(
     private val textViewProvider: () -> TextView?,
@@ -55,6 +65,8 @@ internal class FloatingLyricsRenderer(
     private val glowStyleProvider: () -> LyricsGlowStyle = { LyricsGlowStyle() },
     private val hideUnsungWordsProvider: () -> Boolean = { false },
     private val interludeSettingsProvider: () -> LyricsInterludeSettings = { LyricsInterludeSettings() },
+    private val voiceSettingsProvider: () -> LyricsVoiceSettings = { LyricsVoiceSettings() },
+    private val everyoneLabelProvider: () -> String = { "" },
 ) {
     private var access: LyricsAccess? = null
     private var attribution: LyricsAttribution? = null
@@ -93,6 +105,7 @@ internal class FloatingLyricsRenderer(
     private var currentPlainLines: List<LrcLine> = emptyList()
     private var backgroundLines: List<WordByWordLine> = emptyList()
     private var currentWordByWordLines: List<WordByWordLine> = emptyList()
+    private var voiceLayout = VoiceLayout.NONE
     private var interludes: List<LyricsInterlude> = emptyList()
     private var displayedInterlude: LyricsInterlude? = null
     private var lyricsOffsetMs: Long = 0L
@@ -160,6 +173,7 @@ internal class FloatingLyricsRenderer(
     private fun clearTimeline() {
         currentPlainLines = emptyList()
         currentWordByWordLines = emptyList()
+        voiceLayout = VoiceLayout.NONE
         backgroundLines = emptyList()
         interludes = emptyList()
         displayedInterlude = null
@@ -196,6 +210,7 @@ internal class FloatingLyricsRenderer(
         if (expireIfNeeded()) return ParsedLyricsAvailability.EMPTY
         currentPlainLines = LrcParser.parseWithTranslation(lineLrc, translatedLrc)
         currentWordByWordLines = wordByWordLines.filterNot { it.isBackground }
+        voiceLayout = VoiceLayout.of(currentWordByWordLines)
         backgroundLines = wordByWordLines.filter { it.isBackground }
         currentMessage = emptyText
         if (!hasRenderableLyrics()) {
@@ -435,6 +450,11 @@ internal class FloatingLyricsRenderer(
 
             val isCurrent = index == currentIndex
             val wordByWordLine = if (isCurrent) findWordByWordLineForPlainLine(line, positionMs) else null
+            val voicedLine = wordByWordLine ?: findSimultaneousWordByWordLine(line)
+            val voice = voicedLine?.let(::voiceStyleOf)
+            val highlight = voiceHighlightColor(voice)
+            val rows = mutableListOf<CharSequence>()
+            if (isCurrent && voicedLine != null) voiceNameRow(voicedLine, voice)?.let { rows += it }
 
             val rendered = LyricsDisplayPolicy.render(
                 contentMode, original, translation, scriptPreferenceProvider(),
@@ -443,13 +463,17 @@ internal class FloatingLyricsRenderer(
                 (rendered.secondary == null && rendered.primary != original)
             rendered.forEachDisplayPart { partIndex, part ->
                 val isTranslation = partIndex == 1 || showsTranslationOnly
-                renderedLines += when {
+                rows += when {
                     wordByWordLine == null -> part
-                    !isTranslation -> wordByWordLineSpan(wordByWordLine, part, positionMs)
+                    !isTranslation -> wordByWordLineSpan(wordByWordLine, part, positionMs, highlightColor = highlight)
                     wordByWordLine.translatedSegments.isEmpty() -> part
-                    else -> wordByWordLineSpan(wordByWordLine, part, positionMs, wordByWordLine.translatedSegments)
+                    else -> wordByWordLineSpan(
+                        wordByWordLine, part, positionMs, wordByWordLine.translatedSegments, highlight,
+                    )
                 }
+                if (isCurrent && !isTranslation && voicedLine != null) romajiRow(voicedLine, part)?.let { rows += it }
             }
+            if (rows.isNotEmpty()) renderedLines += voiceBlock(rows, voice)
         }
 
         if (renderedLines.isEmpty()) {
@@ -495,13 +519,7 @@ internal class FloatingLyricsRenderer(
         // the timestamp is the stronger identity than a long-text comparison. Keep a narrow
         // timestamp fallback so long lines do not lose karaoke rendering while still avoiding a
         // neighboring line accidentally matching.
-        currentWordByWordLines
-            .filter { kotlin.math.abs(it.startMs - plainLine.timeMs) <= 120L }
-            .minByOrNull { kotlin.math.abs(it.startMs - plainLine.timeMs) }
-            ?.takeIf { candidate ->
-                isTextCompatible(plainLine.text, wordByWordOriginalText(candidate))
-            }
-            ?.let { return it }
+        findSimultaneousWordByWordLine(plainLine)?.let { return it }
 
         val aroundPosition = currentWordByWordLines
             .filter { positionMs in (it.startMs - 350L)..(it.endMs + 700L) }
@@ -510,6 +528,55 @@ internal class FloatingLyricsRenderer(
 
         return currentWordByWordLines.bestCompatible(maxDistanceMs = 1_500L)
     }
+
+    private fun findSimultaneousWordByWordLine(plainLine: LrcLine): WordByWordLine? =
+        currentWordByWordLines
+            .filter { kotlin.math.abs(it.startMs - plainLine.timeMs) <= 120L }
+            .minByOrNull { kotlin.math.abs(it.startMs - plainLine.timeMs) }
+            ?.takeIf { isTextCompatible(plainLine.text, wordByWordOriginalText(it)) }
+
+    private fun voiceStyleOf(line: WordByWordLine): VoiceStyle? =
+        if (voiceSettingsProvider().separateVoices) voiceLayout.styleOf(line) else null
+
+    private fun voiceHighlightColor(voice: VoiceStyle?): Int {
+        val highlight = wordByWordHighlightColorProvider()
+        return if (voice == null) highlight
+        else ColorUtils.setAlphaComponent(voice.rgb(highlight), Color.alpha(highlight))
+    }
+
+    private fun voiceNameRow(line: WordByWordLine, voice: VoiceStyle?): CharSequence? {
+        if (voice == null || !voiceSettingsProvider().showVoiceNames || !voiceLayout.opensVoice(line)) return null
+        val name = (if (voice.isEveryone) everyoneLabelProvider() else voice.name).trim()
+        return if (name.isEmpty()) null else smallRow(name, VOICE_NAME_SCALE, voiceHighlightColor(voice))
+    }
+
+    private fun romajiRow(line: WordByWordLine, original: String): CharSequence? {
+        val settings = voiceSettingsProvider()
+        if (!settings.showRomaji) return null
+        return line.romajiFor(original)?.let { smallRow(it, settings.romajiSize.scale, color = null) }
+    }
+
+    private fun smallRow(text: String, scale: Float, color: Int?): CharSequence = SpannableString(text).apply {
+        setSpan(RelativeSizeSpan(scale), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (color != null) setSpan(ForegroundColorSpan(color), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    /** Joins the rows of one lyric line and sends them to the singer's side of the window. */
+    private fun voiceBlock(rows: List<CharSequence>, voice: VoiceStyle?): CharSequence =
+        SpannableStringBuilder().apply {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) append('\n')
+                append(row)
+            }
+            if (voice != null && isNotEmpty()) {
+                val alignment = when (voice.side) {
+                    VoiceSide.START -> Layout.Alignment.ALIGN_NORMAL
+                    VoiceSide.CENTER -> Layout.Alignment.ALIGN_CENTER
+                    VoiceSide.END -> Layout.Alignment.ALIGN_OPPOSITE
+                }
+                setSpan(AlignmentSpan.Standard(alignment), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
 
     private fun renderWordByWordOnlyAtIndex(index: Int, positionMs: Long): CharSequence {
         if (contentModeProvider() == LyricsContentDisplayMode.TRANSLATION_ONLY) {
@@ -521,10 +588,20 @@ internal class FloatingLyricsRenderer(
             val original = wordByWordOriginalText(wordByWordLine)
             if (original.isBlank()) {
                 null
-            } else if (visibleIndex == index) {
-                wordByWordLineSpan(wordByWordLine, original, positionMs)
             } else {
-                original
+                val voice = voiceStyleOf(wordByWordLine)
+                voiceBlock(
+                    if (visibleIndex == index) {
+                        listOfNotNull(
+                            voiceNameRow(wordByWordLine, voice),
+                            wordByWordLineSpan(
+                                wordByWordLine, original, positionMs, highlightColor = voiceHighlightColor(voice),
+                            ),
+                            romajiRow(wordByWordLine, original),
+                        )
+                    } else listOf(original),
+                    voice,
+                )
             }
         }
 
@@ -553,6 +630,7 @@ internal class FloatingLyricsRenderer(
         displayText: String,
         positionMs: Long,
         displaySegments: List<WordByWordSegment> = wordByWordLine.segments,
+        highlightColor: Int = wordByWordHighlightColorProvider(),
     ): CharSequence {
         val text = displayText.trim()
         if (text.isBlank() || wordByWordLine.isLineOnly) return text
@@ -578,11 +656,10 @@ internal class FloatingLyricsRenderer(
         val hideUnsungWords = hideUnsungWordsProvider()
         val mode = wordAnimationModeForView()
         if (mode != WordByWordAnimationMode.CLASSIC) {
-            val color = wordByWordHighlightColorProvider()
-            val key = WordAnimationCacheKey(wordByWordLine, text, segments, color, hideUnsungWords, mode)
+            val key = WordAnimationCacheKey(wordByWordLine, text, segments, highlightColor, hideUnsungWords, mode)
             wordAnimationTextCache[key]?.let { return it }
             val animated = SpannableString(text)
-            if (animated.addWordAnimationSpans(wordByWordLine, text, color, mode, hideUnsungWords, segments)) {
+            if (animated.addWordAnimationSpans(wordByWordLine, text, highlightColor, mode, hideUnsungWords, segments)) {
                 wordAnimationTextCache[key] = animated
                 return animated
             }
@@ -592,7 +669,6 @@ internal class FloatingLyricsRenderer(
         )
         val span = SpannableString(text)
         if (progress.completedEnd > 0 || progress.hasActiveCharacter) {
-            val highlightColor = wordByWordHighlightColorProvider()
             if (progress.completedEnd > 0) {
                 span.setSpan(
                     ForegroundColorSpan(highlightColor),
@@ -621,7 +697,7 @@ internal class FloatingLyricsRenderer(
             span.addWordAnimationSpans(
                 wordByWordLine,
                 text,
-                wordByWordHighlightColorProvider(),
+                highlightColor,
                 WordByWordAnimationMode.CLASSIC,
                 hideUnsungWords,
                 segments,
@@ -764,6 +840,13 @@ internal class FloatingLyricsRenderer(
         val nextHalos = next.getSpans(0, next.length, SpicyLyricsSpan::class.java)
         if (!sameSpans(current, currentHalos, next, nextHalos, ::sameWordAnimationSpan)) return false
 
+        val currentSizes = current.getSpans(0, next.length, RelativeSizeSpan::class.java)
+        val nextSizes = next.getSpans(0, next.length, RelativeSizeSpan::class.java)
+        if (!sameSpans(current, currentSizes, next, nextSizes) { a, b -> a.sizeChange == b.sizeChange }) return false
+        val currentSides = current.getSpans(0, next.length, AlignmentSpan.Standard::class.java)
+        val nextSides = next.getSpans(0, next.length, AlignmentSpan.Standard::class.java)
+        if (!sameSpans(current, currentSides, next, nextSides) { a, b -> a.alignment == b.alignment }) return false
+
         val currentColors = current.getSpans(0, next.length, ForegroundColorSpan::class.java)
         val nextColors = next.getSpans(0, next.length, ForegroundColorSpan::class.java)
         if (!sameSpans(current, currentColors, next, nextColors) { a, b -> a.foregroundColor == b.foregroundColor }) {
@@ -776,7 +859,10 @@ internal class FloatingLyricsRenderer(
     }
 
     private fun Spanned.hasRecolorableStyles(): Boolean =
-        getSpans(0, length, Any::class.java).all { it is ForegroundColorSpan || (it is SpicyLyricsSpan && it.haloOnly) }
+        getSpans(0, length, Any::class.java).all {
+            it is ForegroundColorSpan || it is RelativeSizeSpan || it is AlignmentSpan.Standard ||
+                (it is SpicyLyricsSpan && it.haloOnly)
+        }
 
     private fun sameWordAnimationSpan(a: SpicyLyricsSpan, b: SpicyLyricsSpan): Boolean =
         a.timing == b.timing && a.highlight == b.highlight &&

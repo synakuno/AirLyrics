@@ -1,5 +1,7 @@
 package com.andsi.airlyrics.lyrics.parser
 
+import com.andsi.airlyrics.lyrics.LyricVoice
+
 internal enum class TtmlTimingMode {
     UNSPECIFIED,
     LINE,
@@ -9,6 +11,7 @@ internal enum class TtmlTimingMode {
 internal data class ParsedTtmlDocument(
     val lines: List<ParsedTtmlLine>,
     val timingMode: TtmlTimingMode = TtmlTimingMode.UNSPECIFIED,
+    val voices: Map<String, LyricVoice> = emptyMap(),
 )
 
 internal data class ParsedTtmlLine(
@@ -18,6 +21,8 @@ internal data class ParsedTtmlLine(
     val segments: List<ParsedTtmlSegment> = emptyList(),
     val translations: List<String> = emptyList(),
     val key: String? = null,
+    val romanization: String = "",
+    val agentId: String? = null,
 )
 
 internal data class ParsedTtmlSegment(

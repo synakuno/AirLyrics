@@ -13,6 +13,8 @@ import com.andsi.airlyrics.core.model.MusixmatchTranslation
 import com.andsi.airlyrics.core.model.WordLyricsSource
 import com.andsi.airlyrics.core.model.LyricsSettings
 import com.andsi.airlyrics.core.model.LyricsInterludeSettings
+import com.andsi.airlyrics.core.model.LyricsRomajiSize
+import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.prefs.PreferenceStore
 import com.andsi.airlyrics.core.prefs.prefs
 
@@ -33,6 +35,10 @@ object LyricsSettingsStore {
     private const val KEY_LINE_DISPLAY_MODE = "line_display_mode"
     private const val KEY_WORD_BY_WORD_ANIMATION_MODE = "word_by_word_animation_mode"
     private const val KEY_HIDE_UNSUNG_WORDS = "hide_unsung_words"
+    private const val KEY_SHOW_ROMAJI = "show_romaji"
+    private const val KEY_ROMAJI_SIZE = "romaji_size"
+    private const val KEY_SEPARATE_VOICES = "separate_voices"
+    private const val KEY_SHOW_VOICE_NAMES = "show_voice_names"
     private const val KEY_SWITCH_ANIMATION_MODE = "switch_animation_mode"
     private const val KEY_INTERLUDE_ANIMATION_ENABLED = "interlude_animation_enabled"
     private const val KEY_INTERLUDE_MINIMUM_INTERVAL_SECONDS = "interlude_minimum_interval_seconds"
@@ -177,6 +183,25 @@ object LyricsSettingsStore {
 
     fun setHideUnsungWords(context: Context, enabled: Boolean) {
         store(context).setBoolean(KEY_HIDE_UNSUNG_WORDS, enabled)
+    }
+
+    internal fun getVoiceSettings(context: Context): LyricsVoiceSettings {
+        val preferences = store(context)
+        return LyricsVoiceSettings(
+            showRomaji = preferences.getBoolean(KEY_SHOW_ROMAJI, defaultValue = true),
+            romajiSize = LyricsRomajiSize.fromKey(preferences.getString(KEY_ROMAJI_SIZE)),
+            separateVoices = preferences.getBoolean(KEY_SEPARATE_VOICES, defaultValue = true),
+            showVoiceNames = preferences.getBoolean(KEY_SHOW_VOICE_NAMES, defaultValue = true),
+        )
+    }
+
+    internal fun setVoiceSettings(context: Context, settings: LyricsVoiceSettings) {
+        store(context).edit {
+            putBoolean(KEY_SHOW_ROMAJI, settings.showRomaji)
+            putString(KEY_ROMAJI_SIZE, settings.romajiSize.key)
+            putBoolean(KEY_SEPARATE_VOICES, settings.separateVoices)
+            putBoolean(KEY_SHOW_VOICE_NAMES, settings.showVoiceNames)
+        }
     }
 
     private fun PreferenceStore.wordFetchSources(): Set<LyricsSearchSource> {

@@ -14,7 +14,9 @@ import com.andsi.airlyrics.core.model.LyricsCredit
 import com.andsi.airlyrics.lyrics.LyricsAccess
 import com.andsi.airlyrics.media.PlaybackClock
 import android.graphics.Color
+import android.text.Layout
 import android.text.Spanned
+import android.text.style.AlignmentSpan
 import android.text.style.ForegroundColorSpan
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
@@ -25,6 +27,7 @@ import com.andsi.airlyrics.core.model.LyricsScriptPreference
 import com.andsi.airlyrics.core.text.ChineseText
 import com.andsi.airlyrics.core.model.WordByWordAnimationMode
 import com.andsi.airlyrics.core.model.LyricsSwitchAnimationMode
+import com.andsi.airlyrics.lyrics.LyricVoice
 import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import org.junit.Assert.assertEquals
@@ -832,6 +835,45 @@ class FloatingLyricsRendererTest {
         override fun animateLyricsTextToRest(durationMs: Long, interpolator: TimeInterpolator) {
             animationDurations += durationMs
         }
+    }
+
+    @Test
+    fun voicesAndRomaji_getTheirOwnRowsSideAndColor() {
+        val view = TextView(context)
+        val renderer = renderer(
+            textView = view,
+            contentMode = LyricsContentDisplayMode.ORIGINAL_WITH_TRANSLATION,
+            wordByWordEnabled = true,
+        )
+        fun line(startMs: Long, text: String, romaji: String, voice: LyricVoice) = WordByWordLine(
+            startMs, startMs + 2_000L, text, listOf(WordByWordSegment(text, startMs, startMs + 500L)),
+            romanizedText = romaji, voice = voice,
+        )
+        playbackClock.update(1_900L, isPlaying = false)
+        renderer.parseAndShow(
+            lineLrc = "[00:01.00]夜 / noche\n[00:04.00]空 / cielo\n[00:07.00]空 / cielo",
+            wordByWordLines = listOf(
+                line(1_000L, "夜", "yoru", LyricVoice("v1", "Rin")),
+                line(4_000L, "空", "sora", LyricVoice("v2", "Len")),
+                line(7_000L, "空", "sora", LyricVoice("v2", "Len")),
+            ),
+            emptyText = "empty",
+        )
+        fun side() = (view.text as Spanned).getSpans(0, view.text.length, AlignmentSpan.Standard::class.java).single().alignment
+
+        assertEquals("Rin\n夜\nyoru\nnoche", view.text.toString())
+        assertEquals(Layout.Alignment.ALIGN_NORMAL, side())
+        assertTrue(view.text.highlightSpans().all { it.foregroundColor == Color.MAGENTA })
+
+        playbackClock.update(4_900L, isPlaying = false)
+        renderer.tick()
+        assertEquals("Len\n空\nsora\ncielo", view.text.toString())
+        assertEquals(Layout.Alignment.ALIGN_OPPOSITE, side())
+        assertTrue(view.text.highlightSpans().none { it.foregroundColor == Color.MAGENTA })
+
+        playbackClock.update(7_900L, isPlaying = false)
+        renderer.tick()
+        assertEquals("空\nsora\ncielo", view.text.toString())
     }
 
     private fun renderer(

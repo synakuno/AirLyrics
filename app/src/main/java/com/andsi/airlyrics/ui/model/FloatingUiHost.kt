@@ -8,6 +8,7 @@ import com.andsi.airlyrics.core.model.FloatingLyricsPreset
 import com.andsi.airlyrics.core.model.FloatingLyricsStyle
 import com.andsi.airlyrics.core.model.LyricsContentDisplayMode
 import com.andsi.airlyrics.core.model.LyricsInterludeSettings
+import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.model.LyricsScriptPreference
 import com.andsi.airlyrics.core.model.LyricsLineDisplayMode
 import com.andsi.airlyrics.core.model.LyricsSwitchAnimationMode
@@ -128,6 +129,8 @@ internal interface FloatingUiHost {
     fun setInterludeMinimumIntervalSeconds(seconds: Int)
     fun wordByWordAnimationMode(): WordByWordAnimationMode
     fun setWordByWordAnimationMode(mode: WordByWordAnimationMode)
+    fun lyricsVoiceSettings(): LyricsVoiceSettings
+    fun setLyricsVoiceSettings(settings: LyricsVoiceSettings)
     fun hideUnsungWords(): Boolean
     fun setHideUnsungWords(enabled: Boolean)
     fun wordByWordLyricsEnabled(): Boolean

@@ -1,5 +1,6 @@
 package com.andsi.airlyrics.lyrics.parser
 
+import com.andsi.airlyrics.lyrics.LyricVoice
 import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import java.util.Locale
@@ -52,6 +53,10 @@ internal fun ParsedTtmlDocument.toParsedWordByWordLyrics(): ParsedWordByWordLyri
                             endMs = segment.endMs,
                         )
                     },
+                    romanizedText = line.romanization,
+                    voice = line.agentId?.let { id ->
+                        voices[id] ?: LyricVoice(id, isGroup = id == GROUP_AGENT_ID)
+                    },
                 )
             }
     } else {
@@ -70,6 +75,9 @@ internal fun ParsedTtmlDocument.toParsedWordByWordLyrics(): ParsedWordByWordLyri
         hasTranslation = hasTranslation,
     )
 }
+
+// Apple reserves this agent for everyone singing together.
+private const val GROUP_AGENT_ID = "v1000"
 
 private fun formatTtmlLrcTime(timeMs: Long): String {
     val minutes = timeMs / 60_000L

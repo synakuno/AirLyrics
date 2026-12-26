@@ -23,6 +23,9 @@ DEFAULT_RESOURCE_CJK_ALLOWLIST = {
 
 # Input aliases and parser vocabulary are external-data contracts, not UI copy.
 CJK_LITERAL_ALLOWLIST = {
+    'app/src/main/java/com/andsi/airlyrics/lyrics/display/LyricVoices.kt': {
+        '初音ミク', '鏡音リン', '鏡音レン', '巡音ルカ',
+    },
     'app/src/main/java/com/andsi/airlyrics/i18n/lyrics/LyricsText.kt': {
         '网易云歌词', '网易云音乐',
     },

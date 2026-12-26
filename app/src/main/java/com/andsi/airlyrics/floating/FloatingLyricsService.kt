@@ -77,6 +77,8 @@ open class FloatingLyricsService : Service() {
         durationMsProvider = { currentMedia.durationMs },
         glowStyleProvider = { renderedStyle?.glow ?: FloatingLyricsStyleStore.getGlowStyle(this) },
         hideUnsungWordsProvider = { LyricsSettingsStore.hideUnsungWords(this) },
+        voiceSettingsProvider = { LyricsSettingsStore.getVoiceSettings(this) },
+        everyoneLabelProvider = { getString(R.string.ui_voice_everyone) },
         interludeSettingsProvider = { LyricsSettingsStore.getInterludeSettings(this) },
     )
     internal val syncHandler = Handler(Looper.getMainLooper())

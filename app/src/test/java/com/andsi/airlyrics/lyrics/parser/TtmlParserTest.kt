@@ -1,5 +1,6 @@
 package com.andsi.airlyrics.lyrics.parser
 
+import com.andsi.airlyrics.lyrics.LyricVoice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -334,6 +335,35 @@ class TtmlParserTest {
         assertEquals(TtmlParseFailureReason.INVALID_TIMING, spanFailure.reason)
         assertEquals(3, bodyFailure.lineNumber)
         assertEquals(3, spanFailure.lineNumber)
+    }
+
+    @Test
+    fun parse_keepsRomanizationAndSingers() {
+        val document = parseSuccess(
+            """
+            <tt xmlns="http://www.w3.org/ns/ttml"
+                xmlns:ttm="http://www.w3.org/ns/ttml#metadata"
+                xmlns:itunes="http://music.apple.com/lyric-ttml-internal"
+                itunes:timing="Word">
+                <head><metadata>
+                    <ttm:agent type="person" xml:id="v1"><ttm:name type="full">Rin</ttm:name></ttm:agent>
+                    <ttm:agent type="group" xml:id="v1000"/>
+                </metadata></head>
+                <body><div>
+                    <p begin="1s" end="3s" ttm:agent="v1"><span begin="1s" end="2s">夜</span><span ttm:role="x-translation" xml:lang="es">noche</span><span ttm:role="x-roman">yoru</span></p>
+                    <p begin="4s" end="6s" ttm:agent="v1000"><span begin="4s" end="5s">空</span></p>
+                </div></body>
+            </tt>
+            """.trimIndent(),
+        )
+        val lines = document.toParsedWordByWordLyrics().wordByWordLines
+
+        assertEquals("夜", lines[0].text)
+        assertEquals("yoru", lines[0].romanizedText)
+        assertEquals(listOf("noche"), document.lines[0].translations)
+        assertEquals(LyricVoice("v1", "Rin"), lines[0].voice)
+        assertEquals("", lines[1].romanizedText)
+        assertEquals(LyricVoice("v1000", isGroup = true), lines[1].voice)
     }
 
     private fun parseSuccess(ttml: String): ParsedTtmlDocument {

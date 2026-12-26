@@ -34,6 +34,24 @@ enum class MusixmatchTranslation(val languageCode: String?) {
     APP(null), OFF(""), CHINESE("zh"), ENGLISH("en"), SPANISH("es")
 }
 
+/** Romaji and singer details that only some lyric files carry. */
+internal data class LyricsVoiceSettings(
+    val showRomaji: Boolean = true,
+    val romajiSize: LyricsRomajiSize = LyricsRomajiSize.MEDIUM,
+    val separateVoices: Boolean = true,
+    val showVoiceNames: Boolean = true,
+)
+
+internal enum class LyricsRomajiSize(val key: String, val scale: Float) {
+    SMALL("small", .5f),
+    MEDIUM("medium", .65f),
+    LARGE("large", .85f);
+
+    companion object {
+        fun fromKey(key: String?): LyricsRomajiSize = entries.firstOrNull { it.key == key } ?: MEDIUM
+    }
+}
+
 internal data class LyricsInterludeSettings(
     val enabled: Boolean = false,
     val minimumIntervalSeconds: Int = DEFAULT_INTERVAL_SECONDS,

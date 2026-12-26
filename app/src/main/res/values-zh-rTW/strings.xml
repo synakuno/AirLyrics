@@ -1,7 +1,7 @@
 <resources>
     <string name="ui_expand_text">展開文字</string>
     <string name="ui_collapse_text">收合文字</string>
-    <string name="app_name">AirLyrics</string>
+    <string name="app_name">AirLyrics Voces</string>
     <string name="local_source_cache_provider">本機快取 · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">格式錯誤：第 %1$s%2$s 行\n\n行時間 [00:12.34] · 字詞時間 &lt;00:12.34&gt;；翻譯行只需行時間</string>
     <string name="lyrics_lookup_failed">%1$s 搜尋失敗</string>
@@ -518,6 +518,14 @@
     <string name="ui_batch_export_restricted">不支援匯出</string>
     <string name="ui_word_animation">樣式</string>
     <string name="ui_hide_unsung_words">隱藏未唱到的字</string>
+    <string name="ui_show_romaji">顯示羅馬音</string>
+    <string name="ui_romaji_size">羅馬音大小</string>
+    <string name="ui_romaji_size_small">小</string>
+    <string name="ui_romaji_size_medium">中</string>
+    <string name="ui_romaji_size_large">大</string>
+    <string name="ui_separate_voices">區分演唱者</string>
+    <string name="ui_show_voice_names">顯示演唱者名字</string>
+    <string name="ui_voice_everyone">合唱</string>
     <string name="ui_animation_classic">經典</string>
     <string name="ui_animation_spicy">Spicy</string>
     <string name="ui_animation_scale_pop_in">彈出</string>

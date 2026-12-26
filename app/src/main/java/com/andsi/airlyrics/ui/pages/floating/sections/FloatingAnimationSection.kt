@@ -27,6 +27,8 @@ import com.andsi.airlyrics.ui.pages.floating.FloatingPanelNavigation
 import com.andsi.airlyrics.ui.pages.floating.FloatingColorPanelContent
 import com.andsi.airlyrics.core.color.AirColorUtils
 import com.andsi.airlyrics.core.model.FloatingLyricsStyle
+import com.andsi.airlyrics.core.model.LyricsRomajiSize
+import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import android.graphics.Color
 import com.andsi.airlyrics.ui.pages.floating.floatingSectionTitle
 import com.andsi.airlyrics.ui.pages.floating.openPanel
@@ -180,16 +182,64 @@ private fun FloatingPageScope.addWordAnimationControls(panel: LinearLayout) = wi
     }.apply {
         isVisible = enabled
     }
+    val voiceControls = voiceControls().apply { isVisible = enabled }
     panel.addView(
         panelSwitch(host, getString(R.string.ui_enable), enabled) { checked ->
             styleRow.beginFloatingPanelChange()
             styleRow.isVisible = checked
             hideUnsung.isVisible = checked
+            voiceControls.isVisible = checked
             applyWordByWordLyricsChanged(checked)
         },
     )
     panel.addView(styleRow)
     panel.addView(hideUnsung)
+    panel.addView(voiceControls)
+}
+
+private fun FloatingPageScope.voiceControls(): LinearLayout = with(host) {
+    fun change(update: (LyricsVoiceSettings) -> LyricsVoiceSettings) {
+        setLyricsVoiceSettings(update(lyricsVoiceSettings()))
+        applyLyricsDisplaySettingsChanged()
+    }
+    val settings = lyricsVoiceSettings()
+    val sizes = LyricsRomajiSize.entries
+    val sizeRow = panelChoiceRow(
+        label = getText(R.string.ui_romaji_size),
+        options = sizes.map { size ->
+            getString(
+                when (size) {
+                    LyricsRomajiSize.SMALL -> R.string.ui_romaji_size_small
+                    LyricsRomajiSize.MEDIUM -> R.string.ui_romaji_size_medium
+                    LyricsRomajiSize.LARGE -> R.string.ui_romaji_size_large
+                },
+            )
+        },
+        selectedIndex = sizes.indexOf(settings.romajiSize),
+    ) { index -> change { it.copy(romajiSize = sizes[index]) } }.apply { isVisible = settings.showRomaji }
+    val namesSwitch = panelSwitch(host, getString(R.string.ui_show_voice_names), settings.showVoiceNames) { checked ->
+        change { it.copy(showVoiceNames = checked) }
+    }.apply { isVisible = settings.separateVoices }
+
+    LinearLayout(host).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(
+            panelSwitch(host, getString(R.string.ui_show_romaji), settings.showRomaji) { checked ->
+                sizeRow.beginFloatingPanelChange()
+                sizeRow.isVisible = checked
+                change { it.copy(showRomaji = checked) }
+            },
+        )
+        addView(sizeRow)
+        addView(
+            panelSwitch(host, getString(R.string.ui_separate_voices), settings.separateVoices) { checked ->
+                namesSwitch.beginFloatingPanelChange()
+                namesSwitch.isVisible = checked
+                change { it.copy(separateVoices = checked) }
+            },
+        )
+        addView(namesSwitch)
+    }
 }
 
 private fun FloatingPageScope.addInterludeAnimationControls(panel: LinearLayout) = with(host) {

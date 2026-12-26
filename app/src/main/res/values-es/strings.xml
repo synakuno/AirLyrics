@@ -1,7 +1,7 @@
 <resources>
     <string name="ui_expand_text">Expandir texto</string>
     <string name="ui_collapse_text">Contraer texto</string>
-    <string name="app_name">AirLyrics</string>
+    <string name="app_name">AirLyrics Voces</string>
     <string name="local_source_cache_provider">Caché · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">Líneas inválidas: %1$s%2$s\n\nLínea [00:12.34] · palabra &lt;00:12.34&gt;; las líneas de traducción solo necesitan [00:12.34]</string>
     <string name="lyrics_lookup_failed">La búsqueda de %1$s falló</string>
@@ -522,6 +522,14 @@ TTML de tiempo por palabra:
     <string name="ui_batch_export_restricted">Exportación no disponible</string>
     <string name="ui_word_animation">Estilo</string>
     <string name="ui_hide_unsung_words">Ocultar palabras por cantar</string>
+    <string name="ui_show_romaji">Mostrar romaji</string>
+    <string name="ui_romaji_size">Tamaño del romaji</string>
+    <string name="ui_romaji_size_small">Pequeño</string>
+    <string name="ui_romaji_size_medium">Mediano</string>
+    <string name="ui_romaji_size_large">Grande</string>
+    <string name="ui_separate_voices">Separar voces</string>
+    <string name="ui_show_voice_names">Mostrar nombre de cada voz</string>
+    <string name="ui_voice_everyone">Todos</string>
     <string name="ui_animation_classic">Clásica</string>
     <string name="ui_animation_spicy">Spicy</string>
     <string name="ui_animation_scale_pop_in">Pop-in</string>

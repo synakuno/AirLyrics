@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AirLyrics</string>
+    <string name="app_name">AirLyrics Voces</string>
     <string name="local_source_cache_provider">Cache · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">Invalid lines: %1$s%2$s\n\nLine [00:12.34] · word &lt;00:12.34&gt;; translation lines need only [00:12.34]</string>
     <string name="lyrics_lookup_failed">%1$s search failed</string>
@@ -526,6 +526,14 @@ Word-timed TTML:
     <string name="ui_batch_export_restricted">Export unavailable</string>
     <string name="ui_word_animation">Style</string>
     <string name="ui_hide_unsung_words">Hide unsung words</string>
+    <string name="ui_show_romaji">Show romaji</string>
+    <string name="ui_romaji_size">Romaji size</string>
+    <string name="ui_romaji_size_small">Small</string>
+    <string name="ui_romaji_size_medium">Medium</string>
+    <string name="ui_romaji_size_large">Large</string>
+    <string name="ui_separate_voices">Separate voices</string>
+    <string name="ui_show_voice_names">Show singer names</string>
+    <string name="ui_voice_everyone">Everyone</string>
     <string name="ui_animation_classic">Classic</string>
     <string name="ui_animation_spicy">Spicy</string>
     <string name="ui_animation_scale_pop_in">Pop-in</string>

@@ -11,6 +11,7 @@ import com.andsi.airlyrics.app.interaction.toOperationTarget
 import com.andsi.airlyrics.ui.model.OperationConfirmations
 import com.andsi.airlyrics.ui.model.ReaderContent
 
+import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.model.WordByWordAnimationMode
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -458,6 +459,8 @@ internal class MainActivityUiHost(
 
     override fun wordByWordAnimationMode() = LyricsSettingsStore.getWordByWordAnimationMode(this)
     override fun setWordByWordAnimationMode(mode: WordByWordAnimationMode) = LyricsSettingsStore.setWordByWordAnimationMode(this, mode)
+    override fun lyricsVoiceSettings() = LyricsSettingsStore.getVoiceSettings(this)
+    override fun setLyricsVoiceSettings(settings: LyricsVoiceSettings) = LyricsSettingsStore.setVoiceSettings(this, settings)
     override fun hideUnsungWords() = LyricsSettingsStore.hideUnsungWords(this)
     override fun setHideUnsungWords(enabled: Boolean) = LyricsSettingsStore.setHideUnsungWords(this, enabled)
     override fun wordByWordLyricsEnabled(): Boolean = LyricsSettingsStore.isWordByWordLyricsEnabled(this)

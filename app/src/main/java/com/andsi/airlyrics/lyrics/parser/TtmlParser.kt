@@ -1,5 +1,6 @@
 package com.andsi.airlyrics.lyrics.parser
 
+import com.andsi.airlyrics.lyrics.LyricVoice
 import java.io.StringReader
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -104,6 +105,9 @@ private class TtmlContentHandler : DefaultHandler() {
     private var currentLine: MutableTtmlLine? = null
     private var currentHeadText: MutableHeadTranslation? = null
     private var currentInlineTranslation: StringBuilder? = null
+    private val voices = linkedMapOf<String, LyricVoice>()
+    private var currentAgent: MutableAgent? = null
+    private var agentNameDepth = 0
 
     private var translationsContainerDepth = 0
     private var translationTrackDepth = 0
@@ -177,6 +181,18 @@ private class TtmlContentHandler : DefaultHandler() {
         ) {
             currentHeadText = MutableHeadTranslation(attributes.attributeValue("for"))
             frame.startsHeadText = true
+        } else if (inHead && name == "agent" && currentAgent == null) {
+            val id = attributes.attributeValue("id")?.trim().orEmpty()
+            if (id.isNotEmpty()) {
+                currentAgent = MutableAgent(
+                    id = id,
+                    isGroup = attributes.attributeValue("type")?.trim().equals("group", ignoreCase = true),
+                )
+                frame.startsAgent = true
+            }
+        } else if (inHead && name == "name" && currentAgent != null) {
+            agentNameDepth++
+            frame.startsAgentName = true
         }
 
         val role = if (name == "p" || name == "span" || name == "rt") {
@@ -223,6 +239,10 @@ private class TtmlContentHandler : DefaultHandler() {
                 endMs = range.endMs,
                 key = attributes.attributeValue("key")?.trim()?.takeIf { it.isNotEmpty() },
                 sourceLine = lineNumber,
+                agentId = attributes.attributeValue("agent")
+                    ?.trim()
+                    ?.substringBefore(' ')
+                    ?.takeIf { it.isNotEmpty() },
             )
             frame.startsLine = true
         }
@@ -341,6 +361,14 @@ private class TtmlContentHandler : DefaultHandler() {
             }
         }
 
+        if (frame.startsAgentName) agentNameDepth--
+        if (frame.startsAgent) {
+            currentAgent?.let { agent ->
+                voices[agent.id] = LyricVoice(agent.id, normalizeDisplayText(agent.name), agent.isGroup)
+            }
+            currentAgent = null
+        }
+
         if (frame.startsRubyText) rubyTextDepth--
         if (frame.startsRomanization) romanizationDepth--
         if (frame.startsBackground) backgroundDepth--
@@ -395,6 +423,7 @@ private class TtmlContentHandler : DefaultHandler() {
         return ParsedTtmlDocument(
             lines = linesWithHeadTranslations,
             timingMode = effectiveTimingMode,
+            voices = voices.toMap(),
         )
     }
 
@@ -403,13 +432,18 @@ private class TtmlContentHandler : DefaultHandler() {
         val line = currentLine
         if (line != null) {
             when {
-                backgroundDepth > 0 || romanizationDepth > 0 || rubyTextDepth > 0 -> Unit
+                backgroundDepth > 0 || rubyTextDepth > 0 -> Unit
+                romanizationDepth > 0 -> if (inlineTranslationDepth == 0) line.romanization.append(text)
                 inlineTranslationDepth > 0 -> currentInlineTranslation?.append(text)
                 else -> {
                     line.text.append(text)
                     (line.activeSegment ?: line.segments.lastOrNull())?.text?.append(text)
                 }
             }
+            return
+        }
+        if (agentNameDepth > 0) {
+            currentAgent?.name?.append(text)
             return
         }
 
@@ -454,6 +488,8 @@ private class TtmlContentHandler : DefaultHandler() {
                 .distinct()
                 .toList(),
             key = line.key,
+            romanization = normalizeDisplayText(line.romanization),
+            agentId = line.agentId,
         )
         currentLine = null
     }
@@ -538,6 +574,8 @@ private data class ElementFrame(
     var startsTranslationsContainer: Boolean = false,
     var startsTranslationTrack: Boolean = false,
     var startsHeadText: Boolean = false,
+    var startsAgent: Boolean = false,
+    var startsAgentName: Boolean = false,
     var startsInlineTranslation: Boolean = false,
     var startsBackground: Boolean = false,
     var startsRomanization: Boolean = false,
@@ -554,6 +592,14 @@ private data class MutableTtmlLine(
     val segments: MutableList<MutableTtmlSegment> = mutableListOf(),
     val translations: MutableList<String> = mutableListOf(),
     var activeSegment: MutableTtmlSegment? = null,
+    val romanization: StringBuilder = StringBuilder(),
+    val agentId: String? = null,
+)
+
+private data class MutableAgent(
+    val id: String,
+    val isGroup: Boolean,
+    val name: StringBuilder = StringBuilder(),
 )
 
 private data class MutableTtmlSegment(
