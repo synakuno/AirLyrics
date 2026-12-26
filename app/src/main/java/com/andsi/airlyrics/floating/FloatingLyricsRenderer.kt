@@ -64,9 +64,9 @@ internal class FloatingLyricsRenderer(
     private val durationMsProvider: () -> Long = { 0L },
     private val glowStyleProvider: () -> LyricsGlowStyle = { LyricsGlowStyle() },
     private val hideUnsungWordsProvider: () -> Boolean = { false },
-    private val interludeSettingsProvider: () -> LyricsInterludeSettings = { LyricsInterludeSettings() },
     private val voiceSettingsProvider: () -> LyricsVoiceSettings = { LyricsVoiceSettings() },
     private val everyoneLabelProvider: () -> String = { "" },
+    private val interludeSettingsProvider: () -> LyricsInterludeSettings = { LyricsInterludeSettings() },
 ) {
     private var access: LyricsAccess? = null
     private var attribution: LyricsAttribution? = null
