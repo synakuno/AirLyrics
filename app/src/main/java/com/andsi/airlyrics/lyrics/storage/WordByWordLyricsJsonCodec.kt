@@ -88,7 +88,8 @@ internal object WordByWordLyricsJsonCodec {
                     if (line.romanizedText.isNotBlank()) put(KEY_ROMANIZED_TEXT, line.romanizedText)
                     line.voice?.let { voice ->
                         put(
-                            KEY_VOICE, JSONObject().apply {
+                            KEY_VOICE,
+                            JSONObject().apply {
                                 put(KEY_VOICE_ID, voice.id)
                                 if (voice.name.isNotBlank()) put(KEY_VOICE_NAME, voice.name)
                                 if (voice.isGroup) put(KEY_VOICE_GROUP, true)

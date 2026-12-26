@@ -45,7 +45,8 @@ internal data class LyricsVoiceSettings(
 internal enum class LyricsRomajiSize(val key: String, val scale: Float) {
     SMALL("small", .5f),
     MEDIUM("medium", .65f),
-    LARGE("large", .85f);
+    LARGE("large", .85f),
+    ;
 
     companion object {
         fun fromKey(key: String?): LyricsRomajiSize = entries.firstOrNull { it.key == key } ?: MEDIUM
