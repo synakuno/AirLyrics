@@ -69,7 +69,15 @@ jobs:
           if-no-files-found: error
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --stacktrace
+        run: |
+          # Maven Central sometimes turns shared runners away for a while; only then is it worth trying again.
+          set -o pipefail
+          for wait in 60 120 240 0; do
+            ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true 2>&1 | tee tests.log && exit 0
+            grep -q "Could not resolve all" tests.log || exit 1
+            sleep "$wait"
+          done
+          exit 1
 
       - name: Print the About picture
         if: always()
