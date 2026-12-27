@@ -91,7 +91,7 @@ internal fun FloatingLyricsService.scheduleNextLyricsSync() {
 }
 
 internal fun FloatingLyricsService.stopLyricsSync() {
-    card.nowBar.release()
+    card.leaveLockScreen()
     syncHandler.removeCallbacks(syncRunnable)
 }
 

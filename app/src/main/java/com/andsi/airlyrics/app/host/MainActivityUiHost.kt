@@ -14,6 +14,10 @@ import com.andsi.airlyrics.ui.model.ReaderContent
 import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.model.WordByWordAnimationMode
+import android.content.Intent
+import android.provider.Settings
+import android.widget.Toast
+import com.andsi.airlyrics.floating.LyricsLockScreenService
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -312,6 +316,10 @@ internal class MainActivityUiHost(
     override fun setLyricsNowBarMode(mode: LyricsNowBarMode) {
         FloatingLyricsStyleStore.setNowBarMode(this, mode)
         notifyFloatingTextChanged()
+        if (mode == LyricsNowBarMode.CARD && !LyricsLockScreenService.isOn) {
+            Toast.makeText(this, R.string.ui_lock_screen_card_hint, Toast.LENGTH_LONG).show()
+            runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        }
     }
 
     override fun autoHideWhenPausedEnabled(): Boolean {

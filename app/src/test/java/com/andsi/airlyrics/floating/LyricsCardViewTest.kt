@@ -34,7 +34,12 @@ class LyricsCardViewTest {
     private val host = FakeHost()
     private var now = 10_000L
     private var windowHeight = 0
-    private val card = LyricsCardView(ApplicationProvider.getApplicationContext(), host, { now }) { windowHeight = it }.apply {
+    private val moves = mutableListOf<Pair<Float, Boolean>>()
+    private val card = LyricsCardView(
+        ApplicationProvider.getApplicationContext(), host, { now },
+        onWindowHeight = { windowHeight = it },
+        onMove = { _, y, done -> moves += y to done },
+    ).apply {
         artwork = LyricsCardArtwork.of(sunset())
     }
 
@@ -58,7 +63,7 @@ class LyricsCardViewTest {
         override val artist = "Aoi & Ren"
         override val durationMs = 214_000L
         override var isPlaying = true
-        override val labels = LyricsCardHost.Labels("Romaji", "Traducci\u00F3n", "Mini", "M\u00E1s")
+        override val labels = LyricsCardHost.Labels("Romaji", "Traducci\u00F3n", "Mini", "M\u00E1s", "Al cantar", "Mover", "Bloquear", "Restablecer")
         var position = 0L
         val actions = mutableListOf<String>()
         override fun lyricsPositionMs() = position
@@ -74,6 +79,12 @@ class LyricsCardViewTest {
             options = options.copy(mini = !options.mini)
         }
         override fun openApp() { actions += "app" }
+        override fun toggleAppearWhenSung() { actions += "appear" }
+        override fun setMovable(movable: Boolean) {
+            actions += "movable $movable"
+            options = options.copy(movable = movable)
+        }
+        override fun resetPlace() { actions += "reset" }
     }
 
     @Test
@@ -112,11 +123,33 @@ class LyricsCardViewTest {
         tap(WIDTH / 2f + 110 * DENSITY, 118 * DENSITY)
         tap(WIDTH / 2f - 110 * DENSITY, 118 * DENSITY)
         tap(WIDTH / 2f, 63 * DENSITY)
+        tap(40 * DENSITY, windowHeight - 72 * DENSITY)
         tap(40 * DENSITY, windowHeight - 32 * DENSITY)
-        assertEquals(listOf("playPause", "next", "previous", "seek 107", "romaji"), host.actions)
+        assertEquals(listOf("playPause", "next", "previous", "seek 107", "romaji", "appear"), host.actions)
 
         play(from = 22_300, to = 30_000)
         assertFalse(card.isExpanded)
+    }
+
+    @Test
+    fun moving_needsPermission_andNeverCountsAsATap() {
+        play(from = 19_600, to = 21_000)
+        drag(by = 200f)
+        assertTrue(moves.isEmpty())
+        host.options = host.options.copy(movable = true)
+        drag(by = 200f)
+        assertEquals(200f to true, moves.last())
+        assertFalse(card.isExpanded)
+        tap(WIDTH / 2f, 60f)
+        play(from = 21_000, to = 22_300)
+        shot("7-mover")
+    }
+
+    @Test
+    fun withoutAppearing_theWholeLineWaitsInGray() {
+        host.options = host.options.copy(appearWhenSung = false)
+        play(from = 19_600, to = 21_500)
+        shot("8-en-gris")
     }
 
     @Test
@@ -169,6 +202,15 @@ class LyricsCardViewTest {
     private fun tap(x: Float, y: Float) {
         for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
             val event = MotionEvent.obtain(now, now, action, x, y, 0)
+            card.onTouchEvent(event)
+            event.recycle()
+        }
+        frame()
+    }
+
+    private fun drag(by: Float) {
+        for ((action, y) in listOf(MotionEvent.ACTION_DOWN to 0f, MotionEvent.ACTION_MOVE to by, MotionEvent.ACTION_UP to by)) {
+            val event = MotionEvent.obtain(now, now, action, WIDTH / 2f, 60f + y, 0)
             card.onTouchEvent(event)
             event.recycle()
         }

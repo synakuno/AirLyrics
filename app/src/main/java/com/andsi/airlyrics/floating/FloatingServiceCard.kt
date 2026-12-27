@@ -1,16 +1,23 @@
 package com.andsi.airlyrics.floating
 
+import android.app.KeyguardManager
 import android.content.Intent
+import android.media.AudioManager
+import android.media.MediaMetadata
 import android.media.session.MediaController
-import android.os.SystemClock
+import android.media.session.PlaybackState
+import android.os.PowerManager
+import android.view.KeyEvent
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.core.model.FloatingLyricsTextSize
 import com.andsi.airlyrics.core.model.LyricsContentDisplayMode
+import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.media.CurrentMediaReader
 import com.andsi.airlyrics.media.mediaArtwork
 import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
 import com.andsi.airlyrics.settings.store.LyricsSettingsStore
 import java.util.concurrent.Executors
+import kotlin.math.abs
 
 /** Feeds the lyrics card from the service and carries out what its buttons ask for. */
 internal class FloatingServiceCard(private val service: FloatingLyricsService) : LyricsCardHost {
@@ -23,13 +30,49 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     val window = LyricsCardWindow(service, this)
     val nowBar = LyricsNowBar(
         service, this,
-        mode = { FloatingLyricsStyleStore.getNowBarMode(service) },
+        wanted = { isLocked && lockScreenMode == LyricsNowBarMode.PLAYER },
         cover = { window.artwork?.cover },
     )
+
+    private val keyguard = service.getSystemService(KeyguardManager::class.java)
+    private val power = service.getSystemService(PowerManager::class.java)
+    private val lockScreenMode get() = FloatingLyricsStyleStore.getNowBarMode(service)
+    private var lockWindow: LyricsCardWindow? = null
+    private var lockOwner: LyricsLockScreenService? = null
+
+    /** The status bar chip and its panel stay with the music player; the lyrics only take over the lock screen. */
+    var isLocked = false
+        internal set
+
+    fun refreshLocked() {
+        isLocked = keyguard.isKeyguardLocked || !power.isInteractive
+    }
 
     fun tick() {
         window.tick()
         nowBar.update()
+        updateLockWindow()
+    }
+
+    private fun updateLockWindow() {
+        val owner = LyricsLockScreenService.connected
+            ?.takeIf { isLocked && lockScreenMode == LyricsNowBarMode.CARD && timeline.lines.isNotEmpty() }
+        if (owner !== lockOwner) {
+            lockWindow?.hide()
+            lockWindow = owner?.let { LyricsCardWindow(it, this, onLockScreen = true) }
+            lockOwner = owner
+        }
+        val card = lockWindow ?: return
+        if (card.artwork !== window.artwork) card.artwork = window.artwork
+        if (card.show()) card.tick()
+    }
+
+    /** Leaves the lock screen to the music player, such as when the lyrics are turned off. */
+    fun leaveLockScreen() {
+        nowBar.release()
+        lockWindow?.hide()
+        lockWindow = null
+        lockOwner = null
     }
 
     override val timeline get() = service.renderer.cardTimeline
@@ -44,6 +87,10 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
             translation = service.getString(R.string.ui_card_translation),
             mini = service.getString(R.string.ui_card_mini),
             more = service.getString(R.string.ui_card_more),
+            appear = service.getString(R.string.ui_card_appear),
+            move = service.getString(R.string.ui_card_move),
+            lock = service.getString(R.string.ui_card_lock),
+            reset = service.getString(R.string.ui_card_reset),
         )
 
     override fun lyricsPositionMs(): Long = service.renderer.getEstimatedPositionMs()
@@ -70,6 +117,8 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
             showVoiceNames = voices.showVoiceNames,
             textScale = (textSize / FloatingLyricsTextSize.DEFAULT_SP).coerceIn(.8f, 1.4f),
             everyoneLabel = service.getString(R.string.ui_voice_everyone),
+            appearWhenSung = FloatingLyricsStyleStore.isLyricsCardAppearWhenSung(service),
+            movable = FloatingLyricsStyleStore.isLyricsCardMovable(service),
         )
     }
 
@@ -94,34 +143,83 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     }
 
     fun close() {
-        nowBar.release()
+        leaveLockScreen()
         worker.shutdown()
     }
 
     private fun controller(): MediaController? =
         CurrentMediaReader.selectedController(CurrentMediaReader.getActiveControllers(service), service.selectedSourcePackage)
 
-    private fun control(action: MediaController.TransportControls.() -> Unit) {
-        val controls = controller()?.transportControls ?: return
-        runCatching { controls.action() }
-        // The player needs a moment before it reports the new state.
-        service.syncHandler.postAtTime({ service.refreshSelectedCurrentMediaInfo() }, SystemClock.uptimeMillis() + CONTROL_DELAY_MS)
+    /**
+     * Asks the player through its session and, if [worked] says that nothing happened, through the media key that a
+     * headset would send. Some players only obey the second one when the order comes from another app.
+     */
+    private fun control(
+        key: Int?,
+        worked: (MediaController) -> Boolean,
+        action: MediaController.TransportControls.() -> Unit,
+    ) {
+        val player = controller()
+        player?.let { runCatching { it.transportControls.action() } }
+        service.syncHandler.postDelayed(
+            {
+                if (player == null || !worked(player)) {
+                    if (key != null) pressMediaKey(key) else service.showQuickFeedback(R.string.ui_player_no_answer)
+                }
+                service.refreshSelectedCurrentMediaInfo()
+            },
+            CONTROL_CHECK_MS,
+        )
+        service.syncHandler.postDelayed({ service.refreshSelectedCurrentMediaInfo() }, CONTROL_CHECK_MS * 2)
+    }
+
+    private fun pressMediaKey(key: Int) {
+        val audio = service.getSystemService(AudioManager::class.java)
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            runCatching { audio.dispatchMediaKeyEvent(KeyEvent(action, key)) }
+        }
+    }
+
+    private fun MediaController.positionMs() = CurrentMediaReader.estimatedPositionMs(playbackState)
+
+    /** Follow the finger at once; the player's own report corrects it afterwards. */
+    private fun assume(positionMs: Long, playing: Boolean) {
+        service.playbackClock.reset()
+        service.playbackClock.update(positionMs, playing)
+        service.renderer.updateSpicyPlayback()
+        service.renderer.tick()
+        tick()
     }
 
     override fun seekTo(positionMs: Long) {
-        control { seekTo(positionMs) }
-        // Follow the finger at once; the player's own report corrects it afterwards.
-        val playing = service.playbackClock.isPlaying
-        service.playbackClock.reset()
-        service.playbackClock.update(positionMs, playing)
-        service.renderer.tick()
+        val playing = isPlaying
+        control(key = null, worked = { abs(it.positionMs() - positionMs) < SEEK_TOLERANCE_MS }) { seekTo(positionMs) }
+        assume(positionMs, playing)
     }
 
-    override fun previous() = control { skipToPrevious() }
-    override fun next() = control { skipToNext() }
     override fun playPause() {
-        val playing = isPlaying
-        control { if (playing) pause() else play() }
+        val pause = isPlaying
+        val position = playbackPositionMs()
+        control(
+            key = if (pause) KeyEvent.KEYCODE_MEDIA_PAUSE else KeyEvent.KEYCODE_MEDIA_PLAY,
+            worked = { (it.playbackState?.state == PlaybackState.STATE_PLAYING) != pause },
+        ) { if (pause) pause() else play() }
+        assume(position, playing = !pause)
+    }
+
+    override fun previous() = skip(KeyEvent.KEYCODE_MEDIA_PREVIOUS) { skipToPrevious() }
+    override fun next() = skip(KeyEvent.KEYCODE_MEDIA_NEXT) { skipToNext() }
+
+    private fun skip(key: Int, action: MediaController.TransportControls.() -> Unit) {
+        val song = title
+        // A new song, or this one from the start.
+        control(
+            key,
+            worked = {
+                it.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) != song || it.positionMs() < SKIPPED_BELOW_MS
+            },
+            action,
+        )
     }
 
     override fun toggleRomaji() {
@@ -142,6 +240,18 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
         settingsChanged()
     }
 
+    override fun toggleAppearWhenSung() {
+        FloatingLyricsStyleStore.setLyricsCardAppearWhenSung(service, !options.appearWhenSung)
+        settingsChanged()
+    }
+
+    override fun setMovable(movable: Boolean) {
+        FloatingLyricsStyleStore.setLyricsCardMovable(service, movable)
+        settingsChanged()
+    }
+
+    override fun resetPlace() = window.resetPlace()
+
     override fun openApp() {
         val intent = service.packageManager.getLaunchIntentForPackage(service.packageName) ?: return
         runCatching { service.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -149,6 +259,8 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
 
     private companion object {
         const val MAX_ARTWORK_CHECKS = 8
-        const val CONTROL_DELAY_MS = 250L
+        const val CONTROL_CHECK_MS = 700L
+        const val SEEK_TOLERANCE_MS = 4_000L
+        const val SKIPPED_BELOW_MS = 2_500L
     }
 }

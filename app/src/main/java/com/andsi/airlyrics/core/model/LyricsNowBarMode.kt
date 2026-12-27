@@ -1,12 +1,12 @@
 package com.andsi.airlyrics.core.model
 
-/** How the lyrics reach the system's own surfaces: status bar chip, Now Bar and lock screen. */
+/** How the lyrics reach the lock screen. */
 enum class LyricsNowBarMode(val key: String) {
-    /** As a media player whose title is the current line. */
+    /** In the Now Bar, as a media player whose title grows with the voice. */
     PLAYER("player"),
 
-    /** As a promoted ongoing notification (Android 16 Live Update). */
-    LIVE("live"),
+    /** As the lyrics card itself, drawn over the lock screen. Needs the accessibility permission. */
+    CARD("card"),
     OFF("off"),
     ;
 

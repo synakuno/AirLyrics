@@ -9,40 +9,43 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.SystemClock
-import androidx.core.app.NotificationCompat
 import com.andsi.airlyrics.R
-import com.andsi.airlyrics.core.model.LyricsNowBarMode
+import com.andsi.airlyrics.lyrics.display.CardLine
 import kotlin.math.abs
 
 /** What the system shows for the moment of the song being sung. */
 internal data class NowBarText(val title: String, val subtitle: String)
 
 /**
- * Lends the current lyric line to the status bar chip, the Now Bar and the lock screen, which only accept
- * notifications. It exists only while the song has timed lyrics, so the music player keeps those places otherwise.
+ * Lends the lyrics to the Now Bar, which only accepts media players: the title grows syllable by syllable.
+ * It exists only on the lock screen and while the song has timed lyrics, so the music player keeps its place otherwise.
  */
 internal class LyricsNowBar(
     private val service: FloatingLyricsService,
     private val host: LyricsCardHost,
-    private val mode: () -> LyricsNowBarMode,
+    private val wanted: () -> Boolean,
     private val cover: () -> Bitmap?,
     private val uptimeMillis: () -> Long = SystemClock::uptimeMillis,
 ) {
     var session: MediaSession? = null
         private set
-    private var shownMode: LyricsNowBarMode? = null
-    val isShown: Boolean get() = shownMode != null
+    var isShown = false
+        private set
     private var shownText: NowBarText? = null
     private var shownCover: Bitmap? = null
     private var shownPlaying = false
     private var statePositionMs = 0L
     private var stateUptimeMs = 0L
     private var idleSinceMs = 0L
+    private var postedAtMs = 0L
 
     private val manager get() = service.getSystemService(NotificationManager::class.java)
 
     fun update() {
-        val wanted = mode()
+        if (!wanted()) {
+            release()
+            return
+        }
         val now = uptimeMillis()
         val playing = host.isPlaying
         val idleLimitMs = when {
@@ -53,25 +56,26 @@ internal class LyricsNowBar(
         }
         if (idleLimitMs == Long.MAX_VALUE) idleSinceMs = 0L else if (idleSinceMs == 0L) idleSinceMs = now
         val expired = idleSinceMs != 0L && now - idleSinceMs >= idleLimitMs
-        val nothingToShow = host.timeline.lines.isEmpty() && shownMode == null
-        if (wanted == LyricsNowBarMode.OFF || expired || nothingToShow || (shownMode == null && !playing)) {
+        val nothingToShow = host.timeline.lines.isEmpty() && !isShown
+        if (expired || nothingToShow || (!isShown && !playing)) {
             release()
             return
         }
-        if (shownMode != null && shownMode != wanted) release()
 
         val text = currentText()
         val picture = cover()
-        val changed = shownMode == null || text != shownText || picture !== shownCover || playing != shownPlaying
-        if (wanted == LyricsNowBarMode.PLAYER) updateSession(text, picture, playing, now, changed)
+        // Android drops the updates of an app that posts more than about five a second.
+        val due = !isShown || playing != shownPlaying || now - postedAtMs >= MIN_POST_INTERVAL_MS
+        val changed = due && (!isShown || text != shownText || picture !== shownCover || playing != shownPlaying)
+        updateSession(text, picture, playing, now, changed)
         if (!changed) return
-        shownMode = wanted
+        isShown = true
+        postedAtMs = now
         shownText = text
         shownCover = picture
         shownPlaying = playing
         ensureChannel()
-        val notification = if (wanted == LyricsNowBarMode.PLAYER) playerNotification(text, picture) else liveNotification(text, picture)
-        runCatching { manager.notify(NOTIFICATION_ID, notification) }
+        runCatching { manager.notify(NOTIFICATION_ID, playerNotification(text, picture)) }
     }
 
     fun release() {
@@ -80,8 +84,9 @@ internal class LyricsNowBar(
             it.release()
         }
         session = null
-        if (shownMode != null) manager.cancel(NOTIFICATION_ID)
-        shownMode = null
+        if (isShown) manager.cancel(NOTIFICATION_ID)
+        isShown = false
+        idleSinceMs = 0L
         shownText = null
         shownCover = null
     }
@@ -91,10 +96,18 @@ internal class LyricsNowBar(
         val options = host.options
         return when {
             options.translationOnly && line.translation.isNotEmpty() -> NowBarText(line.translation, host.title)
-            options.showTranslation && line.translation.isNotEmpty() -> NowBarText(line.text, line.translation)
-            options.showRomaji && line.romaji.isNotEmpty() -> NowBarText(line.text, line.romaji)
-            else -> NowBarText(line.text, host.title)
+            options.showTranslation && line.translation.isNotEmpty() -> NowBarText(sungText(line), line.translation)
+            options.showRomaji && line.romaji.isNotEmpty() -> NowBarText(sungText(line), line.romaji)
+            else -> NowBarText(sungText(line), host.title)
         }
+    }
+
+    /** The line up to the syllable being sung. The Now Bar draws plain text, so this is all the karaoke it can do. */
+    private fun sungText(line: CardLine): String {
+        if (!host.options.karaoke || !host.options.appearWhenSung || line.segments.isEmpty()) return line.text
+        val position = host.lyricsPositionMs()
+        val sung = line.segments.indexOfLast { it.startMs <= position }.coerceAtLeast(0)
+        return line.segments.take(sung + 1).joinToString("") { it.text }.trim().ifEmpty { line.text }
     }
 
     private fun updateSession(text: NowBarText, picture: Bitmap?, playing: Boolean, now: Long, changed: Boolean) {
@@ -163,22 +176,6 @@ internal class LyricsNowBar(
             .setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken))
             .build()
 
-    private fun liveNotification(text: NowBarText, picture: Bitmap?): Notification =
-        NotificationCompat.Builder(service, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_air_notification)
-            .setContentTitle(text.title)
-            .setContentText(text.subtitle)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text.subtitle))
-            .setLargeIcon(picture)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOnlyAlertOnce(true)
-            .setShowWhen(false)
-            .setOngoing(true)
-            .setRequestPromotedOngoing(true)
-            .setShortCriticalText(text.title)
-            .setContentIntent(openPlayer())
-            .build()
-
     private fun openPlayer(): PendingIntent? {
         val player = service.selectedSourcePackage ?: return null
         val intent = service.packageManager.getLaunchIntentForPackage(player) ?: return null
@@ -202,6 +199,7 @@ internal class LyricsNowBar(
         private const val SESSION_TAG = "AirLyrics"
         private const val LOADING_GRACE_MS = 5_000L
         private const val PAUSED_RELEASE_MS = 60_000L
+        private const val MIN_POST_INTERVAL_MS = 260L
         private const val POSITION_DRIFT_MS = 700L
         private const val PLAYER_ACTIONS = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
             PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or

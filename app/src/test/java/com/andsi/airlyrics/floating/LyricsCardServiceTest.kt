@@ -15,6 +15,7 @@ import com.andsi.airlyrics.media.model.CurrentMediaInfo
 import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
 import com.andsi.airlyrics.settings.store.LyricsSettingsStore
 import com.andsi.airlyrics.settings.store.QuickFloatingStore
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +29,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSettings
+import org.robolectric.shadows.ShadowSystemClock
 
 @RunWith(RobolectricTestRunner::class)
 class LyricsCardServiceTest {
@@ -100,20 +102,29 @@ class LyricsCardServiceTest {
         service.applyLyricsResult(Result.success(lyrics()), playing)
         service.card.settingsChanged()
         service.card.tick()
-        assertEquals("hello" to "hola", posted(service))
+        assertFalse("Unlocked, the chip stays with the music player", nowBar.isShown)
+        service.card.isLocked = true
+        service.card.tick()
+        assertEquals("hel" to "hola", posted(service))
         assertEquals(true, nowBar.session?.isActive)
 
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
+        service.playbackClock.update(2_500L, isPlaying = true)
+        service.card.tick()
+        assertEquals("hello" to "hola", posted(service))
+
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
         service.playbackClock.update(40_000L, isPlaying = true)
         service.card.tick()
         assertEquals("Song" to "Singer", posted(service))
 
-        FloatingLyricsStyleStore.setNowBarMode(service, LyricsNowBarMode.LIVE)
-        service.card.settingsChanged()
-        assertTrue(nowBar.isShown)
-        assertNull(nowBar.session)
+        service.card.playPause()
+        assertFalse("The card follows the finger without waiting for the player", service.playbackClock.isPlaying)
 
-        service.hideLyrics()
+        FloatingLyricsStyleStore.setNowBarMode(service, LyricsNowBarMode.OFF)
+        service.card.settingsChanged()
         assertFalse(nowBar.isShown)
+        assertNull(nowBar.session)
         controller.destroy()
     }
 
@@ -142,7 +153,7 @@ class LyricsCardServiceTest {
         providerName = "Local",
         lineLrc = "[00:01.00]hello / hola",
         wordByWordLines = listOf(
-            WordByWordLine(1_000L, 3_000L, "hello", listOf(WordByWordSegment("hello", 1_000L, 3_000L))),
+            WordByWordLine(1_000L, 3_000L, "hello", listOf(WordByWordSegment("hel", 1_000L, 2_000L), WordByWordSegment("lo", 2_000L, 3_000L))),
         ),
     )
 }

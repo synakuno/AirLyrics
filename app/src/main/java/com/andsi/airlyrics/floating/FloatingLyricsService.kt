@@ -160,6 +160,7 @@ open class FloatingLyricsService : Service() {
         refreshSelectedCurrentMediaInfo()
         card.refreshArtwork()
         card.window.recheckObstruction()
+        card.refreshLocked()
         scheduleSelectedCurrentMediaInfoRefresh()
     }
 
@@ -180,8 +181,12 @@ open class FloatingLyricsService : Service() {
         }
     }
 
-    private val unlockReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = card.window.restart()
+    private val lockScreenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            card.refreshLocked()
+            if (intent?.action == Intent.ACTION_USER_PRESENT) card.window.restart()
+            if (shouldSyncLyrics()) card.tick()
+        }
     }
 
     private var localizedContentLanguageTags: String? = null
@@ -241,8 +246,11 @@ open class FloatingLyricsService : Service() {
         registerLyricsChangedReceiver()
         ContextCompat.registerReceiver(
             this,
-            unlockReceiver,
-            IntentFilter(Intent.ACTION_USER_PRESENT),
+            lockScreenReceiver,
+            IntentFilter(Intent.ACTION_USER_PRESENT).apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+            },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         ContextCompat.registerReceiver(
@@ -320,7 +328,7 @@ open class FloatingLyricsService : Service() {
         runCatching { unregisterReceiver(mediaReceiver) }
         runCatching { unregisterReceiver(lyricsChangedReceiver) }
         runCatching { unregisterReceiver(languageChangedReceiver) }
-        runCatching { unregisterReceiver(unlockReceiver) }
+        runCatching { unregisterReceiver(lockScreenReceiver) }
         if (::windowController.isInitialized) {
             windowController.hide(notifyVisibilityChanged = false)
         }

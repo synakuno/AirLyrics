@@ -65,7 +65,7 @@ internal fun FloatingPageScope.addBehaviorSection(list: LinearLayout) = with(hos
                                     getText(
                                         when (mode) {
                                             LyricsNowBarMode.PLAYER -> R.string.ui_now_bar_player
-                                            LyricsNowBarMode.LIVE -> R.string.ui_now_bar_live
+                                            LyricsNowBarMode.CARD -> R.string.ui_overlay_card
                                             LyricsNowBarMode.OFF -> R.string.ui_off
                                         },
                                     )

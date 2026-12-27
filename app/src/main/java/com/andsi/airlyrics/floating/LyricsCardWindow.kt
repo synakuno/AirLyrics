@@ -10,12 +10,13 @@ import android.view.WindowManager
 import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
 import kotlin.math.roundToInt
 
-/** Overlay window of the lyrics card, right below the status bar. */
+/** Overlay window of the lyrics card: below the status bar, or above the Now Bar when [onLockScreen]. */
 internal class LyricsCardWindow(
     private val context: Context,
     private val host: LyricsCardHost,
+    private val onLockScreen: Boolean = false,
 ) {
-    private val windowContext = if (Build.VERSION.SDK_INT >= 30) {
+    private val windowContext = if (Build.VERSION.SDK_INT >= 30 && !onLockScreen) {
         val manager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         @Suppress("DEPRECATION")
         context.createDisplayContext(manager.defaultDisplay)
@@ -24,6 +25,7 @@ internal class LyricsCardWindow(
     private val windowManager = windowContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var params: WindowManager.LayoutParams? = null
     private var contentHeight = 0
+    private var moveOrigin: Pair<Int, Int>? = null
 
     var view: LyricsCardView? = null
         private set
@@ -39,15 +41,18 @@ internal class LyricsCardWindow(
     fun show(): Boolean {
         if (view != null) return true
         contentHeight = 0
-        val card = LyricsCardView(windowContext, host, onWindowHeight = ::resize)
+        val card = LyricsCardView(
+            windowContext, host, onWindowHeight = ::resize, onMove = ::move, anchorBottom = onLockScreen,
+        )
         val layoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             1,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            if (onLockScreen) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+            else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             0,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            gravity = (if (onLockScreen) Gravity.BOTTOM else Gravity.TOP) or Gravity.CENTER_HORIZONTAL
             title = "AirLyrics card"
             if (Build.VERSION.SDK_INT >= 30) isFitInsetsIgnoringVisibility = true
         }
@@ -55,7 +60,7 @@ internal class LyricsCardWindow(
             place(layoutParams)
             applyBehavior(layoutParams)
             card.artwork = artwork
-            if (Build.VERSION.SDK_INT >= 30) {
+            if (Build.VERSION.SDK_INT >= 30 && !onLockScreen) {
                 card.setOnApplyWindowInsetsListener { target, insets ->
                     // Games and videos hide the status bar; the card stays out of their way.
                     (target as LyricsCardView).obstructed = !insets.isVisible(WindowInsets.Type.statusBars())
@@ -65,7 +70,7 @@ internal class LyricsCardWindow(
             windowManager.addView(card, layoutParams)
             view = card
             params = layoutParams
-            FloatingWindowRuntimeState.attachOverlay(card)
+            if (!onLockScreen) FloatingWindowRuntimeState.attachOverlay(card)
             card.requestApplyInsets()
             card.tick()
             true
@@ -104,6 +109,27 @@ internal class LyricsCardWindow(
 
     fun onConfigurationChanged() = update { place(it) }
 
+    /** Back to its place below the status bar. */
+    fun resetPlace() {
+        FloatingLyricsStyleStore.setLyricsCardOffset(context, 0, 0)
+        update { place(it) }
+    }
+
+    private fun move(x: Float, y: Float, done: Boolean) {
+        val current = params ?: return
+        val origin = moveOrigin ?: (current.x to current.y).also { moveOrigin = it }
+        val (width, height) = areaSize()
+        val top = topPosition()
+        val side = ((width - current.width) / 2).coerceAtLeast(0)
+        update {
+            it.x = (origin.first + x.roundToInt()).coerceIn(-side, side)
+            it.y = (origin.second + y.roundToInt()).coerceIn(top, maxOf(top, height - contentHeight))
+        }
+        if (!done) return
+        moveOrigin = null
+        FloatingLyricsStyleStore.setLyricsCardOffset(context, toDp(current.x), toDp(current.y - top))
+    }
+
     fun updateBehavior(): Boolean = update { applyBehavior(it) }
 
     private fun resize(height: Int) {
@@ -127,39 +153,55 @@ internal class LyricsCardWindow(
         }
     }
 
+    private fun area(): FloatingWindowArea? {
+        if (Build.VERSION.SDK_INT < 30) return null
+        val metrics = windowManager.currentWindowMetrics
+        return FloatingWindowArea.fromInsets(metrics.bounds.width(), metrics.bounds.height(), metrics.windowInsets)
+    }
+
+    private fun areaSize(): Pair<Int, Int> = area()?.let { it.width to it.height }
+        ?: windowContext.resources.displayMetrics.let { it.widthPixels to it.heightPixels }
+
+    private fun topPosition(): Int = (area()?.topOffset ?: 0) + dp(TOP_MARGIN_DP)
+
     private fun place(layoutParams: WindowManager.LayoutParams) {
-        val margin = dp(SIDE_MARGIN_DP)
-        val areaWidth: Int
-        if (Build.VERSION.SDK_INT >= 30) {
-            val metrics = windowManager.currentWindowMetrics
-            val area = FloatingWindowArea.fromInsets(metrics.bounds.width(), metrics.bounds.height(), metrics.windowInsets)
-            layoutParams.fitInsetsTypes = area.fitInsetsTypes
-            layoutParams.y = area.topOffset + dp(TOP_MARGIN_DP)
-            areaWidth = area.width
-        } else {
-            layoutParams.y = dp(TOP_MARGIN_DP)
-            areaWidth = windowContext.resources.displayMetrics.widthPixels
+        if (Build.VERSION.SDK_INT >= 30) area()?.let { layoutParams.fitInsetsTypes = it.fitInsetsTypes }
+        val (width, height) = areaSize()
+        layoutParams.width = (width - 2 * dp(SIDE_MARGIN_DP)).coerceIn(1, dp(MAX_WIDTH_DP))
+        if (onLockScreen) {
+            layoutParams.y = dp(LOCK_SCREEN_MARGIN_DP)
+            return
         }
-        layoutParams.width = (areaWidth - 2 * margin).coerceIn(1, dp(MAX_WIDTH_DP))
+        val (x, y) = FloatingLyricsStyleStore.getLyricsCardOffset(context)
+        val side = ((width - layoutParams.width) / 2).coerceAtLeast(0)
+        val top = topPosition()
+        layoutParams.x = dp(x).coerceIn(-side, side)
+        layoutParams.y = (top + dp(y)).coerceIn(top, maxOf(top, height - contentHeight))
     }
 
     private fun applyBehavior(layoutParams: WindowManager.LayoutParams) {
-        val clickThrough = FloatingLyricsStyleStore.isClickThrough(context)
+        // On the lock screen every touch belongs to the system: unlocking, the Now Bar, the shortcuts.
+        val clickThrough = onLockScreen || FloatingLyricsStyleStore.isClickThrough(context)
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
             WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         if (clickThrough || contentHeight == 0) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         layoutParams.flags = flags
         // Android blocks touches that would go through an overlay more opaque than this.
-        layoutParams.alpha = if (clickThrough) CLICK_THROUGH_ALPHA else 1f
+        layoutParams.alpha = if (clickThrough && !onLockScreen) CLICK_THROUGH_ALPHA else 1f
     }
 
     private fun dp(value: Int): Int = (value * windowContext.resources.displayMetrics.density).roundToInt()
+
+    private fun toDp(pixels: Int): Int = (pixels / windowContext.resources.displayMetrics.density).roundToInt()
 
     private companion object {
         const val TAG = "LyricsCardWindow"
         const val SIDE_MARGIN_DP = 12
         const val TOP_MARGIN_DP = 6
+
+        /** Leaves room for the Now Bar and the shortcuts at the bottom of the lock screen. */
+        const val LOCK_SCREEN_MARGIN_DP = 104
         const val MAX_WIDTH_DP = 440
         const val CLICK_THROUGH_ALPHA = .8f
     }

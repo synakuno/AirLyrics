@@ -71,6 +71,21 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --stacktrace
 
+      - name: Print small pictures of the card
+        if: always()
+        run: |
+          pip install -q --break-system-packages pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for path in sorted(glob.glob('app/build/card-shots/*.png')):
+              image = Image.open(path)
+              image = image.resize((image.width * 3 // 5, image.height * 3 // 5), Image.LANCZOS)
+              data = io.BytesIO()
+              image.save(data, 'WEBP', quality=72)
+              print('SHOT', path.split('/')[-1], base64.b64encode(data.getvalue()).decode())
+          PY
+
       - name: Upload pictures of the card
         if: always()
         uses: actions/upload-artifact@v7

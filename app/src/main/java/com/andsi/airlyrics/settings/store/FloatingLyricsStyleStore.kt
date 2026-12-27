@@ -57,6 +57,10 @@ object FloatingLyricsStyleStore {
         "auto_hide_when_lyrics_unavailable"
 
     private const val KEY_LYRICS_CARD = "lyrics_card_enabled"
+    private const val KEY_LYRICS_CARD_APPEAR = "lyrics_card_appear_when_sung"
+    private const val KEY_LYRICS_CARD_MOVABLE = "lyrics_card_movable"
+    private const val KEY_LYRICS_CARD_X = "lyrics_card_x_dp"
+    private const val KEY_LYRICS_CARD_Y = "lyrics_card_y_dp"
     private const val KEY_NOW_BAR_MODE = "lyrics_now_bar_mode"
     private const val KEY_LYRICS_CARD_MINI = "lyrics_card_mini"
     private const val KEY_LYRICS_CARD_CLICK_THROUGH = "lyrics_card_click_through"
@@ -382,6 +386,31 @@ object FloatingLyricsStyleStore {
 
     fun setLyricsCardEnabled(context: Context, enabled: Boolean) {
         prefs(context).setBoolean(KEY_LYRICS_CARD, enabled)
+    }
+
+    fun isLyricsCardAppearWhenSung(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_LYRICS_CARD_APPEAR, defaultValue = true)
+
+    fun setLyricsCardAppearWhenSung(context: Context, enabled: Boolean) {
+        prefs(context).setBoolean(KEY_LYRICS_CARD_APPEAR, enabled)
+    }
+
+    fun isLyricsCardMovable(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_LYRICS_CARD_MOVABLE, defaultValue = false)
+
+    fun setLyricsCardMovable(context: Context, movable: Boolean) {
+        prefs(context).setBoolean(KEY_LYRICS_CARD_MOVABLE, movable)
+    }
+
+    /** How far the card was dragged from its place below the status bar, in dp. */
+    fun getLyricsCardOffset(context: Context): Pair<Int, Int> =
+        prefs(context).let { it.getInt(KEY_LYRICS_CARD_X, 0) to it.getInt(KEY_LYRICS_CARD_Y, 0) }
+
+    fun setLyricsCardOffset(context: Context, x: Int, y: Int) {
+        prefs(context).edit {
+            putInt(KEY_LYRICS_CARD_X, x)
+            putInt(KEY_LYRICS_CARD_Y, y)
+        }
     }
 
     fun getNowBarMode(context: Context): LyricsNowBarMode =

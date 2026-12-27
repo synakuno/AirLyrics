@@ -53,8 +53,20 @@ internal interface LyricsCardHost {
     fun toggleTranslation()
     fun toggleMini()
     fun openApp()
+    fun toggleAppearWhenSung()
+    fun setMovable(movable: Boolean)
+    fun resetPlace()
 
-    data class Labels(val romaji: String, val translation: String, val mini: String, val more: String)
+    data class Labels(
+        val romaji: String,
+        val translation: String,
+        val mini: String,
+        val more: String,
+        val appear: String,
+        val move: String,
+        val lock: String,
+        val reset: String,
+    )
 }
 
 /**
@@ -67,6 +79,10 @@ internal class LyricsCardView(
     private val host: LyricsCardHost,
     private val uptimeMillis: () -> Long = SystemClock::uptimeMillis,
     private val onWindowHeight: (Int) -> Unit = {},
+    /** Distance dragged since the finger went down, and whether it has been lifted. */
+    private val onMove: (Float, Float, Boolean) -> Unit = { _, _, _ -> },
+    /** On the lock screen the card grows upwards from its lower edge. */
+    private val anchorBottom: Boolean = false,
 ) : View(context) {
     private val unit = resources.displayMetrics.density
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
@@ -112,13 +128,16 @@ internal class LyricsCardView(
     private var scrubFraction: Float? = null
     private var downX = 0f
     private var downY = 0f
+    private var downRawX = 0f
+    private var downRawY = 0f
+    private var dragging = false
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val shade = Paint(Paint.ANTI_ALIAS_FLAG)
     private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = unit
-        color = Color.argb(36, 255, 255, 255)
+        color = BORDER_COLOR
     }
     private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD }
     private val card = RectF()
@@ -297,8 +316,9 @@ internal class LyricsCardView(
         val radius = minOf(CORNER * unit, height / 2)
         val layer = if (shown < 1f) canvas.saveLayerAlpha(0f, 0f, width.toFloat(), this.height.toFloat(), (shown * 255).toInt()) else -1
         val scale = .94f + .06f * shown
+        val shift = if (anchorBottom) (this.height - height).coerceAtLeast(0f) else 0f
         canvas.withScale(scale, scale, width / 2f, 0f) {
-            withTranslation(0f, -(1f - shown) * 18f * unit) {
+            withTranslation(0f, shift - (1f - shown) * 18f * unit) {
                 drawBackdrop(this, radius)
                 path.rewind()
                 path.addRoundRect(card, radius, radius, Path.Direction.CW)
@@ -307,6 +327,8 @@ internal class LyricsCardView(
                     drawLyrics(this)
                     drawChips(this)
                 }
+                border.color = if (host.options.movable) accent else BORDER_COLOR
+                border.strokeWidth = if (host.options.movable) 2 * unit else unit
                 drawRoundRect(card, radius, radius, border)
             }
         }
@@ -488,11 +510,13 @@ internal class LyricsCardView(
         canvas.drawRoundRect(2f, -7.5f, 6f, 7.5f, 1f, 1f, shade)
     }
 
-    private fun chipRect(index: Int, bottom: Float): RectF {
+    private fun chipRect(index: Int): RectF {
+        val column = index % 4
+        val bottom = cardHeight.value - (if (index < 4) 16f + CHIP_ROW else 16f) * unit
         val gap = 7f * unit
         val side = 16f * unit
         val chipWidth = (width - 2 * side - 3 * gap) / 4
-        val left = side + index * (chipWidth + gap)
+        val left = side + column * (chipWidth + gap)
         return RectF(left, bottom - 33f * unit, left + chipWidth, bottom)
     }
 
@@ -500,17 +524,20 @@ internal class LyricsCardView(
         val open = expansion.value
         if (open <= 0.01f) return
         val options = host.options
-        val bottom = cardHeight.value - 16f * unit
         val chips = listOf(
             host.labels.romaji to options.showRomaji,
             host.labels.translation to options.showTranslation,
             host.labels.mini to options.mini,
             host.labels.more to false,
+            host.labels.appear to options.appearWhenSung,
+            host.labels.move to options.movable,
+            host.labels.lock to !options.movable,
+            host.labels.reset to false,
         )
         label.textAlign = Paint.Align.CENTER
         canvas.withSave {
             chips.forEachIndexed { index, (text, on) ->
-                val rect = chipRect(index, bottom)
+                val rect = chipRect(index)
                 shade.color = if (on) Color.argb((255 * open).toInt(), 255, 255, 255) else Color.argb((38 * open).toInt(), 255, 255, 255)
                 drawRoundRect(rect, rect.height() / 2, rect.height() / 2, shade)
                 label.textSize = 12.5f * unit
@@ -531,13 +558,20 @@ internal class LyricsCardView(
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
                 downY = event.y
+                downRawX = event.rawX
+                downRawY = event.rawY
+                dragging = false
                 if (event.y > cardHeight.value) return false
                 if (isExpanded) keepOpen()
                 if (isExpanded && host.durationMs > 0L && abs(event.y - SLIDER_Y * unit) < 20f * unit) scrub(event.x)
             }
-            MotionEvent.ACTION_MOVE -> if (scrubFraction != null) scrub(event.x)
+            MotionEvent.ACTION_MOVE -> if (scrubFraction != null) scrub(event.x) else drag(event)
             MotionEvent.ACTION_UP -> release(event)
-            MotionEvent.ACTION_CANCEL -> scrubFraction = null
+            MotionEvent.ACTION_CANCEL -> {
+                scrubFraction = null
+                if (dragging) onMove(event.rawX - downRawX, event.rawY - downRawY, true)
+                dragging = false
+            }
         }
         invalidate()
         return true
@@ -547,7 +581,22 @@ internal class LyricsCardView(
         scrubFraction = ((x - padding) / (width - 2 * padding)).coerceIn(0f, 1f)
     }
 
+    private fun drag(event: MotionEvent) {
+        if (!host.options.movable) return
+        val x = event.rawX - downRawX
+        val y = event.rawY - downRawY
+        if (!dragging && abs(x) <= touchSlop && abs(y) <= touchSlop) return
+        dragging = true
+        if (isExpanded) keepOpen()
+        onMove(x, y, false)
+    }
+
     private fun release(event: MotionEvent) {
+        if (dragging) {
+            dragging = false
+            onMove(event.rawX - downRawX, event.rawY - downRawY, true)
+            return
+        }
         val fraction = scrubFraction
         if (fraction != null) {
             scrubFraction = null
@@ -565,8 +614,8 @@ internal class LyricsCardView(
 
     private fun press(x: Float, y: Float) {
         keepOpen()
-        val chip = (0 until 4).firstOrNull { index ->
-            chipRect(index, cardHeight.value - 16f * unit).apply { inset(-3f * unit, -8f * unit) }.contains(x, y)
+        val chip = (0 until 8).firstOrNull { index ->
+            chipRect(index).apply { inset(-3f * unit, -3f * unit) }.contains(x, y)
         }
         val button = (0 until 3).firstOrNull { index ->
             abs(x - buttonX(index)) < 30f * unit && abs(y - BUTTONS_Y * unit) < 30f * unit
@@ -582,6 +631,10 @@ internal class LyricsCardView(
                 collapse()
                 host.openApp()
             }
+            chip == 4 -> host.toggleAppearWhenSung()
+            chip == 5 -> host.setMovable(true)
+            chip == 6 -> host.setMovable(false)
+            chip == 7 -> host.resetPlace()
             button == 0 -> host.previous()
             button == 1 -> host.playPause()
             button == 2 -> host.next()
@@ -608,7 +661,9 @@ internal class LyricsCardView(
         const val BUTTONS_Y = 118f
         const val BUTTON_RADIUS = 23f
         const val CONTROLS_HEIGHT = 140f
-        const val CHIPS_HEIGHT = 48f
+        const val CHIPS_HEIGHT = 88f
+        const val CHIP_ROW = 40f
+        val BORDER_COLOR = Color.argb(36, 255, 255, 255)
         const val WAVE_STEPS = 40
         const val CROSSFADE_MS = 240f
         const val SETTLE_DISTANCE = .002f

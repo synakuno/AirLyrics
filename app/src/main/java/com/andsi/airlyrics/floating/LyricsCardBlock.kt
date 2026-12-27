@@ -29,6 +29,9 @@ internal data class LyricsCardOptions(
     val showVoiceNames: Boolean = true,
     val textScale: Float = 1f,
     val everyoneLabel: String = "",
+    /** Each syllable shows up when it is sung instead of waiting in gray. */
+    val appearWhenSung: Boolean = true,
+    val movable: Boolean = false,
 )
 
 /** One lyric line laid out for the card: romaji, words and translation. */
@@ -50,6 +53,8 @@ internal class LyricsCardBlock(
     private val belowTop: Float
     private val karaoke = options.karaoke && !options.translationOnly && line.segments.isNotEmpty()
     private val scrolls: Boolean
+    private val appears = karaoke && options.appearWhenSung
+    private val rise = 4f * unit
 
     /** The end of each timed segment, counted in characters of the shown text. */
     private val segmentEnds: IntArray
@@ -182,6 +187,10 @@ internal class LyricsCardBlock(
         } else 0f
         canvas.withClip(-softEdge, -softEdge, width + softEdge, words.height + softEdge) {
             translate(shift, 0f)
+            if (appears) {
+                drawAppearing(this, positionMs)
+                return@withClip
+            }
             for (row in 0 until words.lineCount) {
                 val start = words.getLineStart(row)
                 val end = words.getLineEnd(row)
@@ -198,6 +207,48 @@ internal class LyricsCardBlock(
                 }
                 withClip(-softEdge, words.getLineTop(row).toFloat(), words.width + softEdge, words.getLineBottom(row).toFloat()) {
                     words.draw(this)
+                }
+                words.paint.shader = null
+            }
+        }
+    }
+
+    /** Every syllable fades in from left to right while it rises to its place. */
+    private fun drawAppearing(canvas: Canvas, positionMs: Long) {
+        var from = 0
+        line.segments.forEachIndexed { index, segment ->
+            val start = from
+            val end = segmentEnds[index]
+            from = end
+            if (positionMs < segment.startMs || end <= start) return@forEachIndexed
+            val length = (segment.endMs - segment.startMs).coerceAtLeast(1L)
+            val progress = ((positionMs - segment.startMs).toFloat() / length).coerceAtMost(1f)
+            val climb = ((positionMs - segment.startMs).toFloat() / length.coerceIn(280L, 700L)).coerceAtMost(1f)
+            val drop = rise * (1f - climb) * (1f - climb)
+            for (row in words.getLineForOffset(start)..words.getLineForOffset((end - 1).coerceAtLeast(start))) {
+                val rowStart = maxOf(start, words.getLineStart(row))
+                val rowEnd = minOf(end, words.getLineEnd(row))
+                if (rowEnd <= rowStart) continue
+                val left = words.getPrimaryHorizontal(rowStart)
+                val right = if (rowEnd >= words.getLineEnd(row)) words.getLineRight(row) else words.getPrimaryHorizontal(rowEnd)
+                // A syllable split between two rows fills the first one before the second.
+                val rowProgress = ((progress * (end - start) - (rowStart - start)) / (rowEnd - rowStart)).coerceIn(0f, 1f)
+                if (rowProgress <= 0f || right <= left) continue
+                words.paint.color = sungColor
+                if (rowProgress < 1f) {
+                    val edge = left - softEdge + (right - left + 2 * softEdge) * rowProgress
+                    words.paint.color = Color.WHITE
+                    words.paint.shader = LinearGradient(
+                        edge - softEdge, 0f, edge + softEdge, 0f,
+                        sungColor, ColorUtils.setAlphaComponent(sungColor, 0), Shader.TileMode.CLAMP,
+                    )
+                }
+                val top = words.getLineTop(row).toFloat()
+                val bottom = words.getLineBottom(row) + rise
+                canvas.withClip(left, top, right, bottom) {
+                    translate(0f, drop)
+                    // The neighboring rows must not leak into the space of the climb.
+                    withClip(left, top, right, words.getLineBottom(row).toFloat()) { words.draw(this) }
                 }
                 words.paint.shader = null
             }
