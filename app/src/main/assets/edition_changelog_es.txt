@@ -4,6 +4,9 @@ Añadido
 - La app también está en japonés, coreano, francés, alemán, italiano y ruso.
 - Acerca de menciona Lyric Island, el plugin de BetterLyrics del que parte AirLyrics+.
 
+Arreglado
+- El logo de Acerca de se ve entero y centrado en todos los idiomas.
+
 
 v2.0.1 - 2026-12-27
 

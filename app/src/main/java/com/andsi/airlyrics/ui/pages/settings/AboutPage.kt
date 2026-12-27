@@ -124,6 +124,7 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
     return LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
+        clipChildren = false
         val params = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -136,24 +137,22 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
 
         addView(
             FrameLayout(activity).apply {
+                // The words around the logo hang as low as they need to without moving anything.
+                clipChildren = false
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply {
-                    // The surprise around the logo needs a tall frame, but the texts can sit closer.
-                    bottomMargin = -2 * dp(AboutTokens.HEADER_OVERLAP_DP)
-                }
-                minimumHeight = dp(AboutTokens.HEADER_MIN_HEIGHT_DP)
+                    dp(AboutTokens.HEADER_HEIGHT_DP),
+                )
 
                 addView(
                     InteractiveLogoView(activity, dragOverlay) {
                         easterEggOverlay.onLogoClicked()
                     }.apply {
                         layoutParams = FrameLayout.LayoutParams(
-                            dp(AboutTokens.LOGO_SIZE_DP), dp(AboutTokens.LOGO_SIZE_DP), Gravity.CENTER,
-                        ).apply {
-                            bottomMargin = 2 * dp(AboutTokens.HEADER_OVERLAP_DP)
-                        }
+                            dp(AboutTokens.LOGO_SIZE_DP),
+                            dp(AboutTokens.LOGO_SIZE_DP),
+                            Gravity.TOP or Gravity.CENTER_HORIZONTAL,
+                        )
                     },
                 )
 
@@ -161,7 +160,7 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                     easterEggOverlay.apply {
                         layoutParams = FrameLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            dp(AboutTokens.SEGMENT_AREA_HEIGHT_DP),
                         )
                     },
                 )

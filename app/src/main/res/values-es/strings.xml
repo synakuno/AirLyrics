@@ -162,7 +162,7 @@
     <string name="ui_invalid_font_file">Archivo de fuente inválido</string>
     <string name="ui_system_default_font">Predeterminada del sistema</string>
     <string name="ui_format_looks_good">El formato se ve bien</string>
-    <string name="ui_give_it_a_star">¡Dale una estrella!</string>
+    <string name="ui_give_it_a_star">¡Una estrella!</string>
     <string name="ui_green">Verde</string>
     <string name="ui_hidden">Oculto</string>
     <string name="ui_hide">Ocultar</string>

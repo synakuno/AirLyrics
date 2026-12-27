@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="ui_floating_tile_hints">
+        <!-- 實用提示 -->
+        <item>Schriften brauchen überraschend viel Platz. Nicht benötigte lassen sich löschen</item>
+        <item>Die Songtextsuche, auch die automatische, sendet keine persönlichen Daten</item>
+        <item>Ohne Akkubeschränkung im Hintergrund kann AirLyrics Songtexte in fast jeder Situation anzeigen</item>
+        <item>Nach der Suche lassen sich Songtexte sofort kopieren</item>
+        <item>Mit dem Anzeigebereich erscheinen Songtexte nur in den ausgewählten Apps</item>
+        <item>Der Versatz wird pro Titel oder Player gespeichert, ohne die Originaldatei zu ändern</item>
+        <item>Auf der NetEase-Seite lohnt sich die wortgenaue Suche bei NetEase Cloud Music, Kugou oder QQ Music</item>
+        <item>Bei der manuellen Suche findet ein Spotify-Link oder eine Spotify-ID genau diesen Titel auf Spicy Lyrics. Läuft die Musik in Spotify, macht AirLyrics das von selbst, sobald die ID bekannt ist</item>
+        <item>Songtexte als reiner Text lassen sich speichern und bearbeiten, erscheinen aber nicht im schwebenden Fenster</item>
+        <item>Wegen API-Beschränkungen lassen sich Songtexte von Spicy Lyrics nicht exportieren. Das schwebende Fenster zeigt ihre Quelle</item>
+        <item>Ein Tipp auf die Versionsnummer unter „Info“ zeigt die Neuerungen jeder Version</item>
+        <item>Ist der Songtext vor dem Hintergrund schlecht lesbar, hilft die Hintergrundunschärfe des schwebenden Fensters</item>
+        <item>Kein Songtext gefunden? Titel oder Künstler in einer anderen Sprache versuchen. Bei japanischer Musik hilft oft der international bekannte englische Name</item>
+        <item>Beim Deinstallieren von AirLyrics werden alle Songtexte im Standardordner gelöscht. Wer sie behalten will, nutzt einen eigenen Ordner</item>
+        <item>Ich würde nie verraten, dass sich diese nervigen Tipps in den Einstellungen abschalten lassen</item>
+        <item>Als Songtext-Ordner geht nur ein leerer Ordner, also am besten schon einen bereithalten</item>
+        <item>Nach der Wahl eines neuen Ordners kopiert AirLyrics die Songtexte aus dem alten automatisch hinein</item>
+        <item>„Noch nicht gesungene Wörter ausblenden“ passt gut zu „Nur Original“</item>
+        <item>Eine gespeicherte Farbe noch einmal antippen, dann erscheint das rote X zum Löschen</item>
+        <item>Das schwebende Fenster wartet kurz, bevor es sich automatisch ausblendet</item>
+        <item>Hintergrundunschärfe bei Winkeln, die kein Vielfaches von 90° sind, erfordert Android 17 QPR2 oder neuer</item>
+        <item>Beginnt die Zwischenspiel-Animation vor dem Ende einer Zeile, hilft eine längere Pause zwischen den Zeilen</item>
+        <item>Wird die aktive Vorlage gelöscht, sieht das schwebende Fenster trotzdem gleich aus</item>
+
+        <!-- 廢話 -->
+        <item>Vielleicht spielt der Entwickler gerade maimai</item>
+        <item>Dieser Tipp hat keinen praktischen Nutzen</item>
+        <item>Das Handy auf den Kopf zu stellen spielt den Song nicht rückwärts ab</item>
+        <item>Der nächste Tipp ist vielleicht nützlicher als dieser (wahrscheinlich)</item>
+        <item>Dieser Tipp wurde nur geschrieben, um die Liste zu füllen (flüster)</item>
+        <item>Der Entwickler arbeitet hart daran, die App zu verkleinern, abgesehen von all dem Unsinn hier</item>
+        <item>Der Entwickler hat gründlich erforscht, wie man Unsinn schreibt</item>
+        <item>6…… (゜-゜)</item>
+        <item>Diesen Tipp bitte nicht im Schlaf lesen</item>
+        <item>Manchmal ist Nichtstun auch eine Form der Optimierung</item>
+        <item>Diesen Tipp zu löschen würde ein wenig Speicher freigeben</item>
+        <item>Wer zwei GitHub-Konten hat, hat zwei mögliche Sterne für AirLyrics</item>
+        <item>Jetzt ein paar Pommes…… (´﹃｀)</item>
+        <item>Aus diesem Tipp hätte eine neue Funktion werden können</item>
+        <item>Mochi-Katze verdient null. Der Entwickler auch</item>
+        <item>Wer diesen Tipp sieht, hat zumindest einen teilweise funktionierenden Bildschirm</item>
+        <item>Ich will unbedingt meinen Computer ausschalten und dann wieder einschalten</item>
+        <item>Ich habe gerade vergessen, woran ich dachte (・・)</item>
+        <item>Ich kämpfe mit meiner Decke um die Kontrolle über meinen Körper</item>
+        <item>Schön wäre, wenn jemand ein Issue nur dafür öffnet, dass er AirLyrics mag (｡&gt;﹏&lt;｡)</item>
+        <item>Ich will nur in Ruhe Musik hören</item>
+        <item>Moment, wie hieß der letzte Song? (ﾟｰﾟ?)</item>
+        <item>Der Entwickler ist überzeugt, dass Scrollen auf Twitter bildet</item>
+        <item>Mochi-Katze wird durch ständiges Antippen nicht klüger</item>
+        <item>Ist dir wichtig, was die Texte bedeuten?</item>
+        <item>Ist der Songtext zu traurig, hilft vielleicht eine niedlichere Schrift</item>
+        <item>Wer gerade geträumt hat: Dieser Tipp kommt genau richtig</item>
+        <item>Bei um 90 Grad gedrehten Songtexten muss man zum Lesen den Kopf neigen</item>
+        <item>Mochi-Katze wäre vielleicht eine bessere Projektleitung als der Entwickler</item>
+        <item>Der Entwickler überlegt, dem Unsinn eine Funktion zu geben: Unsinn ausschalten</item>
+        <item>Mochi-Katze hat noch keinen Führerschein für das schwebende Fenster</item>
+        <item>Hallo, hier ist der Mochi-Katzen-Kundendienst, miau</item>
+        <item>In anderen Sprachen ist dieser Tipp vielleicht lustiger</item>
+        <item>Hier sollte eigentlich ein richtig cooler Satz stehen</item>
+        <item>Wer lacht, sagt es bitte nicht dem Entwickler. Es steigt ihm zu Kopf</item>
+        <item>Ursprünglich wollte der Entwickler hundert nützliche Tipps schreiben</item>
+        <item>Der wahre Zweck dieses Tipps: Es soll nach mehr Tipps aussehen</item>
+        <item>Danke fürs Lesen dieser Tipps</item>
+        <item>Miau?</item>
+        <item>Moment, du kannst mich sehen?!Σ(ﾟДﾟ)</item>
+        <item>Im Bildschirm wohnt kein kleiner Mensch, der alles tippt</item>
+        <item>Sollte ich etwas Nützliches sagen?</item>
+        <item>Keine Katzen in die Mikrowelle!</item>
+        <item>Ah, ich wurde entdeckt |･ω･｀)</item>
+        <item>Darf ich kurz stören und fragen, ob dieser Tipp stört?</item>
+        <item>HÄÄÄÄÄÄÄÄÄÄÄÄ</item>
+        <item>afskdjjjjj</item>
+        <item>Wetten, du hast schon vergessen, welche Einstellung du ändern wolltest</item>
+        <item>Wenn du weiterliest, muss ich neuen Unsinn schreiben</item>
+        <item>Dieser Satz liest sich von links nach rechts, zumindest in der chinesischen Version</item>
+        <item>Möchte jemand dem Entwickler den restlichen Unsinn abnehmen?</item>
+        <item>Hier kommt nur noch mehr Unsinn</item>
+
+        <!-- 專案趣聞 -->
+        <item>AirLyrics heißt so, weil der Entwickler Airy mag</item>
+        <item>Der Entwickler fand keine gute App für schwebende Songtexte, also hat er selbst eine gemacht</item>
+        <item>Mochi-Katze basiert eigentlich auf dem Hasen Tippy (praktisch Zwillinge)</item>
+        <item>Die manuelle Suche war nicht geplant. Es gibt sie dank eines Freundes, der sie in einem Issue vorschlug!</item>
+        <item>Die Downloadzahlen von AirLyrics haben dem Entwickler schon den Schlaf geraubt</item>
+        <item>Anfangs wusste der Entwickler nichts über Android (nicht, dass er es jetzt versteht)</item>
+        <item>Viele Funktionen von AirLyrics begannen als Vorschläge von Nutzern</item>
+        <item>Manchmal öffnet der Entwickler GitHub nur, um nach neuen Sternen zu sehen</item>
+        <item>Auch die Tipps, die du gerade liest, hat der Entwickler einzeln ausgesucht</item>
+        <item>Es lebe Future Bass! ヾ(≧∇≦*)ノ</item>
+        <item>Ich bin allein, aber nicht einsam</item>
+        <item>Hoffentlich hast auch du einen Song, den du endlos hören kannst, ohne ihn satt zu haben</item>
+        <item>Dieses Projekt geht weiter, solange ich Musik mag</item>
+        <item>Hoffentlich wird AirLyrics nie eine App, die man nur erträgt. Ideen? Einfach ein Issue öffnen!</item>
+        <item>In Wahrheit traut sich der Entwickler oft selbst nicht, AirLyrics genau anzusehen</item>
+        <item>Manche Fehler wurden vielleicht schon sehr, sehr oft behoben</item>
+
+        <!-- 稀有彩蛋 -->
+        <item>0706</item>
+        <item>Es gibt noch einen Entwickler, den du nie gesehen hast (nein, keine KI)</item>
+        <item>Du wirkst nicht nur großartig. Du bist es schon</item>
+        <item>Fin.</item>
+        <item>10000?!!!</item>
+    </string-array>
+</resources>

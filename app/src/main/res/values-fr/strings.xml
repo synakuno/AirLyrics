@@ -163,7 +163,7 @@
     <string name="ui_invalid_font_file">Fichier de police non valide</string>
     <string name="ui_system_default_font">Par défaut du système</string>
     <string name="ui_format_looks_good">Le format est correct</string>
-    <string name="ui_give_it_a_star">Mets-lui une étoile !</string>
+    <string name="ui_give_it_a_star">Une étoile !</string>
     <string name="ui_green">Vert</string>
     <string name="ui_hidden">Masqué</string>
     <string name="ui_hide">Masquer</string>

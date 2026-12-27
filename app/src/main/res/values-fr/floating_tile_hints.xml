@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="ui_floating_tile_hints">
+        <!-- 實用提示 -->
+        <item>Les polices prennent étonnamment beaucoup de place. Vous pouvez supprimer celles qui ne servent pas</item>
+        <item>La recherche de paroles, même automatique, n’envoie aucune de vos données personnelles</item>
+        <item>Désactivez les restrictions de batterie en arrière-plan pour AirLyrics : les paroles s’afficheront presque partout</item>
+        <item>Après une recherche de paroles, vous pouvez les copier directement</item>
+        <item>Utilisez la portée d’affichage pour ne montrer les paroles que dans les applications choisies</item>
+        <item>Le décalage des paroles s’enregistre par titre ou par lecteur, sans modifier le fichier d’origine</item>
+        <item>Sur la page de la source NetEase, essayez la recherche mot à mot de NetEase Cloud Music, Kugou ou QQ Music</item>
+        <item>En recherche manuelle, un lien ou un ID de titre Spotify trouve ce titre exact sur Spicy Lyrics. Quand la musique vient de Spotify, AirLyrics le fait tout seul dès qu’il connaît l’ID</item>
+        <item>Vous pouvez enregistrer et modifier des paroles en texte brut, mais elles ne s’afficheront pas dans la fenêtre flottante</item>
+        <item>À cause des restrictions de l’API, les paroles de Spicy Lyrics ne peuvent pas être exportées. La fenêtre flottante indique leur source</item>
+        <item>Touchez le numéro de version dans À propos pour voir les nouveautés de chaque version</item>
+        <item>Si les paroles se lisent mal sur le fond, essayez d’activer le flou d’arrière-plan de la fenêtre flottante</item>
+        <item>Paroles introuvables ? Essayez le titre ou l’artiste dans une autre langue. Pour la musique japonaise, essayez le nom anglais connu à l’international</item>
+        <item>Désinstaller AirLyrics supprime toutes les paroles du dossier par défaut. Pour les garder, utilisez un dossier personnalisé</item>
+        <item>Jamais je ne vous dirai que ces conseils agaçants se désactivent dans les réglages</item>
+        <item>Le dossier des paroles doit être vide : préparez-en un</item>
+        <item>Choisissez un nouveau dossier et AirLyrics y copie automatiquement les paroles de l’ancien</item>
+        <item>« Masquer les mots non chantés » va très bien avec « Original uniquement »</item>
+        <item>Touchez à nouveau une couleur enregistrée pour faire apparaître la croix rouge, puis touchez-la pour la supprimer</item>
+        <item>La fenêtre flottante attend un court instant avant de se masquer automatiquement</item>
+        <item>Le flou d’arrière-plan à des angles autres que les multiples de 90° nécessite Android 17 QPR2 ou plus</item>
+        <item>Si l’animation d’interlude démarre avant la fin d’une ligne, essayez d’augmenter l’écart entre les paroles</item>
+        <item>Supprimer le préréglage actif ne change pas l’apparence de la fenêtre flottante</item>
+
+        <!-- 廢話 -->
+        <item>Le développeur joue peut-être à maimai en ce moment</item>
+        <item>Ce conseil n’a aucune utilité pratique</item>
+        <item>Retourner le téléphone ne fera pas jouer la chanson à l’envers</item>
+        <item>Le prochain conseil sera peut-être plus utile que celui-ci (probablement)</item>
+        <item>Ce conseil a été écrit uniquement pour faire du remplissage (chuchotement)</item>
+        <item>Le développeur s’efforce d’alléger l’application, sauf pour toutes ces bêtises</item>
+        <item>Le développeur a mené des recherches approfondies sur l’art d’écrire des bêtises</item>
+        <item>6…… (゜-゜)</item>
+        <item>Ne lisez pas ce conseil en dormant</item>
+        <item>Parfois, ne rien faire est une forme d’optimisation</item>
+        <item>Supprimer ce conseil libérerait un peu d’espace</item>
+        <item>Si vous avez deux comptes GitHub, cela fait deux étoiles possibles pour AirLyrics</item>
+        <item>Je mangerais bien des frites…… (´﹃｀)</item>
+        <item>Ce conseil aurait pu être une nouvelle fonction</item>
+        <item>Le salaire de Chat Mochi est de zéro. Celui du développeur aussi</item>
+        <item>Si vous voyez ce conseil, au moins une partie de l’écran fonctionne</item>
+        <item>J’ai très envie d’éteindre mon ordinateur, puis de le rallumer</item>
+        <item>Je viens d’oublier à quoi je pensais (・・)</item>
+        <item>Je me bats avec ma couverture pour le contrôle de mon corps</item>
+        <item>J’adorerais que quelqu’un ouvre une Issue juste pour dire qu’il aime AirLyrics (｡&gt;﹏&lt;｡)</item>
+        <item>Je veux juste écouter de la musique tranquille</item>
+        <item>Attendez, c’était quoi le dernier titre ? (ﾟｰﾟ?)</item>
+        <item>Le développeur semble convaincu que faire défiler Twitter est instructif</item>
+        <item>Chat Mochi ne deviendra pas plus malin si vous continuez à le toucher</item>
+        <item>Le sens des paroles vous intéresse ?</item>
+        <item>Si les paroles sont trop tristes, essayez une police plus mignonne</item>
+        <item>Si vous étiez dans la lune, ce conseil tombe à pic</item>
+        <item>Si vous tournez les paroles de 90 degrés, il faudra pencher la tête pour les lire</item>
+        <item>Chat Mochi ferait peut-être un meilleur chef de projet que le développeur</item>
+        <item>Le développeur songe à ajouter une fonction aux bêtises : désactiver les bêtises</item>
+        <item>Chat Mochi n’a pas encore le permis de conduire la fenêtre flottante</item>
+        <item>Bonjour, ici l’assistance de Chat Mochi, miaou</item>
+        <item>Ce conseil est peut-être plus drôle dans d’autres langues</item>
+        <item>J’allais écrire ici une phrase vraiment géniale</item>
+        <item>Si vous riez, ne le dites pas au développeur. Ça lui monterait à la tête</item>
+        <item>Au départ, le développeur voulait écrire cent conseils utiles</item>
+        <item>Le vrai but de ce conseil est de faire croire qu’il y en a plus</item>
+        <item>Merci de lire ces conseils</item>
+        <item>Miaou ?</item>
+        <item>Attendez, vous me voyez ?!Σ(ﾟДﾟ)</item>
+        <item>Il n’y a pas vraiment de petit bonhomme dans l’écran qui tape le texte</item>
+        <item>Est-ce que je devrais dire quelque chose d’utile ?</item>
+        <item>Ne mettez pas les chats au micro-ondes !</item>
+        <item>Ah, on m’a repéré |･ω･｀)</item>
+        <item>Puis-je m’immiscer pour demander si ce conseil s’immisce ?</item>
+        <item>HEEEEEEEEEEIN</item>
+        <item>afskdjjjjj</item>
+        <item>Je parie que vous avez déjà oublié quel réglage vous vouliez changer</item>
+        <item>Si vous continuez à lire, il faudra que j’écrive de nouvelles bêtises</item>
+        <item>Cette phrase se lit de gauche à droite, du moins dans la version chinoise</item>
+        <item>Quelqu’un veut écrire le reste des bêtises à la place du développeur ?</item>
+        <item>Il n’y aura que d’autres bêtises ici</item>
+
+        <!-- 專案趣聞 -->
+        <item>AirLyrics s’appelle ainsi parce que le développeur aime Airy</item>
+        <item>Le développeur ne trouvait pas de bonne application de paroles flottantes, alors il l’a faite lui-même</item>
+        <item>Chat Mochi est en fait inspiré du lapin Tippy (quasiment des jumeaux)</item>
+        <item>La recherche manuelle n’était pas prévue. Elle existe grâce à un ami qui l’a proposée dans une Issue !</item>
+        <item>Le nombre de téléchargements d’AirLyrics a déjà empêché le développeur de dormir</item>
+        <item>Au début, le développeur ne connaissait rien à Android (ce qui ne veut pas dire qu’il comprenne maintenant)</item>
+        <item>Beaucoup de fonctions d’AirLyrics sont nées de suggestions d’utilisateurs</item>
+        <item>Parfois, le développeur ouvre GitHub juste pour voir s’il y a de nouvelles étoiles</item>
+        <item>Le développeur a aussi choisi un par un les conseils que vous lisez</item>
+        <item>Vive le future bass ! ヾ(≧∇≦*)ノ</item>
+        <item>Je suis seul, mais pas solitaire</item>
+        <item>J’espère que vous aussi, vous avez une chanson que vous pouvez écouter en boucle sans vous lasser</item>
+        <item>Ce projet continuera tant que j’aimerai la musique</item>
+        <item>J’espère qu’AirLyrics ne deviendra jamais une application que l’on subit. Une idée ? Ouvrez une Issue !</item>
+        <item>En vérité, le développeur n’ose souvent pas regarder AirLyrics en face</item>
+        <item>Certains bugs ont peut-être été corrigés de très nombreuses fois</item>
+
+        <!-- 稀有彩蛋 -->
+        <item>0706</item>
+        <item>Il y a en fait un autre développeur que vous n’avez jamais vu (non, pas une IA)</item>
+        <item>Vous n’avez pas seulement l’air formidable. Vous l’êtes déjà</item>
+        <item>Fin.</item>
+        <item>10000 ?!!!</item>
+    </string-array>
+</resources>

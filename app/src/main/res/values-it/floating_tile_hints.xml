@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="ui_floating_tile_hints">
+        <!-- 實用提示 -->
+        <item>I caratteri occupano molto più spazio di quanto sembri. Puoi eliminare quelli che non ti servono</item>
+        <item>La ricerca dei testi, anche automatica, non invia nessuno dei tuoi dati personali</item>
+        <item>Disattiva le restrizioni della batteria in background per AirLyrics: i testi si vedranno quasi ovunque</item>
+        <item>Dopo aver cercato un testo, puoi copiarlo subito</item>
+        <item>Usa l’ambito di visualizzazione per mostrare i testi solo nelle app che scegli</item>
+        <item>Lo scarto del testo si salva per brano o per lettore, senza toccare il file originale</item>
+        <item>Nella pagina della fonte NetEase, prova la ricerca parola per parola di NetEase Cloud Music, Kugou o QQ Music</item>
+        <item>Nella ricerca manuale, un link o un ID di Spotify trova proprio quel brano su Spicy Lyrics. Se ascolti da Spotify, AirLyrics lo fa da solo appena conosce l’ID</item>
+        <item>Puoi salvare e modificare testi senza formattazione, ma non appariranno nella finestra fluttuante</item>
+        <item>Per i limiti dell’API, i testi di Spicy Lyrics non si possono esportare. La finestra fluttuante ne indica la fonte</item>
+        <item>Tocca il numero di versione in Informazioni per vedere le novità di ogni versione</item>
+        <item>Se il testo si legge male sullo sfondo, prova ad attivare la sfocatura dello sfondo della finestra fluttuante</item>
+        <item>Non trovi il testo? Prova il titolo o l’artista in un’altra lingua. Per la musica giapponese, prova il nome inglese con cui è nota all’estero</item>
+        <item>Disinstallare AirLyrics elimina tutti i testi della cartella predefinita. Per conservarli, usa una cartella personalizzata</item>
+        <item>Non ti dirò mai che questi consigli fastidiosi si disattivano nelle impostazioni</item>
+        <item>La cartella dei testi deve essere vuota: preparane una</item>
+        <item>Scegli una nuova cartella e AirLyrics ci copia da solo i testi di quella vecchia</item>
+        <item>«Nascondi le parole non cantate» sta bene con «Solo originale»</item>
+        <item>Tocca di nuovo un colore salvato per far comparire la X rossa, poi toccala per eliminarlo</item>
+        <item>La finestra fluttuante aspetta un attimo prima di nascondersi da sola</item>
+        <item>La sfocatura dello sfondo ad angoli diversi dai multipli di 90° richiede Android 17 QPR2 o successivo</item>
+        <item>Se l’animazione dell’interludio parte prima della fine di una riga, prova ad aumentare la pausa tra le righe</item>
+        <item>Eliminare lo stile attivo non cambia l’aspetto della finestra fluttuante</item>
+
+        <!-- 廢話 -->
+        <item>Lo sviluppatore forse ora sta giocando a maimai</item>
+        <item>Questo consiglio non ha alcuno scopo pratico</item>
+        <item>Capovolgere il telefono non farà suonare la canzone al contrario</item>
+        <item>Il prossimo consiglio potrebbe essere più utile di questo (probabilmente)</item>
+        <item>Questo consiglio è stato scritto solo per allungare la lista (sussurro)</item>
+        <item>Lo sviluppatore si impegna a rendere l’app più leggera, tranne che per tutte queste sciocchezze</item>
+        <item>Lo sviluppatore ha studiato a fondo l’arte di scrivere sciocchezze</item>
+        <item>6…… (゜-゜)</item>
+        <item>Non leggere questo consiglio mentre dormi</item>
+        <item>A volte non fare niente è una forma di ottimizzazione</item>
+        <item>Eliminare questo consiglio libererebbe un po’ di spazio</item>
+        <item>Se hai due account GitHub, sono due possibili stelle per AirLyrics</item>
+        <item>Che voglia di patatine fritte…… (´﹃｀)</item>
+        <item>Questo consiglio poteva essere una nuova funzione</item>
+        <item>Lo stipendio di Gatto Mochi è zero. Anche quello dello sviluppatore</item>
+        <item>Se vedi questo consiglio, almeno una parte dello schermo funziona</item>
+        <item>Ho proprio voglia di spegnere il computer e poi riaccenderlo</item>
+        <item>Ho appena dimenticato a cosa stavo pensando (・・)</item>
+        <item>Sto lottando con la coperta per il controllo del mio corpo</item>
+        <item>Mi piacerebbe che qualcuno aprisse una Issue solo per dire che gli piace AirLyrics (｡&gt;﹏&lt;｡)</item>
+        <item>Voglio solo ascoltare musica in pace</item>
+        <item>Aspetta, come si chiamava l’ultima canzone? (ﾟｰﾟ?)</item>
+        <item>Lo sviluppatore sembra convinto che scorrere Twitter sia istruttivo</item>
+        <item>Gatto Mochi non diventerà più intelligente se continui a toccarlo</item>
+        <item>Ti interessa cosa dicono i testi?</item>
+        <item>Se il testo è troppo triste, prova un carattere più carino</item>
+        <item>Se avevi la testa tra le nuvole, questo consiglio arriva al momento giusto</item>
+        <item>Se ruoti il testo di 90 gradi, dovrai inclinare la testa per leggerlo</item>
+        <item>Gatto Mochi forse guiderebbe il progetto meglio dello sviluppatore</item>
+        <item>Lo sviluppatore pensa di aggiungere una funzione alle sciocchezze: disattivare le sciocchezze</item>
+        <item>Gatto Mochi non ha ancora la patente per guidare la finestra fluttuante</item>
+        <item>Salve, qui l’assistenza di Gatto Mochi, miao</item>
+        <item>Questo consiglio potrebbe far più ridere in altre lingue</item>
+        <item>Qui volevo scrivere una frase davvero forte</item>
+        <item>Se stai ridendo, non dirlo allo sviluppatore. Si monterebbe la testa</item>
+        <item>All’inizio lo sviluppatore voleva scrivere cento consigli utili</item>
+        <item>Il vero scopo di questo consiglio è far sembrare che ce ne siano di più</item>
+        <item>Grazie per aver letto questi consigli</item>
+        <item>Miao?</item>
+        <item>Aspetta, mi vedi?!Σ(ﾟДﾟ)</item>
+        <item>Non c’è davvero un omino dentro lo schermo che scrive</item>
+        <item>Dovrei dire qualcosa di utile?</item>
+        <item>Non mettere i gatti nel microonde!</item>
+        <item>Ah, mi hanno visto |･ω･｀)</item>
+        <item>Posso intromettermi per chiedere se questo consiglio si intromette?</item>
+        <item>EEEEEEEEEEEEE</item>
+        <item>afskdjjjjj</item>
+        <item>Scommetto che hai già dimenticato quale impostazione volevi cambiare</item>
+        <item>Se continui a leggere, dovrò scrivere nuove sciocchezze</item>
+        <item>Questa frase si legge da sinistra a destra, almeno nella versione cinese</item>
+        <item>Qualcuno vuole scrivere il resto delle sciocchezze al posto dello sviluppatore?</item>
+        <item>Qui ci saranno solo altre sciocchezze</item>
+
+        <!-- 專案趣聞 -->
+        <item>Si chiama AirLyrics perché allo sviluppatore piace Airy</item>
+        <item>Lo sviluppatore non trovava una buona app di testi fluttuanti, così se l’è fatta da solo</item>
+        <item>Gatto Mochi in realtà è ispirato al coniglio Tippy (praticamente gemelli)</item>
+        <item>La ricerca manuale non era prevista. C’è grazie a un amico che l’ha proposta in una Issue!</item>
+        <item>Il numero di download di AirLyrics una volta ha tolto il sonno allo sviluppatore</item>
+        <item>All’inizio lo sviluppatore non sapeva niente di Android (non che ora lo capisca)</item>
+        <item>Molte funzioni di AirLyrics sono nate dai suggerimenti degli utenti</item>
+        <item>A volte lo sviluppatore apre GitHub solo per vedere se ci sono nuove stelle</item>
+        <item>Lo sviluppatore ha anche scelto uno per uno i consigli che stai leggendo</item>
+        <item>Viva il future bass! ヾ(≧∇≦*)ノ</item>
+        <item>Sono da solo, ma non mi sento solo</item>
+        <item>Spero che anche tu abbia una canzone da ascoltare all’infinito senza stancarti</item>
+        <item>Questo progetto andrà avanti finché mi piacerà la musica</item>
+        <item>Spero che AirLyrics non diventi mai un’app da sopportare. Se hai un’idea, apri pure una Issue!</item>
+        <item>In realtà, spesso lo sviluppatore non osa guardare in faccia AirLyrics</item>
+        <item>Alcuni bug potrebbero essere stati corretti moltissime volte</item>
+
+        <!-- 稀有彩蛋 -->
+        <item>0706</item>
+        <item>In realtà c’è un altro sviluppatore che non hai mai visto (no, non è un’IA)</item>
+        <item>Non sembri soltanto fantastico. Lo sei già</item>
+        <item>Fin.</item>
+        <item>10000?!!!</item>
+    </string-array>
+</resources>

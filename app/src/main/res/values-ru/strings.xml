@@ -163,7 +163,7 @@
     <string name="ui_invalid_font_file">Неверный файл шрифта</string>
     <string name="ui_system_default_font">Системный</string>
     <string name="ui_format_looks_good">Формат в порядке</string>
-    <string name="ui_give_it_a_star">Поставь звезду!</string>
+    <string name="ui_give_it_a_star">Дай звезду!</string>
     <string name="ui_green">Зелёный</string>
     <string name="ui_hidden">Скрыто</string>
     <string name="ui_hide">Скрыть</string>

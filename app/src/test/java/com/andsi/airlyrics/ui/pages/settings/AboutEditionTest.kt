@@ -82,7 +82,7 @@ class AboutEditionTest {
                 val host = controller.get().graph.uiHost
                 for ((name, page) in listOf(
                     "acerca-de" to createAboutSettingsPage(host, animateChildren = false),
-                    "ajustes" to createLyricsSettingsPage(host),
+                    "letras" to createLyricsSettingsPage(host),
                 )) {
                     val width = host.dp(400)
                     val height = host.dp(800)
@@ -96,6 +96,12 @@ class AboutEditionTest {
                     if (name == "acerca-de") {
                         val original = descendants(page).filterIsInstance<TextView>()
                             .first { it.text.toString() == host.getAppVersionName() }
+                        val logo = descendants(page).filterIsInstance<InteractiveLogoView>().first()
+                        val title = descendants(page).filterIsInstance<TextView>()
+                            .first { it.text.toString() == host.getString(R.string.ui_about) }
+                        assertTrue("The logo is whole in $language", topInside(page, logo) >= topInside(page, title) + title.height)
+                        val letters = descendants(page).filterIsInstance<TextView>().filter { it.text.length == 1 }
+                        assertTrue("Every letter has room in $language", letters.all { it.height > 0 })
                         assertTrue("Both versions fit in $language", topInside(page, original) < host.dp(MAX_TOP_DP))
                     }
                     val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)

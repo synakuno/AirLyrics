@@ -190,9 +190,12 @@ class MascotArtworkViewTest {
             val scroll = descendants(activity.window.decorView).asSequence()
                 .filterIsInstance<android.widget.ScrollView>()
                 .first { page -> descendants(page).any { it === github } }
-            scroll.scrollBy(0, 450 - 2 * AboutTokens.HEADER_OVERLAP_DP)
             val logoLocation = IntArray(2)
             val githubLocation = IntArray(2)
+            val scrollLocation = IntArray(2)
+            github.getLocationInWindow(githubLocation)
+            scroll.getLocationInWindow(scrollLocation)
+            scroll.scrollBy(0, githubLocation[1] - scrollLocation[1] - scroll.height / 2)
             logo.getLocationInWindow(logoLocation)
             github.getLocationInWindow(githubLocation)
             val density = activity.resources.displayMetrics.density

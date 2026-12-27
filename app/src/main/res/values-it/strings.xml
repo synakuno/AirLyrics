@@ -163,7 +163,7 @@
     <string name="ui_invalid_font_file">File del carattere non valido</string>
     <string name="ui_system_default_font">Predefinito di sistema</string>
     <string name="ui_format_looks_good">Il formato va bene</string>
-    <string name="ui_give_it_a_star">Dagli una stella!</string>
+    <string name="ui_give_it_a_star">Una stella!</string>
     <string name="ui_green">Verde</string>
     <string name="ui_hidden">Nascosto</string>
     <string name="ui_hide">Nascondi</string>
