@@ -170,7 +170,9 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(0, dp(AirUiTokens.Space.Xl), 0, 0)
-                addView(versionRow(editionVersionEntry(), githubIconButton(activity, EDITION_PROJECT_URL)))
+                val project = githubIconButton(activity, EDITION_PROJECT_URL)
+                dragOverlay.setGithubTarget(project)
+                addView(versionRow(editionVersionEntry(), project))
                 addView(
                     actionButton(activity, getString(R.string.ui_edition_history)) { showEditionHistory() },
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -184,14 +186,14 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                         bottomMargin = dp(AboutTokens.DIVIDER_MARGIN_DP)
                     },
                 )
-                addOriginalProject(this, dragOverlay)
+                addOriginalProject(this)
             },
         )
     }
 }
 
 /** AirLyrics as published by its author, quieter than the edition above it. */
-private fun MainUiHost.addOriginalProject(details: LinearLayout, dragOverlay: MascotDragOverlay) {
+private fun MainUiHost.addOriginalProject(details: LinearLayout) {
     details.addView(smallHint(this, getString(R.string.ui_edition_credit)).apply { setPadding(0, 0, 0, 0) })
     details.addView(
         TextView(this).apply {
@@ -203,9 +205,7 @@ private fun MainUiHost.addOriginalProject(details: LinearLayout, dragOverlay: Ma
         },
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
     )
-    val project = githubIconButton(this, ORIGINAL_PROJECT_URL)
-    dragOverlay.setGithubTarget(project)
-    details.addView(versionRow(aboutVersionEntry(), project))
+    details.addView(versionRow(aboutVersionEntry(), githubIconButton(this, ORIGINAL_PROJECT_URL)))
 }
 
 private fun MainUiHost.versionRow(version: View, project: View): LinearLayout = LinearLayout(this).apply {

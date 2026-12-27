@@ -81,7 +81,7 @@ jobs:
 
       - name: Print the About picture
         if: always()
-        run: base64 -w 30000 app/build/card-shots/acerca-de.png | sed 's/^/SHOT /' || true
+        run: base64 -w 30000 app/build/card-shots/acerca-de.png | sed 's/^/PICTURE:/' || true
 
       - name: Upload pictures of the card
         if: always()

@@ -53,8 +53,14 @@ class AboutEditionTest {
             page.layout(0, 0, width, height)
             val texts = descendants(page).filterIsInstance<TextView>()
             fun top(text: String): Int {
-                val view = texts.first { it.text.toString() == text }
-                return IntArray(2).also(view::getLocationInWindow)[1]
+                // The page is not attached to a window, so its own coordinates are added up.
+                var view: View? = texts.first { it.text.toString() == text }
+                var top = 0
+                while (view != null && view !== page) {
+                    top += view.top
+                    view = view.parent as? View
+                }
+                return top
             }
             assertTrue(top(host.getString(R.string.app_name)) < top(host.loadEditionReleaseNotes().first().version))
             assertTrue(top(host.getString(R.string.ui_edition_history)) < top("AirLyrics"))
