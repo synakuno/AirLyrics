@@ -1,8 +1,9 @@
 package com.andsi.airlyrics.floating
 
 import android.app.Application
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
-import android.media.MediaMetadata
 import android.view.WindowManager
 import androidx.test.core.app.ApplicationProvider
 import com.andsi.airlyrics.core.model.LyricsContentDisplayMode
@@ -25,6 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
@@ -98,13 +100,12 @@ class LyricsCardServiceTest {
         service.applyLyricsResult(Result.success(lyrics()), playing)
         service.card.settingsChanged()
         service.card.tick()
-        val metadata = requireNotNull(nowBar.session).controller.metadata
-        assertEquals("hello", metadata?.getString(MediaMetadata.METADATA_KEY_TITLE))
-        assertEquals("hola", metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST))
+        assertEquals("hello" to "hola", posted(service))
+        assertEquals(true, nowBar.session?.isActive)
 
         service.playbackClock.update(40_000L, isPlaying = true)
         service.card.tick()
-        assertEquals("Song", nowBar.session?.controller?.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE))
+        assertEquals("Song" to "Singer", posted(service))
 
         FloatingLyricsStyleStore.setNowBarMode(service, LyricsNowBarMode.LIVE)
         service.card.settingsChanged()
@@ -114,6 +115,14 @@ class LyricsCardServiceTest {
         service.hideLyrics()
         assertFalse(nowBar.isShown)
         controller.destroy()
+    }
+
+    /** Title and text of the notification that the system reads. */
+    private fun posted(service: FloatingLyricsService): Pair<String?, String?> {
+        val manager = service.getSystemService(NotificationManager::class.java)
+        val extras = shadowOf(manager).getNotification(LyricsNowBar.NOTIFICATION_ID)?.extras
+        return extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString() to
+            extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()
     }
 
     private fun LyricsCardView.windowHeight() = (layoutParams as WindowManager.LayoutParams).height
