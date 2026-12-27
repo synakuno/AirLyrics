@@ -11,7 +11,7 @@ import org.json.JSONException
 import org.json.JSONObject
 
 internal object GitHubAppUpdateSource {
-    private const val REPOSITORY = "AirLyrics/AirLyrics"
+    private const val REPOSITORY = "synakuno/AirLyrics"
     private const val LATEST_RELEASE_URL = "https://api.github.com/repos/$REPOSITORY/releases/latest"
     private const val METADATA_LIMIT = 1024 * 1024
     private const val MAX_REDIRECTS = 5
@@ -38,9 +38,11 @@ internal object GitHubAppUpdateSource {
 
     suspend fun download(release: AppUpdateRelease, read: suspend (HttpsURLConnection) -> Unit) {
         val tag = "v${release.version}"
-        val url = "https://github.com/$REPOSITORY/releases/download/$tag/AirLyrics-$tag.apk"
+        val url = "https://github.com/$REPOSITORY/releases/download/$tag/${apkName(tag)}"
         get(url, downloadHosts, "application/octet-stream", read)
     }
+
+    private fun apkName(tag: String) = "AirLyrics-Plus-$tag.apk"
 
     internal fun parseLatestRelease(metadata: String, installedVersion: AppUpdateVersion): AppUpdateRelease? =
         try {
@@ -58,8 +60,8 @@ internal object GitHubAppUpdateSource {
                 val assets = json.getJSONArray("assets")
                 val asset = (0 until assets.length())
                     .mapNotNull(assets::optJSONObject)
-                    .singleOrNull { it.optString("name") == "AirLyrics-$tag.apk" && it.optString("state") == "uploaded" }
-                    ?: throw IOException("The release has no standard AirLyrics APK")
+                    .singleOrNull { it.optString("name") == apkName(tag) && it.optString("state") == "uploaded" }
+                    ?: throw IOException("The release has no standard AirLyrics+ APK")
                 val digest = asset.getString("digest")
                 if (!digest.startsWith("sha256:")) throw IOException("The release has no SHA-256 digest")
                 AppUpdateRelease.create(
@@ -92,7 +94,7 @@ internal object GitHubAppUpdateSource {
                 connectTimeout = 15_000
                 readTimeout = 15_000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "AirLyrics")
+                setRequestProperty("User-Agent", "AirLyrics-Plus")
                 setRequestProperty("Accept", accept)
                 setRequestProperty("Accept-Encoding", "identity")
             }

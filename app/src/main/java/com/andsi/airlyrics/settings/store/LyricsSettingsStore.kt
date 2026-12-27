@@ -16,6 +16,7 @@ import com.andsi.airlyrics.core.model.LyricsInterludeSettings
 import com.andsi.airlyrics.core.model.LyricsRomajiSize
 import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.prefs.PreferenceStore
+import com.andsi.airlyrics.core.prefs.AppLanguage
 import com.andsi.airlyrics.core.prefs.prefs
 
 object LyricsSettingsStore {
@@ -37,6 +38,7 @@ object LyricsSettingsStore {
     private const val KEY_HIDE_UNSUNG_WORDS = "hide_unsung_words"
     private const val KEY_HIDE_CHINESE_TRANSLATIONS = "hide_chinese_translations"
     private const val KEY_ADOPTED_SOURCES = "adopted_sources_version"
+    private const val ARCHIVE_LANGUAGE = "es"
     private const val KEY_USES_ARCHIVE = "uses_github_archive"
     private const val KEY_SHOW_ROMAJI = "show_romaji"
     private const val KEY_ROMAJI_SIZE = "romaji_size"
@@ -100,11 +102,13 @@ object LyricsSettingsStore {
             }
             val options = getSearchOptions(context)
             setSearchOptions(context, options.copy(words = options.words + LyricsSearchSource.NETEASE))
-            preferences.edit { putBoolean(KEY_USES_ARCHIVE, true).putInt(KEY_ADOPTED_SOURCES, 2) }
+            preferences.setInt(KEY_ADOPTED_SOURCES, 2)
         }
     }
 
-    fun usesArchive(context: Context): Boolean = store(context).getBoolean(KEY_USES_ARCHIVE, defaultValue = false)
+    /** The archive is translated into Spanish, so until somebody decides, only the app in Spanish uses it. */
+    fun usesArchive(context: Context): Boolean =
+        store(context).getBoolean(KEY_USES_ARCHIVE, defaultValue = AppLanguage.code(context) == ARCHIVE_LANGUAGE)
 
     fun setUsesArchive(context: Context, enabled: Boolean) {
         store(context).setBoolean(KEY_USES_ARCHIVE, enabled)

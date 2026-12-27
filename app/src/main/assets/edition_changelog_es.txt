@@ -1,3 +1,13 @@
+v2.2.0 - 2026-12-27
+
+Añadido
+- La app avisa cuando hay una versión nueva en GitHub y la instala desde Acerca de.
+
+Cambiado
+- El archivo de letras de GitHub empieza encendido solo con la app en español; en los demás idiomas se activa a mano.
+- La app tiene identidad propia: se instala aparte de las versiones anteriores.
+
+
 v2.1.0 - 2026-12-27
 
 Añadido

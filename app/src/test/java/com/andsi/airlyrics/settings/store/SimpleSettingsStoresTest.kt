@@ -173,4 +173,18 @@ class SimpleSettingsStoresTest : SettingsStoreTestBase() {
         assertEquals(LanguageSettingsStore.MODE_SYSTEM, LanguageSettingsStore.modeFromLanguageTags("pt-BR"))
         LanguageSettingsStore.setMode(context, LanguageSettingsStore.MODE_SYSTEM)
     }
+
+    @Test
+    fun lyricsArchiveStartsOnOnlyInSpanishAndThenObeysTheSwitch() {
+        LanguageSettingsStore.setMode(context, LanguageSettingsStore.MODE_ES)
+        LyricsSettingsStore.adoptNewSources(context)
+        assertTrue(LyricsSettingsStore.usesArchive(context))
+        LanguageSettingsStore.setMode(context, LanguageSettingsStore.MODE_FR)
+        assertFalse(LyricsSettingsStore.usesArchive(context))
+        LyricsSettingsStore.setUsesArchive(context, true)
+        assertTrue(LyricsSettingsStore.usesArchive(context))
+        LanguageSettingsStore.setMode(context, LanguageSettingsStore.MODE_ES)
+        LyricsSettingsStore.setUsesArchive(context, false)
+        assertFalse(LyricsSettingsStore.usesArchive(context))
+    }
 }

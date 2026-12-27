@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
 
+/** The version of this edition. It opens the history, or the update when there is one. */
 internal fun MainUiHost.aboutVersionEntry(): View {
     val version = getAppVersionName()
     val updates = appUpdates
@@ -69,7 +70,8 @@ internal fun MainUiHost.aboutVersionEntry(): View {
         else bindAppUpdateState(this, updates.availableUpdate) { renderUpdate(it != null) }
         enableSoftPressFeedback()
         setOnClickListener {
-            showAppUpdateDialog()
+            if (updates == null || (updates.availableUpdate.value == null && updates.activeRelease == null)) showEditionHistory()
+            else showAppUpdateDialog()
             updates?.checkNow()
         }
     }

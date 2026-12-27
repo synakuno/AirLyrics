@@ -67,7 +67,7 @@ private fun versionUpdate(updates: AppUpdateUi, release: AppUpdateReleaseInfo) =
 internal fun MainUiHost.showAppUpdateDialog(update: AboutVersionUpdate? = null) {
     if (isAuxiliaryDialogShowing(APP_UPDATE_DIALOG)) return
     val installedVersion = getAppVersionName()
-    val bundled = loadBundledReleaseNotes()
+    val bundled = loadEditionReleaseNotes()
     val installed = bundled.firstOrNull { it.version == installedVersion } ?: AppReleaseNotes(installedVersion)
     val updates = if (update == null) appUpdates else null
     var liveRelease = updates?.let { it.activeRelease ?: it.availableUpdate.value }
@@ -164,7 +164,7 @@ internal fun MainUiHost.showAppUpdateDialog(update: AboutVersionUpdate? = null) 
     )
 }
 
-private fun MainUiHost.currentReleaseStatus(updates: AppUpdateUi?): TextView = TextView(this).apply {
+internal fun MainUiHost.currentReleaseStatus(updates: AppUpdateUi?): TextView = TextView(this).apply {
     setText(R.string.ui_app_up_to_date)
     setTextColor(colorText)
     textSize = AirUiTokens.TextSize.Body
@@ -187,7 +187,7 @@ private fun MainUiHost.currentReleaseStatus(updates: AppUpdateUi?): TextView = T
     }
 }
 
-private fun MainUiHost.availableUpdateShortcut(version: String, onJump: () -> Unit): View {
+internal fun MainUiHost.availableUpdateShortcut(version: String, onJump: () -> Unit): View {
     val label = TextView(this).apply {
         setText(R.string.ui_app_update_available_label)
         textSize = AirUiTokens.TextSize.Body

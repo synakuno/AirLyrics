@@ -98,14 +98,15 @@ android {
 
     defaultConfig {
         // Own identity, so this edition installs next to the original AirLyrics.
-        applicationId = "com.andsi.airlyrics.voces"
+        applicationId = "io.github.synakuno.airlyricsplus"
         buildConfigField("boolean", "APP_UPDATE_INSTALLER_ENABLED", appUpdateInstallerEnabled(null).toString())
         buildConfigField("String", "SPICY_CLIENT_KEY", "\"$spicyClientKey\"")
         minSdk = 26
         //noinspection OldTargetApi
         targetSdk = 36
-        versionCode = 23
-        versionName = "1.2.12"
+        // Major, minor and patch with two digits each. The version is the first one in edition_changelog.txt.
+        versionCode = 20200
+        versionName = "2.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -118,13 +119,6 @@ android {
     }
 
     signingConfigs {
-        // Shared key: without it every CI run signs differently and Android refuses to update the app.
-        getByName("debug") {
-            storeFile = file("voces-signing.p12")
-            storePassword = "airlyrics-voces"
-            keyAlias = "voces"
-            keyPassword = "airlyrics-voces"
-        }
         if (hasReleaseSigning) {
             create("release") {
                 val resolvedStoreFile = releaseSigningStoreFile(releaseStoreFile!!)

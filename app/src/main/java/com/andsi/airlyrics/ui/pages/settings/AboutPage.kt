@@ -182,7 +182,7 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                 addView(lyricIslandCredit())
                 val project = githubIconButton(activity, EDITION_PROJECT_URL)
                 dragOverlay.setGithubTarget(project)
-                addView(versionRow(editionVersionEntry(), project))
+                addView(versionRow(aboutVersionEntry(), project))
                 addView(
                     View(activity).apply { setBackgroundColor(colorStroke) },
                     LinearLayout.LayoutParams(dp(AboutTokens.DIVIDER_WIDTH_DP), dp(AirUiTokens.Stroke.Hairline)).apply {
@@ -231,7 +231,7 @@ private fun MainUiHost.addOriginalProject(details: LinearLayout) {
         },
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
     )
-    details.addView(versionRow(aboutVersionEntry(), githubIconButton(this, ORIGINAL_PROJECT_URL)))
+    details.addView(versionRow(originalVersionEntry(), githubIconButton(this, ORIGINAL_PROJECT_URL)))
 }
 
 private fun MainUiHost.versionRow(version: View, project: View): LinearLayout = LinearLayout(this).apply {

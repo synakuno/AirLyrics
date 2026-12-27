@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import com.andsi.airlyrics.BuildConfig
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.app.MainActivity
 import com.andsi.airlyrics.ui.theme.airLyricsPalette
@@ -34,7 +35,7 @@ class AboutEditionTest {
         ).loadEditionReleaseNotes()
         val english = history("en")
         val spanish = history("es")
-        assertTrue(english.isNotEmpty())
+        assertEquals("The newest entry is the version installed", BuildConfig.VERSION_NAME, english.first().version)
         assertEquals(english.map { it.version to it.date }, spanish.map { it.version to it.date })
         assertTrue((english + spanish).all { it.date != null && it.notes.isNotBlank() })
     }
@@ -62,10 +63,11 @@ class AboutEditionTest {
             assertTrue(letters.isNotEmpty())
             val heading = texts.first { it.text.toString() == host.getString(R.string.ui_about) }
             assertTrue(letters.all { top(it) >= top(heading) + heading.height })
-            assertTrue(top("AirLyrics") < top(host.getAppVersionName()))
+            val original = host.loadBundledReleaseNotes().first().version
+            assertTrue(top("AirLyrics") < top(original))
             val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(picture)
-            assertTrue("Both versions fit without scrolling", top(host.getAppVersionName()) < host.dp(MAX_TOP_DP))
+            assertTrue("Both versions fit without scrolling", top(original) < host.dp(MAX_TOP_DP))
             canvas.drawColor(host.airLyricsPalette.background)
             page.draw(canvas)
             val directory = File("build/card-shots").apply { mkdirs() }
@@ -95,7 +97,7 @@ class AboutEditionTest {
                     }
                     if (name == "acerca-de") {
                         val original = descendants(page).filterIsInstance<TextView>()
-                            .first { it.text.toString() == host.getAppVersionName() }
+                            .first { it.text.toString() == host.loadBundledReleaseNotes().first().version }
                         val logo = descendants(page).filterIsInstance<InteractiveLogoView>().first()
                         val title = descendants(page).filterIsInstance<TextView>()
                             .first { it.text.toString() == host.getString(R.string.ui_about) }

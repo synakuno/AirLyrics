@@ -40,7 +40,7 @@ import com.andsi.airlyrics.ui.navigation.SettingsSubPage
 import com.andsi.airlyrics.ui.pages.settings.APP_UPDATE_DIALOG
 import com.andsi.airlyrics.ui.pages.settings.AboutVersionUpdate
 import com.andsi.airlyrics.ui.pages.settings.AppReleaseNotes
-import com.andsi.airlyrics.ui.pages.settings.loadBundledReleaseNotes
+import com.andsi.airlyrics.ui.pages.settings.loadEditionReleaseNotes
 import com.andsi.airlyrics.ui.pages.settings.showAppUpdateDialog
 import com.andsi.airlyrics.ui.theme.colorAccentText
 import kotlinx.coroutines.CompletableDeferred
@@ -77,8 +77,8 @@ class MainActivityAuxiliaryRecreationTest {
             val activity = controller.get()
             val host = activity.graph.uiHost
             val installed = host.getAppVersionName()
-            val releases = host.loadBundledReleaseNotes()
-            val older = releases.first { it.version == "1.2.9" }
+            val releases = host.loadEditionReleaseNotes()
+            val older = releases.subList(1, releases.size - 1).maxBy { it.notes.length }
             val entryLabel = host.getString(R.string.ui_app_version_changelog, installed)
             activity.graph.viewModel.selectPage(Page.SETTINGS)
             activity.graph.viewModel.openSettingsSubPage(SettingsSubPage.ABOUT)
@@ -314,7 +314,8 @@ class MainActivityAuxiliaryRecreationTest {
 
             val newRelease = CompletableDeferred<AppUpdateRelease?>()
             response.set(newRelease)
-            assertTrue(entry.performClick())
+            host.showAppUpdateDialog()
+            model.checkNow()
             val root = host.auxiliaryDialogs.getValue(APP_UPDATE_DIALOG).window!!.decorView
             await { model.checkStatus.value == AppUpdateCheckStatus.Checking }
             previewVersionLayout(root, "checking-zh-cn")

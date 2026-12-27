@@ -4,6 +4,7 @@ import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.andsi.airlyrics.R
@@ -19,35 +20,55 @@ import com.andsi.airlyrics.ui.theme.colorTextStrong
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** The version of this edition, which opens its history. */
-internal fun MainUiHost.editionVersionEntry(): View {
-    val version = loadEditionReleaseNotes().firstOrNull()?.version.orEmpty()
+/** The version of AirLyrics this edition is built on, which opens what its author wrote about each one. */
+internal fun MainUiHost.originalVersionEntry(): View {
+    val releases = loadBundledReleaseNotes()
+    val version = releases.firstOrNull()?.version.orEmpty()
     return LinearLayout(this).apply {
         gravity = Gravity.CENTER
         minimumWidth = dp(AirUiTokens.Layout.IconTouchSize)
         minimumHeight = dp(AirUiTokens.Layout.IconTouchSize + AirUiTokens.Space.Xxl + AirUiTokens.Space.Xxs)
-        contentDescription = getString(R.string.ui_edition_version, getString(R.string.app_name), version)
+        contentDescription = getString(R.string.ui_edition_version, "AirLyrics", version)
         addView(
-            statusPill(this@editionVersionEntry, version, playing = true).apply {
+            statusPill(this@originalVersionEntry, version, playing = true).apply {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             },
             LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT),
         )
         isFocusable = true
         enableSoftPressFeedback()
-        setOnClickListener { showEditionHistory() }
+        setOnClickListener { showHistory("AirLyrics", releases) }
     }
 }
 
-/** Every version of this edition in one list, to follow how it grew. */
+/** Every version of this edition in one list, to follow how it grew, and whether there is a newer one. */
 internal fun MainUiHost.showEditionHistory() {
+    val updates = appUpdates
+    showHistory(getString(R.string.ui_edition_history), loadEditionReleaseNotes()) {
+        if (updates != null) {
+            val status = FrameLayout(context)
+            addView(status)
+            bindAppUpdateState(status, updates.availableUpdate) { release ->
+                status.removeAllViews()
+                status.addView(
+                    if (release == null) currentReleaseStatus(updates)
+                    else availableUpdateShortcut(release.versionName) { showAppUpdateDialog() },
+                )
+                status.setPadding(0, 0, 0, dp(AirUiTokens.Space.Xxl))
+            }
+        }
+    }
+}
+
+private fun MainUiHost.showHistory(title: String, releases: List<AppReleaseNotes>, header: LinearLayout.() -> Unit = {}) {
     val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(resources.configuration.locales[0])
     showAirDialog(
-        title = getString(R.string.ui_edition_history),
+        title = title,
         positiveText = null,
         showCloseButton = true,
         body = {
-            loadEditionReleaseNotes().forEachIndexed { index, release ->
+            header()
+            releases.forEachIndexed { index, release ->
                 addView(
                     TextView(context).apply {
                         text = release.version

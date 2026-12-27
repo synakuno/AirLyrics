@@ -38,7 +38,7 @@ class ServiceLocaleTest {
     fun grantInternalBroadcastPermission() {
         // These tests read the text of the floating style.
         FloatingLyricsStyleStore.setLyricsCardEnabled(application, false)
-        shadowOf(application).grantPermissions("com.andsi.airlyrics.voces.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
+        shadowOf(application).grantPermissions("io.github.synakuno.airlyricsplus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
     }
 
     @Test

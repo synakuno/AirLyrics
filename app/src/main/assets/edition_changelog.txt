@@ -1,3 +1,13 @@
+v2.2.0 - 2026-12-27
+
+Added
+- The app tells when there is a new version on GitHub and installs it from About.
+
+Changed
+- The GitHub lyrics archive starts on only when the app is in Spanish; in other languages it is turned on by hand.
+- The app has an identity of its own: it installs apart from earlier versions.
+
+
 v2.1.0 - 2026-12-27
 
 Added

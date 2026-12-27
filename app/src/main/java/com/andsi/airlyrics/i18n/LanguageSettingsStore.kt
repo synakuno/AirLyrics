@@ -9,11 +9,12 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.andsi.airlyrics.R
+import com.andsi.airlyrics.core.prefs.AppLanguage
 import com.andsi.airlyrics.core.prefs.prefs
 import java.util.Locale
 
 object LanguageSettingsStore {
-    const val MODE_SYSTEM = "system"
+    const val MODE_SYSTEM = AppLanguage.MODE_SYSTEM
     const val MODE_ZH_CN = "zh-CN"
     const val MODE_ZH_TW = "zh-TW"
     const val MODE_EN = "en"
@@ -42,8 +43,8 @@ object LanguageSettingsStore {
     /** The languages to choose from, in the order they are shown. */
     val languages: List<Pair<String, Int>> = languageNames.toList()
 
-    private const val PREFS = "airlyrics_language_settings"
-    private const val KEY_MODE = "language_mode"
+    private const val PREFS = AppLanguage.PREFS
+    private const val KEY_MODE = AppLanguage.KEY_MODE
     private const val KEY_APP_LOCALES_MIGRATED = "app_locales_migrated"
 
     private fun store(context: Context) = prefs(context, PREFS)

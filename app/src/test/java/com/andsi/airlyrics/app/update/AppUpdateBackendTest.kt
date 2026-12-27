@@ -154,8 +154,8 @@ class AppUpdateBackendTest {
           "draft": false,
           "prerelease": $prerelease,
           "assets": [
-            {"name": "AirLyrics-v1.2.10-debug.apk", "state": "uploaded", "size": 1, "digest": "sha256:$SHA256"},
-            {"name": "AirLyrics-v1.2.10.apk", "state": "uploaded", "size": 3, "digest": "$digest"}
+            {"name": "AirLyrics-Plus-v1.2.10-debug.apk", "state": "uploaded", "size": 1, "digest": "sha256:$SHA256"},
+            {"name": "AirLyrics-Plus-v1.2.10.apk", "state": "uploaded", "size": 3, "digest": "$digest"}
           ]
         }
         """.trimIndent()

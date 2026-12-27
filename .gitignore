@@ -39,3 +39,4 @@ app/src/main/jniLibs/**/*.so
 
 /scripts/.local/
 /video/
+*.p12

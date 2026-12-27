@@ -36,7 +36,7 @@ class FloatingLyricsRotationTest {
     @Before fun setup() {
         application = ApplicationProvider.getApplicationContext()
         application.getSharedPreferences("floating_lyrics_style", Context.MODE_PRIVATE).edit().clear().commit()
-        shadowOf(application).grantPermissions("com.andsi.airlyrics.voces.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
+        shadowOf(application).grantPermissions("io.github.synakuno.airlyricsplus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
         ShadowSettings.setCanDrawOverlays(true)
         // These tests read the text of the floating style.
         FloatingLyricsStyleStore.setLyricsCardEnabled(application, false)
