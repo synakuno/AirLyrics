@@ -469,6 +469,20 @@ class CompactSettingsLayoutTest {
         assertTrue(host.getString(R.string.ui_now_bar_hint) in texts)
     }
 
+    @Test fun oneTouchAtTheTopOfTheFloatingStyleGoesBackToTheCard() {
+        RuntimeEnvironment.setQualifiers("es-rES-w360dp-h640dp-night-mdpi")
+        val host = host()
+        host.setLyricsCardEnabled(false)
+        val page = FloatingPageScope(host).createView()
+        layoutPage(page, 360, 640)
+        capturePanel(page, "classic-top-es")
+        val card = descendants(page).filterIsInstance<TextView>()
+            .single { it.isClickable && it.text == host.getText(R.string.ui_overlay_card) }
+        assertTrue(isVisibleInPanel(card, page as ViewGroup))
+        assertTrue(card.performClick())
+        assertTrue(host.lyricsCardEnabled())
+    }
+
     @Test fun displayControlsUseSwitchesThatFollowTheActualSettings() {
         RuntimeEnvironment.setQualifiers("en-rUS-w360dp-h640dp-mdpi")
         val host = host()

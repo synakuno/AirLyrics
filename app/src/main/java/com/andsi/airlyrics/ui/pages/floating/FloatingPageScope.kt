@@ -37,6 +37,7 @@ import com.andsi.airlyrics.ui.pages.floating.sections.addAppearanceSection
 import com.andsi.airlyrics.ui.pages.floating.sections.addBehaviorSection
 import com.andsi.airlyrics.ui.pages.floating.sections.addLyricsCardSections
 import com.andsi.airlyrics.ui.pages.floating.sections.addLyricsDisplaySection
+import com.andsi.airlyrics.ui.pages.floating.sections.addOverlayStyleSection
 import com.andsi.airlyrics.ui.refs.FloatingPageRefs
 import com.andsi.airlyrics.ui.state.FloatingPanelId
 
@@ -143,6 +144,7 @@ internal class FloatingPageScope(
         createdPreviewHandle.cardView.setTag(R.id.interaction_anchor, "floating.preview")
         val list = pageContainer(host, animateChanges = false).apply {
             setPadding(0, dp(FloatingPageTokens.LIST_PADDING_TOP_DP), 0, dp(56))
+            addOverlayStyleSection(this)
             addAppearanceSection(this)
             addLyricsDisplaySection(this)
             addAnimationSection(this)

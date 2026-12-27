@@ -15,6 +15,7 @@ import com.andsi.airlyrics.ui.components.horizontalButtons
 import com.andsi.airlyrics.ui.components.panelChoiceRow
 import com.andsi.airlyrics.ui.components.panelSwitch
 import com.andsi.airlyrics.ui.components.smallHint
+import com.andsi.airlyrics.ui.model.KeyedOptionItem
 import com.andsi.airlyrics.ui.pages.floating.FloatingPageScope
 import com.andsi.airlyrics.ui.pages.floating.floatingSectionTitle
 import kotlin.math.abs
@@ -43,14 +44,27 @@ internal fun FloatingPageScope.addLyricsCardSections(list: LinearLayout) = with(
     list.addView(settingGrid(offsetTile(), autoHideTile(), displayScopeTile()))
 }
 
-/** Switches between the card and the old floating lyrics; the page changes with it. */
-internal fun FloatingPageScope.addOverlayStyleRow(panel: LinearLayout) = with(host) {
+private fun FloatingPageScope.addOverlayStyleRow(panel: LinearLayout) = with(host) {
     panel.addView(
         panelChoiceRow(
             label = getText(R.string.ui_overlay_style),
             options = listOf(getText(R.string.ui_overlay_card), getText(R.string.ui_overlay_floating)),
-            selectedIndex = if (lyricsCardEnabled()) 0 else 1,
+            selectedIndex = 0,
         ) { index -> setLyricsCardEnabled(index == 0) },
+    )
+}
+
+/** The first thing on the page of the floating lyrics: one touch goes back to the card, and the page changes with it. */
+internal fun FloatingPageScope.addOverlayStyleSection(list: LinearLayout) = section(list, R.string.ui_overlay_style) {
+    addView(
+        host.liveOptionGrid(
+            listOf(
+                KeyedOptionItem("card", host.getString(R.string.ui_overlay_card), selected = false) {
+                    host.setLyricsCardEnabled(true)
+                },
+                KeyedOptionItem("floating", host.getString(R.string.ui_overlay_floating), selected = true) {},
+            ),
+        ),
     )
 }
 

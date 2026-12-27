@@ -372,8 +372,8 @@
         <error line="444" column="96" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/ui/pages/floating/FloatingPageScope.kt">
-        <error line="341" column="43" source="standard:wrapping" />
-        <error line="342" column="67" source="standard:wrapping" />
+        <error line="343" column="43" source="standard:wrapping" />
+        <error line="344" column="67" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/ui/pages/floating/FloatingStylePanelEdits.kt">
         <error line="173" column="37" source="standard:wrapping" />

@@ -44,8 +44,6 @@ internal fun FloatingPageScope.addBehaviorSection(list: LinearLayout) = with(hos
                             ),
                         )
 
-                        addOverlayStyleRow(this)
-
                         val dragLock = panelSwitch(host, getString(R.string.ui_drag_lock), uiState.locked) { checked ->
                             if (checked != uiState.locked) {
                                 uiActions.toggleLock()
