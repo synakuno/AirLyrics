@@ -7,7 +7,8 @@ enum class LyricsNowBarMode(val key: String) {
 
     /** As a promoted ongoing notification (Android 16 Live Update). */
     LIVE("live"),
-    OFF("off");
+    OFF("off"),
+    ;
 
     companion object {
         fun fromKey(key: String?): LyricsNowBarMode = entries.firstOrNull { it.key == key } ?: PLAYER
