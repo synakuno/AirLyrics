@@ -96,7 +96,7 @@ internal fun FloatingLyricsService.stopLyricsSync() {
 }
 
 internal fun FloatingLyricsService.lyricsSyncIntervalMs(): Long {
-    return renderer.nextSyncDelayMs(if (renderer.isWordByWordActive()) 40L else 300L)
+    return renderer.nextSyncDelayMs(if (renderer.isWordByWordActive()) 40L else 300L).coerceAtLeast(card.slowestSyncMs)
 }
 
 internal fun FloatingLyricsService.applyLyricsOffset(offsetMs: Long) {

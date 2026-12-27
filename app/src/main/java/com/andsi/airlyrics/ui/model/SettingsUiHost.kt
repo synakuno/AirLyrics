@@ -42,6 +42,12 @@ internal interface SettingsUiHost {
     fun recentLyricsState(limit: Int): RecentLyricsUiState
     fun savedLyricsState(): SavedLyricsUiState
     fun lyricsSettingsState(): LyricsSettingsUiState
+    val lyricsArchiveName: String
+    fun usesLyricsArchive(): Boolean
+    fun setUsesLyricsArchive(enabled: Boolean)
+
+    /** Describes the archive on the main thread, after looking for news on GitHub with [refresh]. */
+    fun describeLyricsArchive(refresh: Boolean, onReady: (String) -> Unit)
     fun languageSettingsState(): LanguageSettingsUiState
     fun setLanguageMode(mode: String)
     fun areStatusPopupsMuted(): Boolean

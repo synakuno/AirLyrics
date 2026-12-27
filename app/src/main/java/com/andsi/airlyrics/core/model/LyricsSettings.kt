@@ -12,6 +12,8 @@ data class LyricsSettings(
     val wordByWordAnimationMode: WordByWordAnimationMode = WordByWordAnimationMode.CLASSIC,
     val hideUnsungWords: Boolean = false,
     val searchOptions: LyricsSearchOptions? = null,
+    /** The user's own TTML archive on GitHub answers before anything else. */
+    val usesArchive: Boolean = false,
 ) {
     val effectiveSearchOptions: LyricsSearchOptions
         get() = searchOptions ?: LyricsSearchOptions(

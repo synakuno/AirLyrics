@@ -16,6 +16,10 @@ import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.model.WordByWordAnimationMode
 import android.content.Intent
+import android.text.format.DateFormat
+import com.andsi.airlyrics.lyrics.archive.LyricsArchive
+import java.util.Date
+import kotlin.concurrent.thread
 import android.provider.Settings
 import android.widget.Toast
 import com.andsi.airlyrics.floating.LyricsLockScreenService
@@ -666,6 +670,33 @@ internal class MainActivityUiHost(
         return SavedLyricsUiState(
             lyrics = LyricsStorage.listAllLyrics(this).map { toUiItem(it) },
         )
+    }
+
+    override val lyricsArchiveName: String get() = LyricsArchive.REPOSITORY
+    override fun usesLyricsArchive(): Boolean = LyricsSettingsStore.usesArchive(this)
+    override fun setUsesLyricsArchive(enabled: Boolean) {
+        LyricsSettingsStore.setUsesArchive(this, enabled)
+        LyricsArchive.announce(applicationContext)
+    }
+
+    override fun describeLyricsArchive(refresh: Boolean, onReady: (String) -> Unit) {
+        val context = applicationContext
+        val main = Handler(Looper.getMainLooper())
+        thread(name = "AirLyrics-ArchiveStatus") {
+            val failed = refresh && LyricsArchive.refresh(context, force = true) is LyricsArchive.Refresh.Failed
+            val status = LyricsArchive.status(context)
+            main.post {
+                onReady(
+                    when {
+                        failed -> getString(R.string.ui_archive_failed)
+                        status.songs == 0 -> getString(R.string.ui_archive_empty)
+                        else -> getString(
+                            R.string.ui_archive_status, status.songs, DateFormat.getTimeFormat(this).format(Date(status.checkedAtMs)),
+                        )
+                    },
+                )
+            }
+        }
     }
 
     override fun lyricsSettingsState(): LyricsSettingsUiState {

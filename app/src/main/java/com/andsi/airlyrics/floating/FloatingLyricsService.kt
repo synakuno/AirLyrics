@@ -186,7 +186,9 @@ open class FloatingLyricsService : Service() {
         override fun onReceive(context: Context?, intent: Intent?) {
             card.refreshLocked()
             if (intent?.action == Intent.ACTION_USER_PRESENT) card.window.restart()
-            if (shouldSyncLyrics()) card.tick()
+            if (!shouldSyncLyrics()) return
+            card.tick()
+            scheduleNextLyricsSync()
         }
     }
 

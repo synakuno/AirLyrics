@@ -676,4 +676,12 @@
     <string name="ui_tile_hide">移入垃圾桶</string>
     <string name="ui_tile_restore">放回%1$s</string>
     <string name="ui_tile_trash_empty">將設定磁貼拖到這裡，即可在主頁隱藏它。</string>
+    <string name="ui_always_on_display">螢幕關閉顯示</string>
+    <string name="ui_archive">我的 GitHub 歌詞庫</string>
+    <string name="ui_archive_hint">%1$s 中的歌曲會自動載入，並優先於其他所有來源和已儲存的歌詞。新歌詞幾分鐘內即可使用。</string>
+    <string name="ui_archive_status">%1$d 首歌曲 · 檢查於 %2$s</string>
+    <string name="ui_archive_empty">尚未下載</string>
+    <string name="ui_archive_update">立即更新</string>
+    <string name="ui_archive_updating">正在更新…</string>
+    <string name="ui_archive_failed">無法連線 GitHub</string>
 </resources>

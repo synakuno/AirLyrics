@@ -13,6 +13,8 @@ data class LyricsCardSettings(
     val movable: Boolean = false,
     val background: LyricsCardBackground = LyricsCardBackground.COVER,
     val opacityPercent: Int = 100,
+    /** With the card on the lock screen, the lyrics go on in the Always On Display. */
+    val alwaysOnDisplay: Boolean = true,
 )
 
 enum class LyricsCardBackground(val key: String) {

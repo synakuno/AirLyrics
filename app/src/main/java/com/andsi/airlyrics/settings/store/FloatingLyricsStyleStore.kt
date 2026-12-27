@@ -63,6 +63,7 @@ object FloatingLyricsStyleStore {
     private const val KEY_LYRICS_CARD_MOVABLE = "lyrics_card_movable"
     private const val KEY_LYRICS_CARD_LIFT = "lyrics_card_lift"
     private const val KEY_LYRICS_CARD_GLOW = "lyrics_card_glow"
+    private const val KEY_LYRICS_CARD_ALWAYS_ON = "lyrics_card_always_on_display"
     private const val KEY_LYRICS_CARD_HIDE_IN_SILENCE = "lyrics_card_hide_in_silence"
     private const val KEY_LYRICS_CARD_BACKGROUND = "lyrics_card_background"
     private const val KEY_LYRICS_CARD_OPACITY = "lyrics_card_opacity"
@@ -407,6 +408,7 @@ object FloatingLyricsStyleStore {
             movable = prefs.getBoolean(KEY_LYRICS_CARD_MOVABLE, defaults.movable),
             background = LyricsCardBackground.fromKey(prefs.getString(KEY_LYRICS_CARD_BACKGROUND)),
             opacityPercent = prefs.getInt(KEY_LYRICS_CARD_OPACITY, defaults.opacityPercent).coerceIn(30, 100),
+            alwaysOnDisplay = prefs.getBoolean(KEY_LYRICS_CARD_ALWAYS_ON, defaults.alwaysOnDisplay),
         )
     }
 
@@ -420,6 +422,7 @@ object FloatingLyricsStyleStore {
             putBoolean(KEY_LYRICS_CARD_MOVABLE, settings.movable)
             putString(KEY_LYRICS_CARD_BACKGROUND, settings.background.key)
             putInt(KEY_LYRICS_CARD_OPACITY, settings.opacityPercent)
+            putBoolean(KEY_LYRICS_CARD_ALWAYS_ON, settings.alwaysOnDisplay)
         }
     }
 

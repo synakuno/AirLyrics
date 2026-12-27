@@ -682,4 +682,12 @@ TTML de tiempo por palabra:
     <string name="ui_tile_hide">Mover a la papelera</string>
     <string name="ui_tile_restore">Restaurar %1$s</string>
     <string name="ui_tile_trash_empty">Arrastra un ajuste aquí para ocultarlo de la página.</string>
+    <string name="ui_always_on_display">Always On Display</string>
+    <string name="ui_archive">Mi archivo de GitHub</string>
+    <string name="ui_archive_hint">Las canciones de %1$s se cargan solas y van antes que cualquier otra fuente, incluidas las letras guardadas. Las nuevas llegan en minutos.</string>
+    <string name="ui_archive_status">%1$d canciones · comprobado a las %2$s</string>
+    <string name="ui_archive_empty">Aún sin descargar</string>
+    <string name="ui_archive_update">Actualizar ahora</string>
+    <string name="ui_archive_updating">Actualizando…</string>
+    <string name="ui_archive_failed">No se ha podido conectar con GitHub</string>
 </resources>

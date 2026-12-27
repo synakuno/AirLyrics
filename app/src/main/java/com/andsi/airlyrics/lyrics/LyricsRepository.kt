@@ -5,6 +5,7 @@ import com.andsi.airlyrics.lyrics.providers.SongAliasNative
 import android.content.Context
 import android.util.Log
 import com.andsi.airlyrics.BuildConfig
+import com.andsi.airlyrics.lyrics.archive.LyricsArchive
 import com.andsi.airlyrics.lyrics.providers.SpicyLyricsProvider
 import com.andsi.airlyrics.lyrics.providers.AmllTtmlProvider
 import com.andsi.airlyrics.lyrics.providers.AppleLyricsProvider
@@ -43,10 +44,27 @@ object LyricsRepository {
         cancellationToken: LyricsLookupCancellationToken? = null,
         spotifyTrackId: String? = null,
         onOnlineLookup: (() -> Unit)? = null,
-    ): Result<LyricsProviderResult?> = lookupLyricsWithProviders(
-        context, onlineLyricsProviders, settings, title, artist, album, durationMs,
-        cancellationToken, spotifyTrackId, onOnlineLookup,
-    )
+    ): Result<LyricsProviderResult?> {
+        if (settings.usesArchive) {
+            val request = LyricsLookupRequest(context.applicationContext, title, artist, album, durationMs, cancellationToken)
+            val archived = runCatching { LyricsArchive.lookup(request, online = settings.autoSearchOnline) }
+            archived.exceptionOrNull()?.let { if (it is CancellationException) return Result.failure(it) }
+            archived.getOrNull()?.let { lyrics ->
+                return Result.success(if (settings.wordByWordLyricsEnabled) lyrics else lyrics.copy(wordByWordLines = emptyList()))
+            }
+        }
+        return lookupLyricsWithProviders(
+            context, onlineLyricsProviders, settings, title, artist, album, durationMs,
+            cancellationToken, spotifyTrackId, onOnlineLookup,
+        ).onSuccess { found ->
+            if (found != null) {
+                WordTimingUpgrade.consider(
+                    context.applicationContext, onlineLyricsProviders, settings,
+                    SongIdentity(title, artist, album, durationMs), spotifyTrackId, found,
+                )
+            }
+        }
+    }
 
     internal fun lookupLyricsWithProviders(
         context: Context,
@@ -108,6 +126,7 @@ object LyricsRepository {
 }
 
 internal val wordLookupStartBudget = 4.seconds
+internal val patientWordLookupBudget = 40.seconds
 
 internal class LyricsRepositoryEngine(
     private val localLyricsProvider: LyricsProvider,
@@ -118,6 +137,7 @@ internal class LyricsRepositoryEngine(
     private val cachedOnlineLyricsReader: (LyricsProvider, LyricsLookupRequest) -> LyricsProviderResult? = { provider, request -> provider.cached(request) },
     private val lookupLogger: LyricsLookupLogger = LyricsLookupLogger { _, _, _, _, _, _, _ -> },
     private val timeSource: TimeSource = TimeSource.Monotonic,
+    private val patient: Boolean = false,
 ) {
     fun lookupLyricsForPlayback(
         context: Context,
@@ -144,6 +164,7 @@ internal class LyricsRepositoryEngine(
                 spotifyTrackId = spotifyTrackId.takeIf { options.useSpotifyId },
                 wordSources = options.wordSources,
                 translationLanguageCode = options.translation.languageCode,
+                patient = patient,
             )
             fun commit(result: LyricsProviderResult): LyricsProviderResult {
                 cancellationToken?.throwIfCancellationRequested()
@@ -221,11 +242,12 @@ internal class LyricsRepositoryEngine(
         limitUpgradeTime: Boolean = false,
         lookup: (IndexedValue<LyricsSearchSource>) -> LyricsProviderResult?,
     ): LyricsProviderResult? {
+        val wordBudget = if (patient) patientWordLookupBudget else wordLookupStartBudget
         val start = if (limitUpgradeTime) timeSource.markNow() else null
         var hasTimedLyrics = false
         var mixed: LyricsProviderResult? = null
         for (source in sources) {
-            if (hasTimedLyrics && start != null && start.elapsedNow() >= wordLookupStartBudget) break
+            if (hasTimedLyrics && start != null && start.elapsedNow() >= wordBudget) break
             val result = lookup(source) ?: continue
             if (result.isUntimed || !result.hasUsableLyrics()) continue
             hasTimedLyrics = true

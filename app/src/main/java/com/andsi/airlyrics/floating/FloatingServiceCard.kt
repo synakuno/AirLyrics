@@ -3,11 +3,13 @@ package com.andsi.airlyrics.floating
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.PowerManager
+import android.view.Display
 import android.view.KeyEvent
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.core.model.FloatingLyricsTextSize
@@ -44,6 +46,7 @@ internal fun readLyricsCardOptions(context: Context): LyricsCardOptions {
         movable = card.movable,
         background = card.background,
         opacity = card.opacityPercent / 100f,
+        alwaysOnDisplay = card.alwaysOnDisplay,
     )
 }
 
@@ -68,13 +71,46 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     private val lockScreenMode get() = FloatingLyricsStyleStore.getNowBarMode(service)
     private var lockWindow: LyricsCardWindow? = null
     private var lockOwner: LyricsLockScreenService? = null
+    private val displays = service.getSystemService(DisplayManager::class.java)
+    private val ambient = LyricsAmbientWindow(this, power)
+
+    /** The screen is off, or shows the Always On Display. */
+    private var isAsleep = false
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId != Display.DEFAULT_DISPLAY || !isAsleep || !service.shouldSyncLyrics()) return
+            // The clock stood still if the processor slept while nothing was shown.
+            if (!ambient.isShown && showsSomething()) service.refreshSelectedCurrentMediaInfo()
+            tick()
+            service.scheduleNextLyricsSync()
+        }
+    }
+
+    init {
+        displays?.registerDisplayListener(displayListener, service.syncHandler)
+    }
+
+    private fun showsSomething(): Boolean =
+        displays?.getDisplay(Display.DEFAULT_DISPLAY)?.state?.let { it != Display.STATE_OFF } ?: true
+
+    /** Asleep, the lyrics advance in calm steps, and hardly at all while there is nothing to see. */
+    val slowestSyncMs: Long
+        get() = when {
+            !isAsleep -> 0L
+            showsSomething() -> LyricsAmbientView.STEP_MS
+            else -> UNSEEN_STEP_MS
+        }
 
     /** The status bar chip and its panel stay with the music player; the lyrics only take over the lock screen. */
     var isLocked = false
         internal set
 
     fun refreshLocked() {
-        isLocked = keyguard.isKeyguardLocked || !power.isInteractive
+        isAsleep = !power.isInteractive
+        isLocked = keyguard.isKeyguardLocked || isAsleep
     }
 
     fun tick() {
@@ -84,8 +120,11 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     }
 
     private fun updateLockWindow() {
-        val owner = LyricsLockScreenService.connected
+        val overlay = LyricsLockScreenService.connected
             ?.takeIf { isLocked && lockScreenMode == LyricsNowBarMode.CARD && timeline.lines.isNotEmpty() }
+        ambient.accent = window.artwork?.accent
+        ambient.update(overlay.takeIf { isAsleep && options.alwaysOnDisplay && isPlaying && showsSomething() })
+        val owner = overlay.takeUnless { isAsleep }
         if (owner !== lockOwner) {
             lockWindow?.hide()
             lockWindow = owner?.let { LyricsCardWindow(it, this, onLockScreen = true) }
@@ -99,6 +138,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     /** Leaves the lock screen to the music player, such as when the lyrics are turned off. */
     fun leaveLockScreen() {
         nowBar.release()
+        ambient.update(null)
         lockWindow?.hide()
         lockWindow = null
         lockOwner = null
@@ -158,6 +198,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     }
 
     fun close() {
+        displays?.unregisterDisplayListener(displayListener)
         leaveLockScreen()
         worker.shutdown()
     }
@@ -276,6 +317,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
 
     private companion object {
         const val MAX_ARTWORK_CHECKS = 8
+        const val UNSEEN_STEP_MS = 1_000L
         const val CONTROL_CHECK_MS = 700L
         const val SEEK_TOLERANCE_MS = 4_000L
         const val SKIPPED_BELOW_MS = 2_500L

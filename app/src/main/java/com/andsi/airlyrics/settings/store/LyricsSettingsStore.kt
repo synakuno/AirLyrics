@@ -37,6 +37,7 @@ object LyricsSettingsStore {
     private const val KEY_HIDE_UNSUNG_WORDS = "hide_unsung_words"
     private const val KEY_HIDE_CHINESE_TRANSLATIONS = "hide_chinese_translations"
     private const val KEY_ADOPTED_SOURCES = "adopted_sources_version"
+    private const val KEY_USES_ARCHIVE = "uses_github_archive"
     private const val KEY_SHOW_ROMAJI = "show_romaji"
     private const val KEY_ROMAJI_SIZE = "romaji_size"
     private const val KEY_SEPARATE_VOICES = "separate_voices"
@@ -89,7 +90,27 @@ object LyricsSettingsStore {
      */
     fun adoptNewSources(context: Context) {
         val preferences = store(context)
-        if (preferences.getInt(KEY_ADOPTED_SOURCES, 0) >= 1) return
+        val adopted = preferences.getInt(KEY_ADOPTED_SOURCES, 0)
+        if (adopted < 1) adoptWordSources(context)
+        if (adopted < 2) {
+            // QQ Music and KuGou are asked through NetEase, so without it neither of them takes part.
+            val sources = searchSettings(context).sources
+            if (sources.isNotEmpty() && LyricsSearchSource.NETEASE !in sources) {
+                setLyricsSearchSources(context, sources + LyricsSearchSource.NETEASE)
+            }
+            val options = getSearchOptions(context)
+            setSearchOptions(context, options.copy(words = options.words + LyricsSearchSource.NETEASE))
+            preferences.edit { putBoolean(KEY_USES_ARCHIVE, true).putInt(KEY_ADOPTED_SOURCES, 2) }
+        }
+    }
+
+    fun usesArchive(context: Context): Boolean = store(context).getBoolean(KEY_USES_ARCHIVE, defaultValue = false)
+
+    fun setUsesArchive(context: Context, enabled: Boolean) {
+        store(context).setBoolean(KEY_USES_ARCHIVE, enabled)
+    }
+
+    private fun adoptWordSources(context: Context) {
         val sources = searchSettings(context).sources
         if (sources.isNotEmpty() && LyricsSearchSource.AMLL !in sources) {
             setLyricsSearchSources(context, listOf(LyricsSearchSource.AMLL) + sources)
@@ -103,7 +124,6 @@ object LyricsSettingsStore {
                     .distinct(),
             ),
         )
-        preferences.edit { putInt(KEY_ADOPTED_SOURCES, 1) }
     }
 
     fun getLyricsSearchSources(context: Context): List<LyricsSearchSource> = searchSettings(context).sources
@@ -299,6 +319,7 @@ object LyricsSettingsStore {
             wordByWordAnimationMode = getWordByWordAnimationMode(context),
             hideUnsungWords = hideUnsungWords(context),
             searchOptions = getSearchOptions(context),
+            usesArchive = usesArchive(context),
         )
     }
 

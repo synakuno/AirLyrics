@@ -31,6 +31,18 @@ internal class LyricsResultCommitter(context: Context) {
         return checkNotNull(committed).lyrics
     }
 
+    /** Replaces downloaded lyrics with a better version, unless the user has put their own there meanwhile. */
+    fun commitUpgrade(lease: LyricsSearchCoordinator.Lease, target: SongIdentity, result: LyricsProviderResult) {
+        commit(lease, LyricsChange.updated(target)) {
+            val request = LyricsLookupRequest(context, target.title, target.artist, target.album, target.durationMs)
+            val local = LocalLyricsProvider.fetch(request).getOrNull()
+            if (local != null && (local.manualLocal || local.selectedManually)) return@commit null
+            ManualLyricsSelectionStore.commit(
+                context, target, LyricsSearchMode.Original, result, manual = false, saveLyricsText = true,
+            )
+        }
+    }
+
     fun applySelection(
         target: SongIdentity,
         result: LyricsProviderResult,

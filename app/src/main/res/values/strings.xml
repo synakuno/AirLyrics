@@ -690,4 +690,13 @@ Word-timed TTML:
     <string name="ui_tile_hide">Move to trash</string>
     <string name="ui_tile_restore">Put back %1$s</string>
     <string name="ui_tile_trash_empty">Drag a setting here to hide it from the page.</string>
+    <string name="ui_always_on_display">Always On Display</string>
+    <string name="ui_archive">My GitHub archive</string>
+    <string name="ui_archive_hint">Songs in %1$s load by themselves and go before every other source, saved lyrics included. New ones arrive within minutes.</string>
+    <string name="ui_archive_status">%1$d songs · checked at %2$s</string>
+    <string name="ui_archive_empty">Not downloaded yet</string>
+    <string name="ui_archive_update">Update now</string>
+    <string name="ui_archive_updating">Updating…</string>
+    <string name="ui_archive_failed">Could not reach GitHub</string>
+    <string name="provider_archive" translatable="false">ttml-archive-es</string>
 </resources>

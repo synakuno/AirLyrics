@@ -7,6 +7,7 @@ import com.andsi.airlyrics.lyrics.LyricsLookupRequest
 import com.andsi.airlyrics.lyrics.LyricsProviderResult
 import com.andsi.airlyrics.lyrics.isLyricsNetworkFailure
 import com.andsi.airlyrics.lyrics.providers.NeteaseLyricsResult
+import com.andsi.airlyrics.lyrics.patientWordLookupBudget
 import com.andsi.airlyrics.lyrics.wordLookupStartBudget
 import java.util.concurrent.CancellationException
 import kotlin.time.TimeMark
@@ -19,7 +20,7 @@ internal fun ManualLyricsSearch.automaticWords(
 ): LyricsProviderResult? {
     val target = SongIdentity(request.title, request.artist, request.album, request.durationMs)
     if (target.title.isBlank() || target.artist.isBlank()) return null
-    val keyword = "${target.title.trim()} ${target.artist.trim()}"
+    val keywords = target.searchTerms()
     val token = request.cancellationToken ?: LyricsLookupCancellationToken(target.storageKey(), 0)
     val known = line?.let {
         ManualWordRecording(
@@ -29,7 +30,7 @@ internal fun ManualLyricsSearch.automaticWords(
 
     fun canStart(): Boolean {
         token.throwIfCancellationRequested()
-        return line == null || started.elapsedNow() < wordLookupStartBudget
+        return line == null || started.elapsedNow() < (if (request.patient) patientWordLookupBudget else wordLookupStartBudget)
     }
 
     var failure = lineFailure
@@ -37,23 +38,30 @@ internal fun ManualLyricsSearch.automaticWords(
         if (lineFailure != null && source == WordLyricsSource.NETEASE) continue
         if (!canStart()) break
         try {
-            val recording = known?.takeIf { it.source == source }
-                ?: searchWordRecordings(source, target, page = 1, keyword = keyword, token = token).recordings.firstOrNull {
-                    it.related && !it.requiresConfirmation && it.id.isNotBlank() && target.accepts(it.song)
-                } ?: continue
-            if (!canStart()) break
-            val details = loadWordRecordingDetails(recording, token)
-            val words = if (source == WordLyricsSource.KUGOU) {
-                val option = details.options.firstOrNull {
-                    !it.requiresConfirmation && it.id.isNotBlank() && it.accessKey.isNotBlank() && target.accepts(it.song)
-                } ?: continue
-                if (!canStart()) break
-                loadWordOption(option, token).versions.firstOrNull { it.id == "${recording.id}:${option.id}" }
-            } else {
-                details.versions.firstOrNull { it.isWordTimed }
+            // The services write names in their own way, so a search that finds nothing is repeated with less.
+            var recordings = listOfNotNull(known?.takeIf { it.source == source })
+            for (keyword in keywords) {
+                if (recordings.isNotEmpty() || !canStart()) break
+                recordings = searchWordRecordings(source, target, page = 1, keyword = keyword, token = token).recordings
+                    .filter { it.related && it.id.isNotBlank() && target.accepts(it.song, it.requiresConfirmation) }
+                    .sortedByDescending { target.accepts(it.song) }
             }
-            if (words != null && words.isWordTimed && !words.requiresConfirmation && target.accepts(words.song)) {
-                return words.lyrics
+            // The same song is often listed more than once, and not every entry has word timing.
+            for (recording in recordings.take(MAX_RECORDINGS)) {
+                if (!canStart()) break
+                val details = loadWordRecordingDetails(recording, token)
+                val words = if (source == WordLyricsSource.KUGOU) {
+                    val option = details.options.firstOrNull {
+                        it.id.isNotBlank() && it.accessKey.isNotBlank() && target.accepts(it.song, it.requiresConfirmation)
+                    } ?: continue
+                    if (!canStart()) break
+                    loadWordOption(option, token).versions.firstOrNull { it.id == "${recording.id}:${option.id}" }
+                } else {
+                    details.versions.firstOrNull { it.isWordTimed }
+                }
+                if (words != null && words.isWordTimed && target.accepts(words.song, words.requiresConfirmation)) {
+                    return words.lyrics
+                }
             }
         } catch (error: Exception) {
             token.throwIfCancellationRequested()
@@ -65,7 +73,13 @@ internal fun ManualLyricsSearch.automaticWords(
     return null
 }
 
+private const val MAX_RECORDINGS = 2
+
 private fun SongIdentity.accepts(candidate: SongIdentity): Boolean =
     matchesTitleArtistAndDurationIfKnown(candidate) &&
         (album.isBlank() || candidate.album.isBlank() ||
             SongIdentity.normalizeText(album) == SongIdentity.normalizeText(candidate.album))
+
+/** Identical details are trusted unless the service itself doubts them; otherwise it has to be recognizably the same recording. */
+private fun SongIdentity.accepts(candidate: SongIdentity, doubtful: Boolean): Boolean =
+    if (accepts(candidate)) !doubtful else resemblesRecording(candidate)

@@ -146,7 +146,7 @@ class NeteaseAutomaticLyricsTest : LyricsStorageTestBase() {
         }
         val found = playback(provider, LyricsSearchOptions(wordSources = listOf(WordLyricsSource.QQ, WordLyricsSource.KUGOU)))
 
-        assertEquals(listOf("qq:word_catalog", "kugou:word_catalog", "kugou:word_options", "kugou:word_download"), operations)
+        assertEquals(listOf("qq:word_catalog", "qq:word_catalog", "kugou:word_catalog", "kugou:word_options", "kugou:word_download"), operations)
         assertEquals("kugou", found?.providerId)
         val entry = LyricsIndexStore.find(context, song.title, song.artist, song.durationMs)
         assertEquals("kugou", entry?.wordByWordProviderId)
@@ -175,15 +175,30 @@ class NeteaseAutomaticLyricsTest : LyricsStorageTestBase() {
     fun unsafeVersionsAndServiceErrorsKeepTheLineResult() {
         for (response in listOf(
             version("netease", "123", confirm = true),
-            version("netease", "123").replace("Album", "Concert"),
+            version("netease", "123").replace("\"title\":\"Song\"", "\"title\":\"Song (Live)\""),
             version("netease", "123").replace("180000", "230000"),
-            version("netease", "123").replace("Artist", "Cover"),
+            version("netease", "123").replace("Artist", "Cover").replace("Album", "Concert"),
             """{"ok":false,"error_type":"NetworkError"}""",
         )) {
             val found = provider { response }.fetch(request(WordLyricsSource.NETEASE)).getOrThrow()
             assertEquals(line.lrc, found?.lineLrc)
             assertEquals(line.translatedLrc, found?.translatedLrc)
         }
+    }
+
+    @Test
+    fun otherSpellingsOfTheSameRecordingAreFoundWithASimplerSearch() {
+        val keywords = mutableListOf<String>()
+        val provider = provider { request ->
+            if (request.getString("operation") == "word_catalog") {
+                keywords += request.getString("keyword")
+                if (keywords.size == 1) """{"ok":true,"recordings":[],"page":1,"has_more":false,"keyword":""}"""
+                else catalog("456", confirm = true).replace("Artist", "Composer").replace("180000", "181000")
+            } else version("qq", "456", confirm = true).replace("Artist", "Composer").replace("180000", "181000")
+        }
+        val found = provider.fetch(request(WordLyricsSource.QQ)).getOrThrow()
+        assertEquals(listOf("Song Artist", "Song"), keywords)
+        assertEquals("qq", found?.providerId)
     }
 
     @Test

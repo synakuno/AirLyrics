@@ -105,6 +105,24 @@ class LyricsCardViewTest {
     }
 
     @Test
+    fun alwaysOnDisplay_showsOnlyTheSungLines() {
+        val view = LyricsAmbientView(ApplicationProvider.getApplicationContext(), host, { now })
+        view.measure(exactly(WIDTH), exactly(750))
+        view.layout(0, 0, WIDTH, 750)
+        fun litPixels(position: Long): Int {
+            host.position = position
+            val picture = Bitmap.createBitmap(WIDTH, 750, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(picture))
+            val pixels = IntArray(WIDTH * 750).also { picture.getPixels(it, 0, WIDTH, 0, 0, WIDTH, 750) }
+            return pixels.count { Color.alpha(it) > 0 && Color.green(it) > 60 }
+        }
+        assertEquals(0, litPixels(5_000))
+        val alone = litPixels(23_000)
+        assertTrue(alone > 0)
+        assertTrue(litPixels(32_500) > alone)
+    }
+
+    @Test
     fun secondVoice_makesTheCardGrow() {
         play(from = 29_600, to = 30_300)
         val alone = windowHeight
