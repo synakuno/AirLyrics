@@ -425,7 +425,7 @@
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/ui/pages/settings/LyricsSettingsCurrentCard.kt">
         <error line="36" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="138" column="85" source="standard:wrapping" />
+        <error line="140" column="85" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/ui/pages/settings/LyricsSettingsFeedback.kt">
         <error line="123" column="14" source="standard:wrapping" />
@@ -655,7 +655,7 @@
         <error line="756" column="97" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/ui/pages/floating/FloatingPanelMotionTest.kt">
-        <error line="178" column="98" source="standard:wrapping" />
+        <error line="179" column="98" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/ui/pages/settings/LyricsSettingsRefreshIconTest.kt">
         <error line="131" column="19" source="standard:wrapping" />

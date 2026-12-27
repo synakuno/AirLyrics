@@ -3,6 +3,7 @@ package com.andsi.airlyrics.app.interaction
 import android.content.Context
 import com.andsi.airlyrics.core.model.LyricsSearchSource
 import com.andsi.airlyrics.core.model.SongIdentity
+import com.andsi.airlyrics.lyrics.archive.LyricsArchive
 import com.andsi.airlyrics.lyrics.storage.LyricsStorage
 import com.andsi.airlyrics.media.model.CurrentMediaInfo
 import com.andsi.airlyrics.media.toSongIdentity
@@ -36,7 +37,11 @@ internal data class LyricsReadSnapshot(
     val current: LyricsStorage.LocalLyricsItem?,
     val items: List<LyricsStorage.LocalLyricsItem>,
     val deletable: LyricsStorage.DeletableLyrics = LyricsStorage.DeletableLyrics(),
+    val archived: ArchivedLyrics? = null,
 )
+
+/** The song takes its lyrics from the archive on GitHub, which does not save them as local ones. */
+internal data class ArchivedLyrics(val title: String, val hasWords: Boolean)
 
 internal class LyricsReadSession(
     context: Context,
@@ -45,7 +50,7 @@ internal class LyricsReadSession(
     private val read: suspend (LyricsReadRequest) -> LyricsReadSnapshot = defaultReader(context.applicationContext),
 ) {
     private val context = context.applicationContext
-    private data class Key(val song: SongIdentity?, val sourcePackage: String?, val revision: Long, val directory: String, val offset: Long, val word: Boolean, val limit: Int, val onlineWords: Boolean)
+    private data class Key(val song: SongIdentity?, val sourcePackage: String?, val revision: Long, val directory: String, val offset: Long, val word: Boolean, val limit: Int, val onlineWords: Boolean, val archive: Int?)
     private data class Entry(val key: Key, val task: Deferred<Result<LyricsReadSnapshot>>)
     private val entries = mutableMapOf<LyricsReadKind, Entry>()
 
@@ -56,7 +61,8 @@ internal class LyricsReadSession(
         val offset = song?.let { LyricsOffsetStore.getOffsetMs(context, it, target.sourcePackage) } ?: 0L
         val word = LyricsSettingsStore.isWordByWordLyricsEnabled(context)
         val onlineWords = word && LyricsSearchSource.SPICY in LyricsSettingsStore.getLyricsSearchSources(context)
-        val key = Key(song, target?.sourcePackage, LyricsStorage.currentRevision(), LyricsStorage.getLyricsDirRawPath(context), offset, word, limit, onlineWords)
+        val archive = LyricsArchive.revision.takeIf { LyricsSettingsStore.usesArchive(context) }
+        val key = Key(song, target?.sourcePackage, LyricsStorage.currentRevision(), LyricsStorage.getLyricsDirRawPath(context), offset, word, limit, onlineWords, archive)
         val old = entries[kind]
         if (!force && old?.key == key && !old.task.isCancelled && (!old.task.isCompleted || old.task.getCompleted().isSuccess)) return old.task
         old?.task?.cancel()
@@ -113,5 +119,11 @@ private fun defaultReader(context: Context): suspend (LyricsReadRequest) -> Lyri
     val deletable = target?.takeIf { request.kind == LyricsReadKind.CURRENT }?.let {
         LyricsStorage.deletableLyrics(context, it.title, it.artist, it.durationMs)
     } ?: LyricsStorage.DeletableLyrics()
-    LyricsReadSnapshot(target, info, hasWord, request.wordEnabled, request.offset, current, items, deletable)
+    LyricsReadSnapshot(target, info, hasWord, request.wordEnabled, request.offset, current, items, deletable, target?.let { archivedLyrics(context, it) })
+}
+
+private fun archivedLyrics(context: Context, media: CurrentMediaInfo): ArchivedLyrics? {
+    if (!LyricsSettingsStore.usesArchive(context)) return null
+    val lyrics = runCatching { LyricsArchive.peek(context, media.toSongIdentity()) }.getOrNull() ?: return null
+    return ArchivedLyrics(lyrics.matchedTitle.ifBlank { media.title }, lyrics.wordByWordLines.isNotEmpty())
 }

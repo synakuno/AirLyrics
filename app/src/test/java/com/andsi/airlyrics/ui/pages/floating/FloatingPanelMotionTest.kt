@@ -79,6 +79,7 @@ class FloatingPanelMotionTest {
         host.setWordByWordLyricsEnabled(false)
         scope = FloatingPageScope(host)
         page = scope.createView()
+        hideStyleButtons()
         activity.setContentView(page)
         settle()
         scope.restoringPanel = true
@@ -933,6 +934,12 @@ class FloatingPanelMotionTest {
         settle()
         assertTrue(preset().isShown)
         assertEquals(original, Rect(preset().left, preset().top, preset().right, preset().bottom))
+    }
+
+    /** The hints are measured around the first tiles, so the style buttons above them stay out of the way. */
+    private fun hideStyleButtons() {
+        val list = all(page).single { it.getTag(R.id.interaction_anchor) == "floating.settings" } as ViewGroup
+        repeat(2) { list.getChildAt(it).visibility = View.GONE }
     }
 
     private fun visiblePresetTile(): View {

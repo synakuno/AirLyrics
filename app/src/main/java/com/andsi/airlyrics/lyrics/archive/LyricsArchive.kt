@@ -66,6 +66,10 @@ internal object LyricsArchive {
     @Volatile private var failedAtMs = 0L
     @Volatile private var lastSong: SongIdentity? = null
 
+    /** Changes with the archive and with what is chosen from it. */
+    @Volatile var revision = 0
+        private set
+
     fun status(context: Context): Status = synchronized(lock) {
         val current = load(context)
         Status(catalog?.songs?.size ?: 0, current?.checkedAtMs ?: 0L)
@@ -76,6 +80,13 @@ internal object LyricsArchive {
         val context = request.context
         val song = SongIdentity(request.title, request.artist, request.album, request.durationMs)
         lastSong = song
+        return lookup(context, song, online) { request.cancellationToken?.throwIfCancellationRequested() }
+    }
+
+    /** What [lookup] gives for the song with the copy at hand, to say where its lyrics come from. */
+    fun peek(context: Context, song: SongIdentity): LyricsProviderResult? = lookup(context, song, online = false) {}
+
+    private fun lookup(context: Context, song: SongIdentity, online: Boolean, checkCancelled: () -> Unit): LyricsProviderResult? {
         val selection = ManualLyricsSelectionStore.read(context, song)
         if (selection != null) {
             // Another source chosen by hand stays; a file of the archive chosen by hand keeps up with its corrections.
@@ -90,7 +101,7 @@ internal object LyricsArchive {
             return stored.takeUnless { hasNewerChoice(context, song, it.sinceMs) }?.lyrics
         }
         if (!online || refresh(context, force = false, announce = false) !is Refresh.Updated) return null
-        request.cancellationToken?.throwIfCancellationRequested()
+        checkCancelled()
         return read(context, song)?.takeUnless { hasNewerChoice(context, song, it.sinceMs) }?.lyrics
     }
 
@@ -153,6 +164,7 @@ internal object LyricsArchive {
             catalog?.songs?.firstOrNull { it.identity() == picked }?.path
         }
         choices(context).edit { if (path == null) remove(song.storageKey()) else putString(song.storageKey(), path) }
+        revision++
     }
 
     private fun choices(context: Context) = context.getSharedPreferences("lyrics_archive_choices", Context.MODE_PRIVATE)
@@ -242,6 +254,7 @@ internal object LyricsArchive {
         val changed = files.count { (path, known) -> before?.files?.get(path)?.crc != known.crc } +
             before?.files.orEmpty().keys.count { it !in files }
         save(context, State(etag, now, files))
+        revision++
         return if (changed == 0) Refresh.Current else Refresh.Updated(changed)
     }
 

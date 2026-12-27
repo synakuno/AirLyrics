@@ -50,6 +50,7 @@ internal fun createRecentLyricsCard(activity: MainUiHost): RefreshableSettingsCa
     var currentView: View? = null
     var currentItemBinding: LocalLyricsUiItem? = null
     var fallbackMediaText: TextView? = null
+    var fallbackSourceText: TextView? = null
     var recentRows = emptyMap<String, Pair<LocalLyricsUiItem, LocalLyricsRowView>>()
     val emptyHint = normalText(activity, getString(R.string.ui_saved_lyrics_empty_hint))
     listBody.addView(normalText(activity, getString(R.string.ui_loading)))
@@ -64,6 +65,15 @@ internal fun createRecentLyricsCard(activity: MainUiHost): RefreshableSettingsCa
             },
             badgeText = badgeText,
         ) as LocalLyricsRowView
+
+    /** The archive on GitHub plays without saving a local copy, so it is told apart from having no lyrics. */
+    fun showSource(archiveText: String?) {
+        fallbackSourceText?.apply {
+            text = archiveText ?: getString(R.string.ui_no_plain_lrc_bound_to_song)
+            typeface = if (archiveText == null) Typeface.DEFAULT else Typeface.DEFAULT_BOLD
+            setTextColor(if (archiveText == null) colorTextMuted else colorAccentText)
+        }
+    }
 
     fun createFallback(media: CurrentMediaUiInfo?): LinearLayout = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
@@ -99,9 +109,8 @@ internal fun createRecentLyricsCard(activity: MainUiHost): RefreshableSettingsCa
         )
         addView(
             TextView(activity).apply {
-                setText(R.string.ui_no_plain_lrc_bound_to_song)
                 textSize = AirUiTokens.TextSize.Caption
-                setTextColor(colorTextMuted)
+                fallbackSourceText = this
                 setPadding(0, dp(AirUiTokens.Space.Sm), 0, 0)
             },
         )
@@ -172,6 +181,7 @@ internal fun createRecentLyricsCard(activity: MainUiHost): RefreshableSettingsCa
         } else {
             createFallback(state.media)
         }
+        showSource(state.archiveText)
         if (contentChanged && currentView !== nextCurrentView) currentView?.animate()?.cancel()
         currentKey = nextCurrentKey
         currentView = nextCurrentView

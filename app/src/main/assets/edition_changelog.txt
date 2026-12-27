@@ -6,6 +6,7 @@ Added
 
 Improved
 - A button at the top of its page changes the Floating style for the card.
+- Songs from the GitHub archive show where their lyrics come from in the lyrics settings.
 
 Changed
 - The GitHub lyrics archive starts on only when the app is in Spanish; in other languages it is turned on by hand.

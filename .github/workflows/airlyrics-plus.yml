@@ -209,7 +209,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: |
           chmod +x ./gradlew
-          ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --tests '*.floating.*' --tests '*CompactSettingsLayoutTest*'
+          for n in 1 2 3; do ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --tests '*.floating.*' --tests '*CompactSettingsLayoutTest*' --tests '*.app.interaction.*' --tests '*LyricsArchive*' 2>&1 | tee q.log; grep -q 'status code 429\|Could not resolve all' q.log || break; sleep 90; done; grep -q 'BUILD SUCCESSFUL' q.log
       - if: failure()
         run: grep -rhE -A3 '<failure message' app/build/test-results/testDebugUnitTest | cut -c1-600
       - if: always()

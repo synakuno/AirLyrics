@@ -85,6 +85,7 @@ internal fun createCurrentLyricsCard(activity: MainUiHost): RefreshableSettingsC
     body.addView(actions)
 
     fun wordByWordSummaryRes(state: CurrentLyricsUiState) = when {
+        state.archiveHasWords && state.wordByWordLyricsEnabled -> R.string.ui_available
         state.hasLocalWordByWordLyrics && state.wordByWordLyricsEnabled -> R.string.ui_available_local_word_by_word_lyrics
         state.hasLocalWordByWordLyrics -> R.string.ui_imported_off
         else -> R.string.ui_not_imported
@@ -135,6 +136,7 @@ internal fun createCurrentLyricsCard(activity: MainUiHost): RefreshableSettingsC
                 if (previous.localSourceText != state.localSourceText) source.text = state.localSourceText ?: getString(R.string.ui_no_plain_lrc)
                 if (previous.plainLyricsTitle != state.plainLyricsTitle) plain.text = state.plainLyricsTitle ?: getString(R.string.ui_not_bound)
                 if (previous.hasLocalWordByWordLyrics != state.hasLocalWordByWordLyrics ||
+                    previous.archiveHasWords != state.archiveHasWords ||
                     previous.wordByWordLyricsEnabled != state.wordByWordLyricsEnabled) {
                     wordByWord.text = getString(wordByWordSummaryRes(state))
                 }

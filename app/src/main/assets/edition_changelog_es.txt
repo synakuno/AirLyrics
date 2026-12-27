@@ -6,6 +6,7 @@ Añadido
 
 Mejorado
 - El estilo Flotante se cambia por la tarjeta con un botón, arriba de su página.
+- Las canciones del archivo de GitHub indican de dónde sale su letra en los ajustes de letras.
 
 Cambiado
 - El archivo de letras de GitHub empieza encendido solo con la app en español; en los demás idiomas se activa a mano.

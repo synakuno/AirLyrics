@@ -592,12 +592,12 @@ internal class MainActivityUiHost(
 
     override fun loadCurrentLyrics(force: Boolean, deliver: (CurrentLyricsUiState, Boolean) -> Unit) =
         loadLyrics(LyricsReadKind.CURRENT, force) { data, readSucceeded ->
-            val (media, info, wordByWord, wordEnabled, offset, _, _, deletable) = data
+            val (media, info, wordByWord, wordEnabled, offset, _, _, deletable, archived) = data
             deliver(
                 CurrentLyricsUiState(
                     media?.toUiInfo(),
-                    info?.let { localizedLyricsProvenance(it) },
-                    info?.friendlyTitle,
+                    if (archived == null) info?.let { localizedLyricsProvenance(it) } else getString(R.string.provider_archive),
+                    archived?.title ?: info?.friendlyTitle,
                     deletable.all,
                     wordByWord,
                     wordEnabled,
@@ -606,6 +606,7 @@ internal class MainActivityUiHost(
                     deletable.plain,
                     deletable.wordByWord,
                     usesPlayerOffset = media != null && LyricsOffsetStore.usesPlayerOffset(this, media.sourcePackage),
+                    archiveHasWords = archived?.hasWords == true,
                 ),
                 readSucceeded,
             )
@@ -613,7 +614,16 @@ internal class MainActivityUiHost(
 
     override fun loadRecentLyrics(force: Boolean, deliver: (RecentLyricsUiState, Boolean) -> Unit) =
         loadLyrics(LyricsReadKind.RECENT, force) { data, readSucceeded ->
-            deliver(RecentLyricsUiState(data.current?.let(::toUiItem), data.items.map(::toUiItem), data.media?.toUiInfo()), readSucceeded)
+            val archiveText = data.archived?.let { archived ->
+                listOfNotNull(
+                    getString(R.string.provider_archive),
+                    if (archived.hasWords) getString(R.string.ui_word_by_word) else null,
+                ).joinToString(" · ")
+            }
+            deliver(
+                RecentLyricsUiState(data.current?.let(::toUiItem), data.items.map(::toUiItem), data.media?.toUiInfo(), archiveText),
+                readSucceeded,
+            )
         }
 
     override fun loadSavedLyrics(force: Boolean, deliver: (SavedLyricsUiState) -> Unit) =

@@ -37,6 +37,7 @@ internal data class CurrentLyricsUiState(
     val canRemovePlainLyrics: Boolean = false,
     val canRemoveWordByWordLyrics: Boolean = false,
     val usesPlayerOffset: Boolean = false,
+    val archiveHasWords: Boolean = false,
 )
 
 internal data class LocalLyricsUiItem(
@@ -64,6 +65,7 @@ internal data class RecentLyricsUiState(
     val currentItem: LocalLyricsUiItem?,
     val recentLyrics: List<LocalLyricsUiItem>,
     val media: CurrentMediaUiInfo?,
+    val archiveText: String? = null,
 )
 
 internal data class SavedLyricsUiState(
