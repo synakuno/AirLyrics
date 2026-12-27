@@ -2,6 +2,7 @@ v2.2.0 - 2026-12-27
 
 Added
 - The app tells when there is a new version on GitHub and installs it from About.
+- The Floating style can also choose the lyrics on the lock screen and remove Chinese translations.
 
 Changed
 - The GitHub lyrics archive starts on only when the app is in Spanish; in other languages it is turned on by hand.

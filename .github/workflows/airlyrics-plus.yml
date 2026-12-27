@@ -196,3 +196,25 @@ jobs:
           bash scripts/release_notes.sh > notes.md
           gh release create "$GITHUB_REF_NAME" out/*.apk --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "AirLyrics+ ${GITHUB_REF_NAME#v}" --notes-file notes.md
+
+  pictures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          chmod +x ./gradlew
+          ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --tests '*CompactSettingsLayoutTest*' --tests '*LyricsCardPageTest*'
+      - if: failure()
+        run: grep -rhE -A3 '<failure message' app/build/test-results/testDebugUnitTest | cut -c1-600
+      - if: always()
+        run: |
+          for f in $(find / -name "airlyrics-floating-classic-*.png" 2>/dev/null); do
+            echo "FILE:$(basename "$f")"
+            base64 -w 30000 "$f" | sed 's/^/PICTURE:/'
+          done

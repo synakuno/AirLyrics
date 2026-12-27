@@ -86,9 +86,7 @@ private fun FloatingPageScope.addLyricsControls(list: LinearLayout) = section(li
         )
         host.notifyFloatingTextChanged()
     }
-    addSwitch(this, R.string.ui_hide_chinese_translations, host.hidesChineseTranslations()) { on ->
-        host.setHidesChineseTranslations(on)
-    }
+    addHideChineseSwitch(this)
     val names = panelSwitch(host, host.getString(R.string.ui_show_voice_names), voices.showVoiceNames) { on ->
         changeVoices { it.copy(showVoiceNames = on) }
     }
@@ -163,10 +161,15 @@ private fun FloatingPageScope.addPlaceControls(list: LinearLayout) = section(lis
 }
 
 private fun FloatingPageScope.addLockScreenControls(list: LinearLayout) = section(list, R.string.ui_now_bar) {
+    addLockScreenRow(this, R.string.ui_overlay_style)
+}
+
+/** What takes the lyrics to the lock screen, which works the same with the card and with the floating lyrics. */
+internal fun FloatingPageScope.addLockScreenRow(panel: LinearLayout, @StringRes label: Int) {
     val modes = LyricsNowBarMode.entries
-    addView(
+    panel.addView(
         host.panelChoiceRow(
-            label = host.getText(R.string.ui_overlay_style),
+            label = host.getText(label),
             options = modes.map { mode ->
                 host.getText(
                     when (mode) {
@@ -179,7 +182,13 @@ private fun FloatingPageScope.addLockScreenControls(list: LinearLayout) = sectio
             selectedIndex = modes.indexOf(host.lyricsNowBarMode()),
         ) { index -> host.setLyricsNowBarMode(modes[index]) },
     )
-    addView(smallHint(host, host.getString(R.string.ui_now_bar_hint)))
+    panel.addView(smallHint(host, host.getString(R.string.ui_now_bar_hint)))
+}
+
+internal fun FloatingPageScope.addHideChineseSwitch(panel: LinearLayout) {
+    addSwitch(panel, R.string.ui_hide_chinese_translations, host.hidesChineseTranslations()) { on ->
+        host.setHidesChineseTranslations(on)
+    }
 }
 
 private val CARD_TEXT_SIZES = listOf(15f, 18f, 21f, 24f)

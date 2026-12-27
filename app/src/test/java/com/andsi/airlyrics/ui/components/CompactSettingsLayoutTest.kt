@@ -451,6 +451,24 @@ class CompactSettingsLayoutTest {
         assertTrue(visibleOptions(R.string.ui_script_traditional).single().isSelected)
     }
 
+    @Test fun floatingLyricsAlsoReachTheLockScreenAndTheChineseSwitch() {
+        RuntimeEnvironment.setQualifiers("es-rES-w360dp-h640dp-night-mdpi")
+        val host = host()
+        val (contentPage, content) = openFloatingPanel(host, FloatingPanelId.CONTENT)
+        val chinese = descendants(content).filterIsInstance<SwitchCompat>()
+            .single { it.text == host.getText(R.string.ui_hide_chinese_translations) }
+        val before = LyricsSettingsStore.hidesChineseTranslations(host)
+        capturePanel(contentPage, "classic-content-es")
+        chinese.performClick()
+        assertEquals(!before, LyricsSettingsStore.hidesChineseTranslations(host))
+
+        val (displayPage, display) = openFloatingPanel(host, FloatingPanelId.DISPLAY_CONTROL)
+        capturePanel(displayPage, "classic-display-es")
+        val texts = descendants(display).filterIsInstance<TextView>().map { it.text.toString() }.toList()
+        assertTrue(host.getString(R.string.ui_now_bar) in texts)
+        assertTrue(host.getString(R.string.ui_now_bar_hint) in texts)
+    }
+
     @Test fun displayControlsUseSwitchesThatFollowTheActualSettings() {
         RuntimeEnvironment.setQualifiers("en-rUS-w360dp-h640dp-mdpi")
         val host = host()

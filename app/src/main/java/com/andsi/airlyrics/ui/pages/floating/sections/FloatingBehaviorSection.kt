@@ -65,6 +65,7 @@ internal fun FloatingPageScope.addBehaviorSection(list: LinearLayout) = with(hos
                         }
                         pageRefs.clickThroughSwitch = clickThrough
                         addView(clickThrough)
+                        addLockScreenRow(this, R.string.ui_now_bar)
                     }
                 },
             ),

@@ -236,6 +236,7 @@ private fun FloatingPageScope.addContentControls(content: LinearLayout) = with(h
     )
     content.addView(scriptRow)
     content.addView(scriptOptions)
+    addHideChineseSwitch(content)
 }
 
 internal fun MainUiHost.timingColor(offset: Long): Int = when {
