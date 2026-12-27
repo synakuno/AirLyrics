@@ -444,6 +444,7 @@ class MainActivityWindowLayoutTest {
     @Test fun mainPagesReflowWithTraditionalChineseLabels() = verifyMainPages("zh-TW")
 
     private fun verifyMainPages(locale: String) {
+        FloatingLyricsStyleStore.setLyricsCardEnabled(ApplicationProvider.getApplicationContext(), false)
         val windows = listOf(
             Window(1240, 775, rail = 104, tiles = 4),
             Window(800, 1024, rail = 0, tiles = 3),
