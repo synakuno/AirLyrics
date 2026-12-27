@@ -72,7 +72,8 @@ enum class LyricsSearchSource(val key: String) {
     SPICY("spicy"),
     APPLE("apple"),
     UNISON("unison"),
-    AMLL("amll");
+    AMLL("amll"),
+    ;
 
     companion object {
         val onlineSources: List<LyricsSearchSource> = listOf(NETEASE, MUSIXMATCH, LRCLIB, SPICY, APPLE, UNISON, AMLL)

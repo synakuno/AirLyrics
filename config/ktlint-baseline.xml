@@ -149,11 +149,11 @@
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/core/model/LyricsSettings.kt">
         <error line="74" column="21" source="standard:trailing-comma-on-declaration-site" />
-        <error line="91" column="59" source="standard:trailing-comma-on-declaration-site" />
-        <error line="113" column="17" source="standard:trailing-comma-on-declaration-site" />
-        <error line="128" column="51" source="standard:trailing-comma-on-declaration-site" />
-        <error line="142" column="19" source="standard:trailing-comma-on-declaration-site" />
-        <error line="157" column="27" source="standard:trailing-comma-on-declaration-site" />
+        <error line="92" column="59" source="standard:trailing-comma-on-declaration-site" />
+        <error line="114" column="17" source="standard:trailing-comma-on-declaration-site" />
+        <error line="129" column="51" source="standard:trailing-comma-on-declaration-site" />
+        <error line="143" column="19" source="standard:trailing-comma-on-declaration-site" />
+        <error line="158" column="27" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/core/model/ThemeAccent.kt">
         <error line="8" column="21" source="standard:trailing-comma-on-declaration-site" />
