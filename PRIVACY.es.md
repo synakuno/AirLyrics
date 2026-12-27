@@ -86,4 +86,4 @@ La app no está dirigida a menores y no recopila datos de nadie.
 ## Cambios y contacto
 
 Los cambios de esta política se publican en este archivo y su historial es público. Las preguntas se pueden enviar por
-[GitHub Issues](https://github.com/synakuno/AirLyrics/issues).
+[GitHub Issues](https://github.com/synakuno/AirLyrics-Plus/issues).

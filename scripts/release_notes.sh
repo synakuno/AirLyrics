@@ -8,11 +8,11 @@ newest() {
     sed -E '/^[^- ].*$/s/^/### /' | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
 }
 
-echo 'Karaoke lyrics in a card above your apps and on the lock screen, with voices, romaji, and translation. See the [README](https://github.com/synakuno/AirLyrics#readme) for what it does and how to install it.'
+echo 'Karaoke lyrics in a card above your apps and on the lock screen, with voices, romaji, and translation. See the [README](https://github.com/synakuno/AirLyrics-Plus#readme) for what it does and how to install it.'
 echo
 newest app/src/main/assets/edition_changelog.txt
 printf '\n\n---\n\n## Español\n\n'
-echo 'Letras en karaoke en una tarjeta sobre las demás apps y en la pantalla de bloqueo, con voces, romaji y traducción. El [README](https://github.com/synakuno/AirLyrics#espanol) explica qué hace y cómo se instala.'
+echo 'Letras en karaoke en una tarjeta sobre las demás apps y en la pantalla de bloqueo, con voces, romaji y traducción. El [README](https://github.com/synakuno/AirLyrics-Plus#espanol) explica qué hace y cómo se instala.'
 echo
 newest app/src/main/assets/edition_changelog_es.txt
 printf '\n\n---\n\n'

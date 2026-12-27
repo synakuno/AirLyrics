@@ -20,7 +20,7 @@ const SONG_DETAIL_URL: &str = "https://c.y.qq.com/v8/fcg-bin/fcg_play_single_son
 const USER_AGENT: &str = concat!(
     "AirLyrics-Plus/",
     env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/synakuno/AirLyrics; lyrics title resolver)"
+    " (+https://github.com/synakuno/AirLyrics-Plus; lyrics title resolver)"
 );
 const MAX_SMARTBOX_CANDIDATES: usize = 4;
 const DURATION_WINDOW_MS: u64 = 2_000;

@@ -11,7 +11,7 @@ import org.json.JSONException
 import org.json.JSONObject
 
 internal object GitHubAppUpdateSource {
-    private const val REPOSITORY = "synakuno/AirLyrics"
+    private const val REPOSITORY = "synakuno/AirLyrics-Plus"
     private const val LATEST_RELEASE_URL = "https://api.github.com/repos/$REPOSITORY/releases/latest"
     private const val METADATA_LIMIT = 1024 * 1024
     private const val MAX_REDIRECTS = 5

@@ -39,7 +39,7 @@ const LRCLIB_MAX_REQUESTS: usize = 5;
 const LRCLIB_USER_AGENT: &str = concat!(
     "AirLyrics-Plus/",
     env!("CARGO_PKG_VERSION"),
-    " (https://github.com/synakuno/AirLyrics)"
+    " (https://github.com/synakuno/AirLyrics-Plus)"
 );
 
 static LRCLIB_CLIENT: OnceLock<Client> = OnceLock::new();
@@ -2346,7 +2346,7 @@ lines:
     #[test]
     fn user_agent_identifies_the_app_and_project() {
         assert!(LRCLIB_USER_AGENT.starts_with("AirLyrics-Plus/"));
-        assert!(LRCLIB_USER_AGENT.contains("github.com/synakuno/AirLyrics"));
+        assert!(LRCLIB_USER_AGENT.contains("github.com/synakuno/AirLyrics-Plus"));
     }
     #[tokio::test]
     async fn exact_endpoint_cannot_bypass_shared_matching_policy() {

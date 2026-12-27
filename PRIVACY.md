@@ -85,4 +85,4 @@ The app is not directed at children and does not collect data from anyone.
 ## Changes and contact
 
 Changes to this policy are published in this file, and its history is public. Questions can be sent through
-[GitHub Issues](https://github.com/synakuno/AirLyrics/issues).
+[GitHub Issues](https://github.com/synakuno/AirLyrics-Plus/issues).

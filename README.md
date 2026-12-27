@@ -8,11 +8,11 @@
 *Letras en karaoke flotando en el móvil, para lo que esté sonando.*
 
 ![Android](https://img.shields.io/badge/Android-8.0%2B-2ea44f?style=flat-square)
-[![Version](https://img.shields.io/github/v/release/synakuno/AirLyrics?style=flat-square&label=Version&color=f587a9)](https://github.com/synakuno/AirLyrics/releases/latest)
+[![Version](https://img.shields.io/github/v/release/synakuno/AirLyrics-Plus?style=flat-square&label=Version&color=f587a9)](https://github.com/synakuno/AirLyrics-Plus/releases/latest)
 ![Languages](https://img.shields.io/badge/Languages-10-7c3aed?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-0969da?style=flat-square)
 
-[🇬🇧 English](#english) · [🇪🇸 Español](#espanol) · [⬇️ Download / Descargar](https://github.com/synakuno/AirLyrics/releases/latest)
+[🇬🇧 English](#english) · [🇪🇸 Español](#espanol) · [⬇️ Download / Descargar](https://github.com/synakuno/AirLyrics-Plus/releases/latest)
 
 <img src="docs/plus/duet.png" width="560" alt="Card with two voices singing at the same time" />
 
@@ -27,7 +27,7 @@
 
 AirLyrics+ shows the lyrics of the song that is playing in a card above your other apps, and on the lock screen too. It is an improved port, with extra features, of [Lyric Island](https://github.com/synakuno/lyric-island), a BetterLyrics plugin for Windows, built on top of [AirLyrics](https://github.com/AirLyrics/AirLyrics) for Android.
 
-> ⚠️ **Unofficial modification.** It is not made or endorsed by the author of AirLyrics, nor affiliated with BetterLyrics, Apple, Samsung, or any lyrics service. Please report problems with this edition [here](https://github.com/synakuno/AirLyrics/issues), not to the original project.
+> ⚠️ **Unofficial modification.** It is not made or endorsed by the author of AirLyrics, nor affiliated with BetterLyrics, Apple, Samsung, or any lyrics service. Please report problems with this edition [here](https://github.com/synakuno/AirLyrics-Plus/issues), not to the original project.
 
 **Contents:** [AirLyrics or AirLyrics+?](#compare) · [Features](#features) · [Pictures](#pictures) · [Compatibility](#compatibility) · [Installation](#installation) · [Usage](#usage) · [`.ttml` lyrics](#ttml) · [Limitations](#limitations) · [Privacy](#privacy) · [Building](#building) · [Credits](#credits)
 
@@ -76,7 +76,7 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 </tr>
 <tr>
 <td align="center"><a href="https://github.com/AirLyrics/AirLyrics/releases">Get AirLyrics</a></td>
-<td align="center"><a href="https://github.com/synakuno/AirLyrics/releases/latest"><b>Get AirLyrics+</b></a></td>
+<td align="center"><a href="https://github.com/synakuno/AirLyrics-Plus/releases/latest"><b>Get AirLyrics+</b></a></td>
 </tr>
 </table>
 
@@ -195,7 +195,7 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 
 ### 📥 Installation
 
-1. Download the `.apk` file from the [latest release](https://github.com/synakuno/AirLyrics/releases/latest) and open it. Android will ask you to allow installing apps from there.
+1. Download the `.apk` file from the [latest release](https://github.com/synakuno/AirLyrics-Plus/releases/latest) and open it. Android will ask you to allow installing apps from there.
 2. In **Settings > System**, turn on **Notification access** and **Overlay**.
 3. Play a song and choose its player in **Media**.
 4. In **Floating**, tap **Show**.
@@ -257,15 +257,15 @@ No server, accounts, ads, or analytics. The app only contacts the lyrics service
 
 ### 🐛 Bugs and suggestions
 
-Open an [Issue](https://github.com/synakuno/AirLyrics/issues) with your phone model, Android version, and music app. For lyrics problems, add the song and the moment. This is a personal project, maintained as time allows.
+Open an [Issue](https://github.com/synakuno/AirLyrics-Plus/issues) with your phone model, Android version, and music app. For lyrics problems, add the song and the moment. This is a personal project, maintained as time allows.
 
 <a name="building"></a>
 
 ### 🛠️ Building
 
 ```bash
-git clone https://github.com/synakuno/AirLyrics.git
-cd AirLyrics
+git clone https://github.com/synakuno/AirLyrics-Plus.git
+cd AirLyrics-Plus
 ./gradlew assembleDebug
 ```
 
@@ -308,7 +308,7 @@ You need JDK 17, the Android SDK, NDK `26.3.11579264`, Rust with the `aarch64-li
 
 AirLyrics+ muestra la letra de la canción que suena en una tarjeta por encima de las demás apps, y también en la pantalla de bloqueo. Es un port mejorado, con funciones extra, de [Lyric Island](https://github.com/synakuno/lyric-island), un plugin de BetterLyrics para Windows, hecho a partir de [AirLyrics](https://github.com/AirLyrics/AirLyrics) para Android.
 
-> ⚠️ **Modificación no oficial.** No la ha hecho ni la respalda el autor de AirLyrics, y no está afiliada a BetterLyrics, Apple, Samsung ni a ningún servicio de letras. Los problemas de esta edición se avisan [aquí](https://github.com/synakuno/AirLyrics/issues), no en el proyecto original.
+> ⚠️ **Modificación no oficial.** No la ha hecho ni la respalda el autor de AirLyrics, y no está afiliada a BetterLyrics, Apple, Samsung ni a ningún servicio de letras. Los problemas de esta edición se avisan [aquí](https://github.com/synakuno/AirLyrics-Plus/issues), no en el proyecto original.
 
 **Contenido:** [¿AirLyrics o AirLyrics+?](#comparar) · [Funciones](#funciones) · [Imágenes](#imagenes) · [Compatibilidad](#compatibilidad) · [Instalación](#instalacion) · [Uso](#uso) · [Letras `.ttml`](#letras-ttml) · [Limitaciones](#limitaciones) · [Privacidad](#privacidad) · [Compilar](#compilar) · [Créditos](#creditos)
 
@@ -357,7 +357,7 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 </tr>
 <tr>
 <td align="center"><a href="https://github.com/AirLyrics/AirLyrics/releases">Descargar AirLyrics</a></td>
-<td align="center"><a href="https://github.com/synakuno/AirLyrics/releases/latest"><b>Descargar AirLyrics+</b></a></td>
+<td align="center"><a href="https://github.com/synakuno/AirLyrics-Plus/releases/latest"><b>Descargar AirLyrics+</b></a></td>
 </tr>
 </table>
 
@@ -476,7 +476,7 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 
 ### 📥 Instalación
 
-1. Descargar el archivo `.apk` de la [última versión](https://github.com/synakuno/AirLyrics/releases/latest) y abrirlo. Android pedirá permiso para instalar apps desde ahí.
+1. Descargar el archivo `.apk` de la [última versión](https://github.com/synakuno/AirLyrics-Plus/releases/latest) y abrirlo. Android pedirá permiso para instalar apps desde ahí.
 2. En **Ajustes > Sistema**, activar el **acceso a notificaciones** y la **superposición**.
 3. Poner una canción y elegir su reproductor en **Medios**.
 4. En **Flotante**, tocar **Mostrar**.
@@ -538,15 +538,15 @@ Sin servidor, cuentas, publicidad ni analíticas. La app solo contacta con las f
 
 ### 🐛 Fallos y sugerencias
 
-Se pueden enviar en un [Issue](https://github.com/synakuno/AirLyrics/issues) con el modelo del móvil, la versión de Android y la app de música. Si el problema es de una letra, conviene añadir la canción y el momento. Es un proyecto personal, mantenido según el tiempo disponible.
+Se pueden enviar en un [Issue](https://github.com/synakuno/AirLyrics-Plus/issues) con el modelo del móvil, la versión de Android y la app de música. Si el problema es de una letra, conviene añadir la canción y el momento. Es un proyecto personal, mantenido según el tiempo disponible.
 
 <a name="compilar"></a>
 
 ### 🛠️ Compilar
 
 ```bash
-git clone https://github.com/synakuno/AirLyrics.git
-cd AirLyrics
+git clone https://github.com/synakuno/AirLyrics-Plus.git
+cd AirLyrics-Plus
 ./gradlew assembleDebug
 ```
 

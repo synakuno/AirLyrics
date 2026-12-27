@@ -247,7 +247,7 @@ private fun MainUiHost.versionRow(version: View, project: View): LinearLayout = 
 }
 
 private const val LYRIC_ISLAND_REPOSITORY = "synakuno/lyric-island"
-private const val EDITION_PROJECT_URL = "https://github.com/synakuno/AirLyrics"
+private const val EDITION_PROJECT_URL = "https://github.com/synakuno/AirLyrics-Plus"
 private const val ORIGINAL_PROJECT_URL = "https://github.com/AirLyrics/AirLyrics"
 
 private fun MainUiHost.githubIconButton(activity: MainUiHost, url: String): View {
