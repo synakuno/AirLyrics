@@ -11,6 +11,7 @@ import com.andsi.airlyrics.app.interaction.toOperationTarget
 import com.andsi.airlyrics.ui.model.OperationConfirmations
 import com.andsi.airlyrics.ui.model.ReaderContent
 
+import com.andsi.airlyrics.core.model.LyricsCardSettings
 import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.model.WordByWordAnimationMode
@@ -18,6 +19,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
 import com.andsi.airlyrics.floating.LyricsLockScreenService
+import java.lang.ref.WeakReference
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -310,7 +312,23 @@ internal class MainActivityUiHost(
     override fun setLyricsCardEnabled(enabled: Boolean) {
         FloatingLyricsStyleStore.setLyricsCardEnabled(this, enabled)
         notifyFloatingStyleChanged()
+        // Each style has its own settings page.
+        window.decorView.post { graph.uiInvalidator.rebuildCurrentPage() }
     }
+
+    override fun lyricsCardSettings(): LyricsCardSettings = FloatingLyricsStyleStore.getLyricsCardSettings(this)
+    override fun setLyricsCardSettings(settings: LyricsCardSettings) {
+        FloatingLyricsStyleStore.setLyricsCardSettings(this, settings)
+        notifyFloatingTextChanged()
+    }
+
+    override fun resetLyricsCardPlace() {
+        FloatingLyricsStyleStore.setLyricsCardOffset(this, 0, 0)
+        notifyFloatingStyleChanged()
+    }
+
+    private var cardPreview = WeakReference<LyricsCardPreview>(null)
+    override fun lyricsCardPreview(): View = LyricsCardPreview(this).also { cardPreview = WeakReference(it) }
 
     override fun lyricsNowBarMode(): LyricsNowBarMode = FloatingLyricsStyleStore.getNowBarMode(this)
     override fun setLyricsNowBarMode(mode: LyricsNowBarMode) {
@@ -493,8 +511,15 @@ internal class MainActivityUiHost(
 
     override fun setLyricsSwitchAnimationMode(mode: LyricsSwitchAnimationMode) = LyricsSettingsStore.setSwitchAnimationMode(this, mode)
     override fun setWordByWordLyricsEnabled(enabled: Boolean) = LyricsSettingsStore.setWordByWordLyricsEnabled(this, enabled)
-    override fun notifyFloatingStyleChanged() = graph.floatingController.notifyStyleChanged()
-    override fun notifyFloatingTextChanged() = graph.floatingController.notifyTextChanged()
+    override fun notifyFloatingStyleChanged() {
+        graph.floatingController.notifyStyleChanged()
+        cardPreview.get()?.settingsChanged()
+    }
+
+    override fun notifyFloatingTextChanged() {
+        graph.floatingController.notifyTextChanged()
+        cardPreview.get()?.settingsChanged()
+    }
 
     override fun settingsHomeHeader(): View = settingsHomeHeaderImpl().apply {
         markHeading(getString(R.string.ui_settings), SettingsSubPage.HOME)

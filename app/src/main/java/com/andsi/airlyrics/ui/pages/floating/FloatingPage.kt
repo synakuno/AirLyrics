@@ -4,5 +4,5 @@ import android.view.View
 import com.andsi.airlyrics.ui.model.MainUiHost
 
 internal fun createFloatingPage(activity: MainUiHost): View {
-    return FloatingPageScope(activity).createView()
+    return FloatingPageScope(activity, showsCard = activity.lyricsCardEnabled()).createView()
 }

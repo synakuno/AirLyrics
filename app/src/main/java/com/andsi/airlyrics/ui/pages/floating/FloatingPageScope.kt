@@ -35,12 +35,14 @@ import com.andsi.airlyrics.ui.model.MainUiHost
 import com.andsi.airlyrics.ui.pages.floating.sections.addAnimationSection
 import com.andsi.airlyrics.ui.pages.floating.sections.addAppearanceSection
 import com.andsi.airlyrics.ui.pages.floating.sections.addBehaviorSection
+import com.andsi.airlyrics.ui.pages.floating.sections.addLyricsCardSections
 import com.andsi.airlyrics.ui.pages.floating.sections.addLyricsDisplaySection
 import com.andsi.airlyrics.ui.refs.FloatingPageRefs
 import com.andsi.airlyrics.ui.state.FloatingPanelId
 
 internal class FloatingPageScope(
     internal val host: MainUiHost,
+    private val showsCard: Boolean = false,
 ) {
     private val rootFrame = FrameLayout(host).apply { isMotionEventSplittingEnabled = false }
     internal val tileBin = FloatingTileBin(this, rootFrame)
@@ -78,7 +80,16 @@ internal class FloatingPageScope(
         pageRefs.refreshDisplayScopeControls = ::refreshDisplayScopeControls
     }
 
-    internal fun createView(): View = with(host) {
+    internal fun createView(): View {
+        if (!showsCard) return createFloatingStyleView()
+        val list = pageContainer(host, animateChanges = false).apply {
+            setPadding(0, host.dp(FloatingPageTokens.LIST_PADDING_TOP_DP), 0, host.dp(56))
+            addLyricsCardSections(this)
+        }
+        return assemble(list, header = null)
+    }
+
+    private fun createFloatingStyleView(): View = with(host) {
         val createdPreviewHandle = createFloatingPreviewCard(
             isExpanded = { previewExpanded },
             setExpanded = { expanded ->
@@ -137,7 +148,17 @@ internal class FloatingPageScope(
             addAnimationSection(this)
             addBehaviorSection(this)
         }
+        assemble(
+            list,
+            ResponsivePage.Header(
+                view = createdPreviewHandle.cardView,
+                isExpanded = createdPreviewHandle.isExpanded,
+                expansionFraction = createdPreviewHandle.expansionFraction,
+            ),
+        )
+    }
 
+    private fun assemble(list: LinearLayout, header: ResponsivePage.Header?): View = with(host) {
         list.setTag(R.id.interaction_anchor, "floating.settings")
         root.addView(list)
         val page = ResponsivePage(
@@ -145,11 +166,7 @@ internal class FloatingPageScope(
             root,
             key = "scroll.FLOATING.root",
             onHeaderScroll = tileBin::onScroll,
-            pinnedHeader = ResponsivePage.Header(
-                view = createdPreviewHandle.cardView,
-                isExpanded = createdPreviewHandle.isExpanded,
-                expansionFraction = createdPreviewHandle.expansionFraction,
-            ),
+            pinnedHeader = header,
         )
         backgroundPage = page
         rootFrame.addView(

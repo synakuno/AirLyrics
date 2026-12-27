@@ -6,6 +6,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.andsi.airlyrics.core.model.FloatingLyricsPreset
 import com.andsi.airlyrics.core.model.FloatingLyricsStyle
+import com.andsi.airlyrics.core.model.LyricsCardSettings
 import com.andsi.airlyrics.core.model.LyricsContentDisplayMode
 import com.andsi.airlyrics.core.model.LyricsInterludeSettings
 import com.andsi.airlyrics.core.model.LyricsNowBarMode
@@ -77,6 +78,12 @@ internal interface FloatingUiHost {
     fun floatingDisplaySummary(): String
     fun lyricsCardEnabled(): Boolean
     fun setLyricsCardEnabled(enabled: Boolean)
+    fun lyricsCardSettings(): LyricsCardSettings
+    fun setLyricsCardSettings(settings: LyricsCardSettings)
+    fun resetLyricsCardPlace()
+
+    /** The card itself, playing a sample with the current settings. */
+    fun lyricsCardPreview(): View
     fun lyricsNowBarMode(): LyricsNowBarMode
     fun setLyricsNowBarMode(mode: LyricsNowBarMode)
     fun autoHideWhenPausedEnabled(): Boolean

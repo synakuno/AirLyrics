@@ -1,6 +1,7 @@
 package com.andsi.airlyrics.floating
 
 import android.app.KeyguardManager
+import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.media.MediaMetadata
@@ -10,6 +11,7 @@ import android.os.PowerManager
 import android.view.KeyEvent
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.core.model.FloatingLyricsTextSize
+import com.andsi.airlyrics.core.model.LyricsCardSettings
 import com.andsi.airlyrics.core.model.LyricsContentDisplayMode
 import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.media.CurrentMediaReader
@@ -18,6 +20,32 @@ import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
 import com.andsi.airlyrics.settings.store.LyricsSettingsStore
 import java.util.concurrent.Executors
 import kotlin.math.abs
+
+/** The card's options as they are stored now. */
+internal fun readLyricsCardOptions(context: Context): LyricsCardOptions {
+    val mode = LyricsSettingsStore.getContentDisplayMode(context)
+    val voices = LyricsSettingsStore.getVoiceSettings(context)
+    val card = FloatingLyricsStyleStore.getLyricsCardSettings(context)
+    val textSize = FloatingLyricsStyleStore.getStyle(context).textSizeSp
+    return LyricsCardOptions(
+        mini = card.mini,
+        showRomaji = voices.showRomaji,
+        showTranslation = mode != LyricsContentDisplayMode.ORIGINAL_ONLY,
+        translationOnly = mode == LyricsContentDisplayMode.TRANSLATION_ONLY,
+        karaoke = LyricsSettingsStore.isWordByWordLyricsEnabled(context),
+        separateVoices = voices.separateVoices,
+        showVoiceNames = voices.showVoiceNames,
+        textScale = (textSize / FloatingLyricsTextSize.DEFAULT_SP).coerceIn(.8f, 1.4f),
+        everyoneLabel = context.getString(R.string.ui_voice_everyone),
+        appearWhenSung = card.appearWhenSung,
+        lift = card.lift,
+        glow = card.glow,
+        hideInSilence = card.hideInSilence,
+        movable = card.movable,
+        background = card.background,
+        opacity = card.opacityPercent / 100f,
+    )
+}
 
 /** Feeds the lyrics card from the service and carries out what its buttons ask for. */
 internal class FloatingServiceCard(private val service: FloatingLyricsService) : LyricsCardHost {
@@ -80,7 +108,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     override val artist get() = service.currentMedia.artist
     override val durationMs get() = service.currentMedia.durationMs
     override val isPlaying get() = service.playbackClock.isPlaying
-    override val options: LyricsCardOptions get() = cachedOptions ?: readOptions().also { cachedOptions = it }
+    override val options: LyricsCardOptions get() = cachedOptions ?: readLyricsCardOptions(service).also { cachedOptions = it }
     override val labels
         get() = LyricsCardHost.Labels(
             romaji = service.getString(R.string.ui_card_romaji),
@@ -101,25 +129,6 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
         cachedOptions = null
         window.tick()
         if (nowBar.isShown) nowBar.update()
-    }
-
-    private fun readOptions(): LyricsCardOptions {
-        val mode = LyricsSettingsStore.getContentDisplayMode(service)
-        val voices = LyricsSettingsStore.getVoiceSettings(service)
-        val textSize = FloatingLyricsStyleStore.getStyle(service).textSizeSp
-        return LyricsCardOptions(
-            mini = FloatingLyricsStyleStore.isLyricsCardMini(service),
-            showRomaji = voices.showRomaji,
-            showTranslation = mode != LyricsContentDisplayMode.ORIGINAL_ONLY,
-            translationOnly = mode == LyricsContentDisplayMode.TRANSLATION_ONLY,
-            karaoke = LyricsSettingsStore.isWordByWordLyricsEnabled(service),
-            separateVoices = voices.separateVoices,
-            showVoiceNames = voices.showVoiceNames,
-            textScale = (textSize / FloatingLyricsTextSize.DEFAULT_SP).coerceIn(.8f, 1.4f),
-            everyoneLabel = service.getString(R.string.ui_voice_everyone),
-            appearWhenSung = FloatingLyricsStyleStore.isLyricsCardAppearWhenSung(service),
-            movable = FloatingLyricsStyleStore.isLyricsCardMovable(service),
-        )
     }
 
     /** Players often publish the cover a moment after the title, so it is checked again for a while. */
@@ -235,19 +244,21 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
         settingsChanged()
     }
 
-    override fun toggleMini() {
-        FloatingLyricsStyleStore.setLyricsCardMini(service, !options.mini)
+    private fun changeCard(update: (LyricsCardSettings) -> LyricsCardSettings) {
+        FloatingLyricsStyleStore.setLyricsCardSettings(service, update(FloatingLyricsStyleStore.getLyricsCardSettings(service)))
         settingsChanged()
+    }
+
+    override fun toggleMini() {
+        changeCard { it.copy(mini = !it.mini) }
     }
 
     override fun toggleAppearWhenSung() {
-        FloatingLyricsStyleStore.setLyricsCardAppearWhenSung(service, !options.appearWhenSung)
-        settingsChanged()
+        changeCard { it.copy(appearWhenSung = !it.appearWhenSung) }
     }
 
     override fun setMovable(movable: Boolean) {
-        FloatingLyricsStyleStore.setLyricsCardMovable(service, movable)
-        settingsChanged()
+        changeCard { it.copy(movable = movable) }
     }
 
     override fun resetPlace() = window.resetPlace()

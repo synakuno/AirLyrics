@@ -111,6 +111,9 @@ internal class LyricsCardWindow(
 
     fun onConfigurationChanged() = update { place(it) }
 
+    /** Takes the stored place, which the app can change too. */
+    fun refreshPlace() = update { place(it) }
+
     /** Back to its place below the status bar. */
     fun resetPlace() {
         FloatingLyricsStyleStore.setLyricsCardOffset(context, 0, 0)

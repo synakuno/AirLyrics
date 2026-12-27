@@ -14,6 +14,8 @@ CJK_RE = re.compile(r'[\u4e00-\u9fff]')
 # floating preview samples also intentionally use Japanese as the original
 # lyric so the translated line remains visually distinct.
 DEFAULT_RESOURCE_CJK_ALLOWLIST = {
+    'ui_card_sample_first',
+    'ui_card_sample_second',
     'ui_chinese_simplified',
     'ui_chinese_traditional',
     'ui_next_lyric_preview',

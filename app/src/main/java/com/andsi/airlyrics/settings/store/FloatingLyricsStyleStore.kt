@@ -11,6 +11,8 @@ import com.andsi.airlyrics.core.model.FloatingLyricsPreset
 import com.andsi.airlyrics.core.model.FloatingLyricsRotation
 import com.andsi.airlyrics.core.model.FloatingLyricsStyle
 import com.andsi.airlyrics.core.model.FloatingLyricsTextSize
+import com.andsi.airlyrics.core.model.LyricsCardBackground
+import com.andsi.airlyrics.core.model.LyricsCardSettings
 import com.andsi.airlyrics.core.model.LyricsGlowStyle
 import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.core.prefs.PreferenceStore
@@ -59,6 +61,11 @@ object FloatingLyricsStyleStore {
     private const val KEY_LYRICS_CARD = "lyrics_card_enabled"
     private const val KEY_LYRICS_CARD_APPEAR = "lyrics_card_appear_when_sung"
     private const val KEY_LYRICS_CARD_MOVABLE = "lyrics_card_movable"
+    private const val KEY_LYRICS_CARD_LIFT = "lyrics_card_lift"
+    private const val KEY_LYRICS_CARD_GLOW = "lyrics_card_glow"
+    private const val KEY_LYRICS_CARD_HIDE_IN_SILENCE = "lyrics_card_hide_in_silence"
+    private const val KEY_LYRICS_CARD_BACKGROUND = "lyrics_card_background"
+    private const val KEY_LYRICS_CARD_OPACITY = "lyrics_card_opacity"
     private const val KEY_LYRICS_CARD_X = "lyrics_card_x_dp"
     private const val KEY_LYRICS_CARD_Y = "lyrics_card_y_dp"
     private const val KEY_NOW_BAR_MODE = "lyrics_now_bar_mode"
@@ -388,18 +395,32 @@ object FloatingLyricsStyleStore {
         prefs(context).setBoolean(KEY_LYRICS_CARD, enabled)
     }
 
-    fun isLyricsCardAppearWhenSung(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_LYRICS_CARD_APPEAR, defaultValue = true)
-
-    fun setLyricsCardAppearWhenSung(context: Context, enabled: Boolean) {
-        prefs(context).setBoolean(KEY_LYRICS_CARD_APPEAR, enabled)
+    fun getLyricsCardSettings(context: Context): LyricsCardSettings {
+        val prefs = prefs(context)
+        val defaults = LyricsCardSettings()
+        return LyricsCardSettings(
+            appearWhenSung = prefs.getBoolean(KEY_LYRICS_CARD_APPEAR, defaults.appearWhenSung),
+            lift = prefs.getBoolean(KEY_LYRICS_CARD_LIFT, defaults.lift),
+            glow = prefs.getBoolean(KEY_LYRICS_CARD_GLOW, defaults.glow),
+            mini = prefs.getBoolean(KEY_LYRICS_CARD_MINI, defaults.mini),
+            hideInSilence = prefs.getBoolean(KEY_LYRICS_CARD_HIDE_IN_SILENCE, defaults.hideInSilence),
+            movable = prefs.getBoolean(KEY_LYRICS_CARD_MOVABLE, defaults.movable),
+            background = LyricsCardBackground.fromKey(prefs.getString(KEY_LYRICS_CARD_BACKGROUND)),
+            opacityPercent = prefs.getInt(KEY_LYRICS_CARD_OPACITY, defaults.opacityPercent).coerceIn(30, 100),
+        )
     }
 
-    fun isLyricsCardMovable(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_LYRICS_CARD_MOVABLE, defaultValue = false)
-
-    fun setLyricsCardMovable(context: Context, movable: Boolean) {
-        prefs(context).setBoolean(KEY_LYRICS_CARD_MOVABLE, movable)
+    fun setLyricsCardSettings(context: Context, settings: LyricsCardSettings) {
+        prefs(context).edit {
+            putBoolean(KEY_LYRICS_CARD_APPEAR, settings.appearWhenSung)
+            putBoolean(KEY_LYRICS_CARD_LIFT, settings.lift)
+            putBoolean(KEY_LYRICS_CARD_GLOW, settings.glow)
+            putBoolean(KEY_LYRICS_CARD_MINI, settings.mini)
+            putBoolean(KEY_LYRICS_CARD_HIDE_IN_SILENCE, settings.hideInSilence)
+            putBoolean(KEY_LYRICS_CARD_MOVABLE, settings.movable)
+            putString(KEY_LYRICS_CARD_BACKGROUND, settings.background.key)
+            putInt(KEY_LYRICS_CARD_OPACITY, settings.opacityPercent)
+        }
     }
 
     /** How far the card was dragged from its place below the status bar, in dp. */
@@ -418,13 +439,6 @@ object FloatingLyricsStyleStore {
 
     fun setNowBarMode(context: Context, mode: LyricsNowBarMode) {
         prefs(context).setString(KEY_NOW_BAR_MODE, mode.key)
-    }
-
-    fun isLyricsCardMini(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_LYRICS_CARD_MINI, defaultValue = false)
-
-    fun setLyricsCardMini(context: Context, mini: Boolean) {
-        prefs(context).setBoolean(KEY_LYRICS_CARD_MINI, mini)
     }
 
     fun setAutoHideWhenPaused(context: Context, enabled: Boolean) {

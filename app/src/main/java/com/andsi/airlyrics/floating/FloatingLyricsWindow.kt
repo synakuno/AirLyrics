@@ -298,6 +298,7 @@ internal class FloatingLyricsWindow(
     fun applyStyle(): Boolean {
         // The user can switch between the card and the floating lyrics while either is on screen.
         if (isVisible && usesCard() != (card?.isShown == true)) return show()
+        if (card?.isShown == true) return card.refreshPlace()
         val frame = content ?: return true
         val p = params ?: return true
         return runCatching {

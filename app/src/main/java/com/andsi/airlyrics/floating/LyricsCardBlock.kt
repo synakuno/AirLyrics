@@ -16,6 +16,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
+import com.andsi.airlyrics.core.model.LyricsCardBackground
 import com.andsi.airlyrics.lyrics.display.CardLine
 import com.andsi.airlyrics.lyrics.display.VoiceSide
 import java.text.BreakIterator
@@ -31,9 +32,13 @@ internal data class LyricsCardOptions(
     val showVoiceNames: Boolean = true,
     val textScale: Float = 1f,
     val everyoneLabel: String = "",
-    /** Each syllable shows up when it is sung instead of waiting in gray. */
     val appearWhenSung: Boolean = true,
+    val lift: Boolean = true,
+    val glow: Boolean = true,
+    val hideInSilence: Boolean = true,
     val movable: Boolean = false,
+    val background: LyricsCardBackground = LyricsCardBackground.COVER,
+    val opacity: Float = 1f,
 )
 
 /** One lyric line laid out for the card: romaji, words and translation. */
@@ -56,6 +61,8 @@ internal class LyricsCardBlock(
     private val belowTop: Float
     private val karaoke = options.karaoke && !options.translationOnly && line.segments.isNotEmpty()
     private val scrolls: Boolean
+    private val lifts = options.lift
+    private val glows = options.glow
     private val rise = (if (options.appearWhenSung) 4f else 1.1f) * unit
     private val glyphs: List<Glyph>
 
@@ -251,8 +258,8 @@ internal class LyricsCardBlock(
 
             val climbMs = (segment.endMs - glyph.startMs).coerceIn(MIN_CLIMB_MS, MAX_CLIMB_MS)
             val climb = smooth((positionMs - glyph.startMs).toFloat() / climbMs)
-            val drop = rise - (rise + REST_HEIGHT * unit) * climb
-            val held = if (segment.endMs - segment.startMs >= HELD_MS) hold(positionMs, segment.startMs, segment.endMs) else 0f
+            val drop = if (lifts) rise - (rise + REST_HEIGHT * unit) * climb else 0f
+            val held = if (glows && segment.endMs - segment.startMs >= HELD_MS) hold(positionMs, segment.startMs, segment.endMs) else 0f
 
             paint.color = if (dark) unsungColor else sungColor
             if (!lit && !dark) {

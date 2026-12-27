@@ -122,18 +122,22 @@ internal fun FloatingPageScope.addLyricsDisplaySection(list: LinearLayout) = wit
                     }
                 },
             ),
-            trackedFloatingTile(
-                id = FloatingPanelId.OFFSET,
-                title = getString(R.string.ui_lyrics_offset),
-                subtitle = currentLyricsOffsetSummary(),
-                iconRes = R.drawable.ic_air_sync_alt,
-                onClick = { tile ->
-                    openPanel(tile, getString(R.string.ui_lyrics_offset), "") {
-                        addOffsetControls(this)
-                    }
-                },
-            ),
+            offsetTile(),
         ),
+    )
+}
+
+internal fun FloatingPageScope.offsetTile() = with(host) {
+    trackedFloatingTile(
+        id = FloatingPanelId.OFFSET,
+        title = getString(R.string.ui_lyrics_offset),
+        subtitle = currentLyricsOffsetSummary(),
+        iconRes = R.drawable.ic_air_sync_alt,
+        onClick = { tile ->
+            openPanel(tile, getString(R.string.ui_lyrics_offset), "") {
+                addOffsetControls(this)
+            }
+        },
     )
 }
 

@@ -23,6 +23,7 @@ import androidx.core.graphics.withClip
 import androidx.core.graphics.withSave
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
+import com.andsi.airlyrics.core.model.LyricsCardBackground
 import com.andsi.airlyrics.lyrics.display.CardLine
 import com.andsi.airlyrics.lyrics.display.CardMoment
 import com.andsi.airlyrics.lyrics.display.LyricsCardTimeline
@@ -240,13 +241,14 @@ internal class LyricsCardView(
         val hasLyrics = host.timeline.lines.isNotEmpty()
         showsTab = isTucked && !obstructed && hasLyrics && !pausedLong
         val visible = !isTucked && !isNarrow && !obstructed && hasLyrics &&
-            (isExpanded || (moment.main != null && !pausedLong))
+            (isExpanded || (!pausedLong && (moment.main != null || (!host.options.hideInSilence && main.current != null))))
         val wasHidden = appear.target == 0f && appear.value == 0f
 
         appear.target = if (visible) 1f else 0f
         expansion.target = if (isExpanded) 1f else 0f
         // Keep the last line in place while the card slides away.
-        if (visible) showLines(moment)
+        // Without hiding in silence, the last line waits for the next one.
+        if (visible && (moment.main != null || host.options.hideInSilence)) showLines(moment)
         cardHeight.target = targetHeight()
         if (wasHidden && visible) {
             cardHeight.value = cardHeight.target
@@ -378,9 +380,12 @@ internal class LyricsCardView(
     }
 
     private fun drawBackdrop(canvas: Canvas, radius: Float) {
-        val shader = backdropShader
+        val options = host.options
+        val alpha = (options.opacity * 255).toInt()
+        val shader = backdropShader.takeIf { options.background == LyricsCardBackground.COVER }
         if (shader == null) {
-            shade.color = Color.rgb(27, 29, 39)
+            shade.color = if (options.background == LyricsCardBackground.BLACK) Color.argb(alpha, 0, 0, 0)
+            else Color.argb(alpha, 27, 29, 39)
             canvas.drawRoundRect(card, radius, radius, shade)
             return
         }
@@ -390,9 +395,10 @@ internal class LyricsCardView(
         backdropMatrix.postTranslate(0f, -(backdrop.height * scale - card.height()) / 2)
         shader.setLocalMatrix(backdropMatrix)
         fill.shader = shader
+        fill.alpha = alpha
         canvas.drawRoundRect(card, radius, radius, fill)
         fill.shader = null
-        shade.color = Color.argb(158, 8, 8, 14)
+        shade.color = Color.argb((158 * options.opacity).toInt(), 8, 8, 14)
         canvas.drawRoundRect(card, radius, radius, shade)
     }
 
