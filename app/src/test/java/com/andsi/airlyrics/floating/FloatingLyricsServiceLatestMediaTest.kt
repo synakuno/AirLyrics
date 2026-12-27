@@ -85,6 +85,8 @@ class FloatingLyricsServiceLatestMediaTest {
         ShadowSettings.setCanDrawOverlays(true)
         // These tests read the text of the floating style.
         FloatingLyricsStyleStore.setLyricsCardEnabled(context, false)
+        // These tests choose their own sources; the one-time additions of this edition stay out.
+        context.getSharedPreferences("lyrics_settings", Context.MODE_PRIVATE).edit().putInt("adopted_sources_version", 1).commit()
         MediaSourceStore.saveSelectedPackage(context, SOURCE_PACKAGE)
         QuickFloatingStore.setDesiredVisible(context, true)
     }

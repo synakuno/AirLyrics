@@ -481,11 +481,11 @@
         <error line="186" column="33" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/app/MainActivityInteractionRecreationTest.kt">
-        <error line="278" column="26" source="standard:wrapping" />
-        <error line="282" column="18" source="standard:wrapping" />
-        <error line="408" column="19" source="standard:wrapping" />
-        <error line="440" column="16" source="standard:wrapping" />
-        <error line="442" column="18" source="standard:wrapping" />
+        <error line="280" column="26" source="standard:wrapping" />
+        <error line="284" column="18" source="standard:wrapping" />
+        <error line="410" column="19" source="standard:wrapping" />
+        <error line="442" column="16" source="standard:wrapping" />
+        <error line="444" column="18" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/app/MainActivityMediaPageTest.kt">
         <error line="732" column="22" source="standard:wrapping" />
@@ -648,11 +648,11 @@
         <error line="1170" column="30" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/ui/pages/floating/FloatingFontPanelTest.kt">
-        <error line="247" column="24" source="standard:wrapping" />
-        <error line="248" column="73" source="standard:wrapping" />
-        <error line="678" column="17" source="standard:wrapping" />
-        <error line="752" column="44" source="standard:wrapping" />
-        <error line="753" column="97" source="standard:wrapping" />
+        <error line="250" column="24" source="standard:wrapping" />
+        <error line="251" column="73" source="standard:wrapping" />
+        <error line="681" column="17" source="standard:wrapping" />
+        <error line="755" column="44" source="standard:wrapping" />
+        <error line="756" column="97" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/ui/pages/floating/FloatingPanelMotionTest.kt">
         <error line="178" column="98" source="standard:wrapping" />

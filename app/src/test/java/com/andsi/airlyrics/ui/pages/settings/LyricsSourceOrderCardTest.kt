@@ -67,7 +67,8 @@ class LyricsSourceOrderCardTest {
         animationScale = ValueAnimator.getDurationScale()
         setAnimationScale(1f)
         context = ApplicationProvider.getApplicationContext()
-        lyricsPreferences().edit().clear().commit()
+        // These tests choose their own sources; the one-time additions of this edition stay out.
+        lyricsPreferences().edit().clear().putInt("adopted_sources_version", 1).commit()
         QuickFloatingStore.setDesiredVisible(context, false)
     }
 

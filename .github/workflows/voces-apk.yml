@@ -83,7 +83,9 @@ jobs:
               image = image.resize((image.width * 3 // 5, image.height * 3 // 5), Image.LANCZOS)
               data = io.BytesIO()
               image.save(data, 'WEBP', quality=72)
-              print('SHOT', path.split('/')[-1], base64.b64encode(data.getvalue()).decode())
+              text = base64.b64encode(data.getvalue()).decode()
+              for start in range(0, len(text), 30000):
+                  print('SHOT', path.split('/')[-1], text[start:start + 30000])
           PY
 
       - name: Upload pictures of the card

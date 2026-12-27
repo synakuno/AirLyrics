@@ -1,5 +1,6 @@
 package com.andsi.airlyrics.ui.pages.floating
 
+import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
@@ -81,6 +82,8 @@ class FloatingFontPanelTest {
         ).forEach {
             app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit()
         }
+        // These tests open the panels of the floating style.
+        FloatingLyricsStyleStore.setLyricsCardEnabled(app, false)
         File(app.filesDir, "floating_fonts").deleteRecursively()
         LanguageSettingsStore.setMode(app, LanguageSettingsStore.MODE_SYSTEM)
         ShadowChoreographer.setPaused(true)

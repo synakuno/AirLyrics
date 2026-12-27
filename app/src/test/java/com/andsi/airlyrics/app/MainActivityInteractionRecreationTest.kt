@@ -57,6 +57,8 @@ class MainActivityInteractionRecreationTest {
         listOf("floating_lyrics_style", PREFS_NAME, "floating_quick_control", "display_scope").forEach {
             context.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit()
         }
+        // These tests open the panels of the floating style.
+        FloatingLyricsStyleStore.setLyricsCardEnabled(context, false)
         File(context.filesDir, FALLBACK_LYRICS_DIR).deleteRecursively()
         controller = Robolectric.buildActivity(MainActivity::class.java).setup().visible()
         settle()

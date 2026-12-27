@@ -1,5 +1,7 @@
 package com.andsi.airlyrics.app
 
+import androidx.test.core.app.ApplicationProvider
+import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
 import com.andsi.airlyrics.testutil.descendants
 import android.animation.ValueAnimator
 import android.content.res.Configuration
@@ -584,6 +586,8 @@ class MainActivityWindowLayoutTest {
     }
 
     @Test fun continuousResizeReflowsExistingCardsAndPreservesActivePanel() {
+        // These tests open the panels of the floating style.
+        FloatingLyricsStyleStore.setLyricsCardEnabled(ApplicationProvider.getApplicationContext(), false)
         Robolectric.buildActivity(MainActivity::class.java).setup().visible().use { controller ->
             val activity = controller.get()
             activity.graph.viewModel.selectPage(Page.FLOATING)
