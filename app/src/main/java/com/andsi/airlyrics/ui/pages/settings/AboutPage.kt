@@ -212,10 +212,8 @@ private fun MainUiHost.versionRow(version: View, project: View): LinearLayout = 
     orientation = LinearLayout.HORIZONTAL
     gravity = Gravity.CENTER
     addView(
-        version, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        ).apply {
+        version,
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             marginEnd = dp(AirUiTokens.Space.Xl)
         },
     )
