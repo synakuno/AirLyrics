@@ -13,6 +13,7 @@ import com.andsi.airlyrics.settings.store.QuickFloatingStore
 import com.andsi.airlyrics.testutil.descendants
 import com.andsi.airlyrics.ui.layout.AdaptiveWindowLayout
 import com.andsi.airlyrics.ui.navigation.Page
+import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,6 +44,8 @@ class MainActivityFloatingCommandsTest {
         QuickFloatingStore.setDesiredVisible(application, false)
         MediaSourceStore.saveSelectedPackage(application, null)
         ShadowSettings.setCanDrawOverlays(true)
+        // These tests read the text of the floating style.
+        FloatingLyricsStyleStore.setLyricsCardEnabled(application, false)
     }
 
     @After

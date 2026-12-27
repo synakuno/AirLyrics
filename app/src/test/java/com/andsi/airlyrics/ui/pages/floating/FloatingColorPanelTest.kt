@@ -590,6 +590,7 @@ class FloatingColorPanelTest {
         FloatingLyricsStyleStore.setPreviewExpanded(RuntimeEnvironment.getApplication(), expanded = true)
         open(FloatingPanelId.WINDOW_LAYOUT, initialize = false)
         ShadowSettings.setCanDrawOverlays(true)
+        FloatingLyricsStyleStore.setLyricsCardEnabled(RuntimeEnvironment.getApplication(), false)
         val service = Robolectric.buildService(FloatingLyricsService::class.java).create()
         try {
             assertTrue(service.get().windowController.show())
@@ -765,6 +766,7 @@ class FloatingColorPanelTest {
 
     private fun withVisibleOverlay(check: FloatingLyricsService.(TextView) -> Unit) {
         ShadowSettings.setCanDrawOverlays(true)
+        FloatingLyricsStyleStore.setLyricsCardEnabled(RuntimeEnvironment.getApplication(), false)
         val service = Robolectric.buildService(FloatingLyricsService::class.java).create()
         try {
             val overlayService = service.get()

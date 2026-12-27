@@ -81,6 +81,7 @@ internal fun FloatingLyricsService.startLyricsSync() {
     if (!shouldSyncLyrics()) return
 
     renderer.refresh()
+    card.window.tick()
     scheduleNextLyricsSync()
 }
 
@@ -244,6 +245,7 @@ private fun FloatingLyricsService.showUntimedLyricsStatus(
     renderer.clear()
     renderer.setLyricsAccess(access)
     renderer.show { "${media.displayText}\n${getString(R.string.ui_untimed_lyrics_unavailable)}" }
+    card.window.tick()
     markLyricsUnavailable(media.playbackLyricsKey())
 }
 

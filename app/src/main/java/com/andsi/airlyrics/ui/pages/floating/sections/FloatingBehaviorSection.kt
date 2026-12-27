@@ -10,6 +10,7 @@ import com.andsi.airlyrics.i18n.localizedLyricsSwitchAnimationTitle
 import com.andsi.airlyrics.ui.components.actionButton
 import com.andsi.airlyrics.ui.components.horizontalButtons
 import com.andsi.airlyrics.ui.components.settingRow
+import com.andsi.airlyrics.ui.components.panelChoiceRow
 import com.andsi.airlyrics.ui.components.panelSwitch
 import com.andsi.airlyrics.ui.components.panelSectionLabel
 import com.andsi.airlyrics.ui.components.smallHint
@@ -42,6 +43,17 @@ internal fun FloatingPageScope.addBehaviorSection(list: LinearLayout) = with(hos
                                     refreshFloatingPreview()
                                 },
                             ),
+                        )
+
+                        addView(
+                            panelChoiceRow(
+                                label = getText(R.string.ui_overlay_style),
+                                options = listOf(getText(R.string.ui_overlay_card), getText(R.string.ui_overlay_floating)),
+                                selectedIndex = if (lyricsCardEnabled()) 0 else 1,
+                            ) { index ->
+                                setLyricsCardEnabled(index == 0)
+                                refreshFloatingSettingTiles()
+                            },
                         )
 
                         val dragLock = panelSwitch(host, getString(R.string.ui_drag_lock), uiState.locked) { checked ->

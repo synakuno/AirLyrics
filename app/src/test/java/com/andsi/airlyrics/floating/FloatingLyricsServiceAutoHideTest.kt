@@ -33,6 +33,8 @@ class FloatingLyricsServiceAutoHideTest {
         application = ApplicationProvider.getApplicationContext()
         resetState()
         ShadowSettings.setCanDrawOverlays(true)
+        // These tests read the text of the floating style.
+        FloatingLyricsStyleStore.setLyricsCardEnabled(application, false)
     }
 
     @After

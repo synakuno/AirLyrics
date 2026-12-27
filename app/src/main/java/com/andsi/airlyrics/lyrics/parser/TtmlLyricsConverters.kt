@@ -39,26 +39,8 @@ internal fun ParsedTtmlDocument.toParsedWordByWordLyrics(): ParsedWordByWordLyri
         line.text.isNotBlank() && line.segments.any { it.text.isNotBlank() }
     }
     val wordByWordLines = if (hasCompleteWordTiming) {
-        visibleLines
+        lines.flatMap { line -> listOfNotNull(line.mainVocals(voices), line.backingVocals(voices)) }
             .sortedBy { it.startMs }
-            .map { line ->
-                WordByWordLine(
-                    startMs = line.startMs,
-                    endMs = line.endMs,
-                    text = line.text,
-                    segments = line.segments.map { segment ->
-                        WordByWordSegment(
-                            text = segment.text,
-                            startMs = segment.startMs,
-                            endMs = segment.endMs,
-                        )
-                    },
-                    romanizedText = line.romanization,
-                    voice = line.agentId?.let { id ->
-                        voices[id] ?: LyricVoice(id, isGroup = id == GROUP_AGENT_ID)
-                    },
-                )
-            }
     } else {
         emptyList()
     }
@@ -75,6 +57,38 @@ internal fun ParsedTtmlDocument.toParsedWordByWordLyrics(): ParsedWordByWordLyri
         hasTranslation = hasTranslation,
     )
 }
+
+private fun ParsedTtmlLine.mainVocals(voices: Map<String, LyricVoice>): WordByWordLine? {
+    if (text.isBlank()) return null
+    return WordByWordLine(
+        startMs = startMs,
+        endMs = endMs,
+        text = text,
+        segments = segments.toWordSegments(),
+        romanizedText = romanization,
+        voice = voiceFrom(voices),
+    )
+}
+
+private fun ParsedTtmlLine.backingVocals(voices: Map<String, LyricVoice>): WordByWordLine? {
+    val vocals = background ?: return null
+    return WordByWordLine(
+        startMs = vocals.startMs,
+        endMs = vocals.endMs,
+        text = vocals.text,
+        segments = vocals.segments.toWordSegments(),
+        isBackground = true,
+        translatedText = vocals.translations.joinToString(" / "),
+        isLineOnly = vocals.segments.isEmpty(),
+        romanizedText = vocals.romanization,
+        voice = voiceFrom(voices),
+    )
+}
+
+private fun List<ParsedTtmlSegment>.toWordSegments() = map { WordByWordSegment(it.text, it.startMs, it.endMs) }
+
+private fun ParsedTtmlLine.voiceFrom(voices: Map<String, LyricVoice>): LyricVoice? =
+    agentId?.let { id -> voices[id] ?: LyricVoice(id, isGroup = id == GROUP_AGENT_ID) }
 
 // Apple reserves this agent for everyone singing together.
 private const val GROUP_AGENT_ID = "v1000"

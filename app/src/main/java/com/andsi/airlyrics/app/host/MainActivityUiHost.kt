@@ -301,6 +301,12 @@ internal class MainActivityUiHost(
         ).joinToString(" · ")
     }
 
+    override fun lyricsCardEnabled(): Boolean = FloatingLyricsStyleStore.isLyricsCardEnabled(this)
+    override fun setLyricsCardEnabled(enabled: Boolean) {
+        FloatingLyricsStyleStore.setLyricsCardEnabled(this, enabled)
+        notifyFloatingStyleChanged()
+    }
+
     override fun autoHideWhenPausedEnabled(): Boolean {
         return FloatingLyricsStyleStore.isAutoHideWhenPaused(this)
     }

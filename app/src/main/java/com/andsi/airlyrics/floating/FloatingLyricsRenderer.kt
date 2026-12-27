@@ -21,6 +21,7 @@ import androidx.core.graphics.ColorUtils
 import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import com.andsi.airlyrics.lyrics.display.LineLyricsDisplayFormatter
+import com.andsi.airlyrics.lyrics.display.LyricsCardTimeline
 import com.andsi.airlyrics.lyrics.display.VoiceLayout
 import com.andsi.airlyrics.lyrics.display.VoiceSide
 import com.andsi.airlyrics.lyrics.display.VoiceStyle
@@ -106,6 +107,10 @@ internal class FloatingLyricsRenderer(
     private var backgroundLines: List<WordByWordLine> = emptyList()
     private var currentWordByWordLines: List<WordByWordLine> = emptyList()
     private var voiceLayout = VoiceLayout.NONE
+
+    /** The same lyrics arranged for the card. Empty while a message is shown instead. */
+    var cardTimeline = LyricsCardTimeline.EMPTY
+        private set
     private var interludes: List<LyricsInterlude> = emptyList()
     private var displayedInterlude: LyricsInterlude? = null
     private var lyricsOffsetMs: Long = 0L
@@ -174,6 +179,7 @@ internal class FloatingLyricsRenderer(
         currentPlainLines = emptyList()
         currentWordByWordLines = emptyList()
         voiceLayout = VoiceLayout.NONE
+        cardTimeline = LyricsCardTimeline.EMPTY
         backgroundLines = emptyList()
         interludes = emptyList()
         displayedInterlude = null
@@ -219,6 +225,7 @@ internal class FloatingLyricsRenderer(
             return ParsedLyricsAvailability.EMPTY
         }
 
+        cardTimeline = LyricsCardTimeline.of(currentPlainLines, wordByWordLines)
         rebuildInterludes()
         if (!renderInterlude(force = true)) setTextImmediately(renderAtCurrentPosition())
         return ParsedLyricsAvailability.AVAILABLE

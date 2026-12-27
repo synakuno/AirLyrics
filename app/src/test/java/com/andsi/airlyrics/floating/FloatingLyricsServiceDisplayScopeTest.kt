@@ -39,6 +39,8 @@ class FloatingLyricsServiceDisplayScopeTest {
         application = ApplicationProvider.getApplicationContext()
         reset()
         ShadowSettings.setCanDrawOverlays(true)
+        // These tests read the text of the floating style.
+        FloatingLyricsStyleStore.setLyricsCardEnabled(application, false)
         setUsageAccess(granted = false)
     }
 

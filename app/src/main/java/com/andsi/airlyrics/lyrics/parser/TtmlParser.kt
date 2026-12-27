@@ -94,6 +94,7 @@ private class TtmlContentHandler : DefaultHandler() {
     private val frames = ArrayDeque<ElementFrame>()
     private val parsedLines = mutableListOf<ParsedTtmlLine>()
     private val headTranslationsByKey = linkedMapOf<String, MutableList<String>>()
+    private val headBackgroundsByKey = linkedMapOf<String, MutableList<String>>()
 
     private var locator: Locator? = null
     private var sawRoot = false
@@ -258,7 +259,7 @@ private class TtmlContentHandler : DefaultHandler() {
                     frame.startsRomanization = true
                 }
                 "x-translation" -> {
-                    if (currentLine != null && backgroundDepth == 0) {
+                    if (currentLine != null) {
                         if (inlineTranslationDepth == 0) {
                             currentInlineTranslation = StringBuilder()
                         }
@@ -313,6 +314,10 @@ private class TtmlContentHandler : DefaultHandler() {
             }
         }
 
+        if (name == "span" && backgroundDepth > 0 && isBackgroundLyricContext()) {
+            startBackgroundSegment(attributes, frame)
+        }
+
         if (name == "br") {
             appendText(" ")
         }
@@ -340,13 +345,15 @@ private class TtmlContentHandler : DefaultHandler() {
             }
             line.activeSegment = null
         }
+        if (frame.backgroundSegment != null) currentLine?.background?.activeSegment = null
 
         if (frame.startsInlineTranslation) {
             inlineTranslationDepth--
             if (inlineTranslationDepth == 0) {
+                val target = if (backgroundDepth > 0) currentLine?.background?.translations else currentLine?.translations
                 normalizeDisplayText(currentInlineTranslation ?: "")
                     .takeIf { it.isNotBlank() }
-                    ?.let { currentLine?.translations?.add(it) }
+                    ?.let { target?.add(it) }
                 currentInlineTranslation = null
             }
         }
@@ -358,6 +365,10 @@ private class TtmlContentHandler : DefaultHandler() {
             val text = normalizeDisplayText(headText?.text ?: "")
             if (key.isNotBlank() && text.isNotBlank()) {
                 headTranslationsByKey.getOrPut(key) { mutableListOf() } += text
+            }
+            val background = normalizeDisplayText(headText?.background ?: "")
+            if (key.isNotBlank() && background.isNotBlank()) {
+                headBackgroundsByKey.getOrPut(key) { mutableListOf() } += background
             }
         }
 
@@ -408,7 +419,15 @@ private class TtmlContentHandler : DefaultHandler() {
                 .filter { it.isNotBlank() && it != line.text.trim() }
                 .distinct()
                 .toList()
-            line.copy(translations = effectiveTranslations)
+            val headBackgrounds = line.key?.let { headBackgroundsByKey[it] }.orEmpty()
+            line.copy(
+                translations = effectiveTranslations,
+                background = line.background?.let { background ->
+                    background.copy(
+                        translations = (background.translations + headBackgrounds).distinct().filter { it != background.text },
+                    )
+                },
+            )
         }
         val effectiveTimingMode = when (declaredTimingMode) {
             TtmlTimingMode.UNSPECIFIED -> {
@@ -432,7 +451,8 @@ private class TtmlContentHandler : DefaultHandler() {
         val line = currentLine
         if (line != null) {
             when {
-                backgroundDepth > 0 || rubyTextDepth > 0 -> Unit
+                rubyTextDepth > 0 -> Unit
+                backgroundDepth > 0 -> appendBackgroundText(line, text)
                 romanizationDepth > 0 -> if (inlineTranslationDepth == 0) line.romanization.append(text)
                 inlineTranslationDepth > 0 -> currentInlineTranslation?.append(text)
                 else -> {
@@ -449,12 +469,57 @@ private class TtmlContentHandler : DefaultHandler() {
 
         if (
             currentHeadText != null &&
-            backgroundDepth == 0 &&
             romanizationDepth == 0 &&
             rubyTextDepth == 0
         ) {
-            currentHeadText?.text?.append(text)
+            (if (backgroundDepth > 0) currentHeadText?.background else currentHeadText?.text)?.append(text)
         }
+    }
+
+    private fun appendBackgroundText(line: MutableTtmlLine, text: String) {
+        val background = line.background ?: return
+        when {
+            inlineTranslationDepth > 0 -> currentInlineTranslation?.append(text)
+            romanizationDepth > 0 -> background.romanization.append(text)
+            else -> {
+                background.text.append(text)
+                (background.activeSegment ?: background.segments.lastOrNull())?.text?.append(text)
+            }
+        }
+    }
+
+    /** Backing vocals never make a file invalid: a span without usable timing just adds its text. */
+    private fun startBackgroundSegment(attributes: Attributes, frame: ElementFrame) {
+        val line = currentLine ?: return
+        val background = line.background ?: MutableTtmlBackground().also { line.background = it }
+        if (declaredTimingMode == TtmlTimingMode.LINE) return
+        val startMs = attributes.attributeValue("begin")?.let(::parseTime) ?: return
+        val endMs = attributes.attributeValue("end")?.let(::parseTime) ?: return
+        if (endMs <= startMs) return
+        // The wrapping span carries the whole range; its words replace it.
+        background.activeSegment?.takeIf { it.text.isBlank() }?.let(background.segments::remove)
+        val segment = MutableTtmlSegment(startMs, endMs, currentSourceLine())
+        background.segments += segment
+        background.activeSegment = segment
+        frame.backgroundSegment = segment
+    }
+
+    private fun MutableTtmlLine.finishedBackground(): ParsedTtmlBackground? {
+        val source = background ?: return null
+        val text = normalizeDisplayText(source.text)
+        if (text.isBlank()) return null
+        val segments = source.segments.mapNotNull { segment ->
+            normalizeSegmentText(segment.text.toString()).takeIf { it.isNotBlank() }
+                ?.let { ParsedTtmlSegment(it, segment.startMs, segment.endMs) }
+        }
+        return ParsedTtmlBackground(
+            startMs = segments.minOfOrNull { it.startMs } ?: startMs,
+            endMs = segments.maxOfOrNull { it.endMs } ?: endMs,
+            text = text,
+            segments = segments,
+            translations = source.translations.toList(),
+            romanization = normalizeDisplayText(source.romanization),
+        )
     }
 
     private fun finishCurrentLine() {
@@ -490,6 +555,7 @@ private class TtmlContentHandler : DefaultHandler() {
             key = line.key,
             romanization = normalizeDisplayText(line.romanization),
             agentId = line.agentId,
+            background = line.finishedBackground(),
         )
         currentLine = null
     }
@@ -541,6 +607,9 @@ private class TtmlContentHandler : DefaultHandler() {
             rubyTextDepth == 0
     }
 
+    private fun isBackgroundLyricContext(): Boolean =
+        currentLine != null && romanizationDepth == 0 && inlineTranslationDepth == 0 && rubyTextDepth == 0
+
     private fun currentSourceLine(): Int? = locator?.lineNumber?.takeIf { it > 0 }
 
     private fun failInvalidTime(attribute: String, value: String): Nothing {
@@ -581,6 +650,7 @@ private data class ElementFrame(
     var startsRomanization: Boolean = false,
     var startsRubyText: Boolean = false,
     var segment: MutableTtmlSegment? = null,
+    var backgroundSegment: MutableTtmlSegment? = null,
 )
 
 private data class MutableTtmlLine(
@@ -594,7 +664,16 @@ private data class MutableTtmlLine(
     var activeSegment: MutableTtmlSegment? = null,
     val romanization: StringBuilder = StringBuilder(),
     val agentId: String? = null,
+    var background: MutableTtmlBackground? = null,
 )
+
+private class MutableTtmlBackground {
+    val text = StringBuilder()
+    val romanization = StringBuilder()
+    val segments = mutableListOf<MutableTtmlSegment>()
+    val translations = mutableListOf<String>()
+    var activeSegment: MutableTtmlSegment? = null
+}
 
 private data class MutableAgent(
     val id: String,
@@ -612,6 +691,7 @@ private data class MutableTtmlSegment(
 private data class MutableHeadTranslation(
     val key: String?,
     val text: StringBuilder = StringBuilder(),
+    val background: StringBuilder = StringBuilder(),
 )
 
 private data class TimedRange(val startMs: Long, val endMs: Long)

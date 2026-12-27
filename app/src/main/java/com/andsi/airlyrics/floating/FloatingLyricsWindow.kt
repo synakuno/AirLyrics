@@ -38,6 +38,7 @@ internal class FloatingLyricsWindow(
     private val context: Context,
     private val windowAreaProvider: (() -> FloatingWindowArea)? = null,
     private val onPreviewStyleChanged: ((FloatingLyricsStyle, FloatingLyricsStyle) -> Unit)? = null,
+    private val card: LyricsCardWindow? = null,
     private val onVisibilityChanged: (Boolean) -> Unit,
 ) {
     private val windowContext = if (Build.VERSION.SDK_INT >= 30) {
@@ -110,6 +111,7 @@ internal class FloatingLyricsWindow(
     }
 
     fun onConfigurationChanged() {
+        card?.onConfigurationChanged()
         gestureActive = false
         dragRelayoutPending = false
         scheduleLayout(remap = true)
@@ -146,7 +148,9 @@ internal class FloatingLyricsWindow(
         get() = lyricsView
 
     val isVisible: Boolean
-        get() = lyricsView != null
+        get() = lyricsView != null || card?.isShown == true
+
+    private fun usesCard() = card != null && FloatingLyricsStyleStore.isLyricsCardEnabled(context)
 
     internal val renderedStyle: FloatingLyricsStyle?
         get() = content?.style
@@ -156,6 +160,14 @@ internal class FloatingLyricsWindow(
             hideAfterFailure()
             return false
         }
+
+        if (card != null && usesCard()) {
+            if (lyricsView != null) hide(notifyVisibilityChanged = false)
+            val shown = card.show()
+            if (shown) onVisibilityChanged(true) else hideAfterFailure()
+            return shown
+        }
+        card?.hide()
 
         lyricsView?.let {
             val refreshed = applyStyle()
@@ -267,6 +279,7 @@ internal class FloatingLyricsWindow(
         geometry = null
         position = null
         positionUsesLegacyBasis = false
+        val cardRemoved = card?.hide() != false
         val removed = runCatching {
             val dialog = overlayDialog
             if (dialog != null) dialog.dismiss()
@@ -279,10 +292,12 @@ internal class FloatingLyricsWindow(
         if (notifyVisibilityChanged) {
             onVisibilityChanged(false)
         }
-        return removed
+        return removed && cardRemoved
     }
 
     fun applyStyle(): Boolean {
+        // The user can switch between the card and the floating lyrics while either is on screen.
+        if (isVisible && usesCard() != (card?.isShown == true)) return show()
         val frame = content ?: return true
         val p = params ?: return true
         return runCatching {
@@ -646,6 +661,7 @@ internal class FloatingLyricsWindow(
     }
 
     private fun updateWindowBehavior(): Boolean {
+        if (card?.isShown == true) return card.updateBehavior()
         val view = lyricsView ?: return true
         val p = params ?: return true
         return runCatching {

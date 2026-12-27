@@ -32,11 +32,13 @@ internal fun FloatingLyricsService.handleCommand(intent: Intent?, startId: Int) 
         FloatingServiceCommand.ApplyDisplayScope -> applyDisplayScopeSetting()
         FloatingServiceCommand.RefreshText -> {
             renderer.refresh()
+            card.settingsChanged()
             scheduleNextLyricsSync()
         }
         FloatingServiceCommand.ApplyStyle -> {
             val applied = windowController.applyStyle()
             if (applied) renderer.refresh()
+            card.settingsChanged()
             refreshQuickControls(if (applied) null else getString(R.string.ui_overlay_update_failed))
         }
         FloatingServiceCommand.ReloadLyrics -> reloadCurrentLyrics()

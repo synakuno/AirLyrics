@@ -48,6 +48,8 @@ open class FloatingLyricsService : Service() {
     }
     internal val feedback: AirFeedback by feedbackDelegate
 
+    internal val card by lazy(LazyThreadSafetyMode.NONE) { FloatingServiceCard(this) }
+
     internal val lyricsView
         get() = if (::windowController.isInitialized) windowController.textView else null
 
@@ -140,6 +142,7 @@ open class FloatingLyricsService : Service() {
             if (!shouldSyncLyrics()) return
 
             renderer.tick()
+            card.window.tick()
             scheduleNextLyricsSync()
         }
     }
@@ -154,6 +157,7 @@ open class FloatingLyricsService : Service() {
 
     internal val currentMediaRefreshRunnable = Runnable {
         refreshSelectedCurrentMediaInfo()
+        card.refreshArtwork()
         scheduleSelectedCurrentMediaInfoRefresh()
     }
 
@@ -188,6 +192,7 @@ open class FloatingLyricsService : Service() {
         localizedContentLanguageTags = languageTags
         if (feedbackDelegate.isInitialized()) feedback.dismiss()
         renderer.refresh()
+        card.settingsChanged()
         refreshQuickControls()
     }
 
@@ -211,6 +216,7 @@ open class FloatingLyricsService : Service() {
                     renderer.refresh(preserveTextAnimation = true)
                 }
             },
+            card = card.window,
         ) { visible ->
             if (!visible) {
                 syncHandler.removeCallbacks(mediaRestoreRunnable)
@@ -305,6 +311,7 @@ open class FloatingLyricsService : Service() {
         if (::windowController.isInitialized) {
             windowController.hide(notifyVisibilityChanged = false)
         }
+        card.close()
         broadcastWindowVisibility(false)
         super.onDestroy()
     }

@@ -55,6 +55,9 @@ object FloatingLyricsStyleStore {
     private const val KEY_AUTO_HIDE_WHEN_LYRICS_UNAVAILABLE =
         "auto_hide_when_lyrics_unavailable"
 
+    private const val KEY_LYRICS_CARD = "lyrics_card_enabled"
+    private const val KEY_LYRICS_CARD_MINI = "lyrics_card_mini"
+
     private const val DEFAULT_X = 100
     private const val DEFAULT_Y = 300
     private const val CURRENT_VERTICAL_POSITION_VERSION = 1
@@ -366,6 +369,21 @@ object FloatingLyricsStyleStore {
     fun isClickThrough(context: Context): Boolean {
         val prefs = prefs(context)
         return prefs.getBoolean(KEY_CLICK_THROUGH, prefs.getBoolean(KEY_LOCKED, false))
+    }
+
+    /** The card below the status bar replaces the movable floating lyrics unless the user goes back to them. */
+    fun isLyricsCardEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_LYRICS_CARD, defaultValue = true)
+
+    fun setLyricsCardEnabled(context: Context, enabled: Boolean) {
+        prefs(context).setBoolean(KEY_LYRICS_CARD, enabled)
+    }
+
+    fun isLyricsCardMini(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_LYRICS_CARD_MINI, defaultValue = false)
+
+    fun setLyricsCardMini(context: Context, mini: Boolean) {
+        prefs(context).setBoolean(KEY_LYRICS_CARD_MINI, mini)
     }
 
     fun setAutoHideWhenPaused(context: Context, enabled: Boolean) {

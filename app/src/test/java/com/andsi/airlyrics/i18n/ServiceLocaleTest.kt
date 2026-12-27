@@ -13,6 +13,7 @@ import com.andsi.airlyrics.floating.FloatingServiceNotification
 import com.andsi.airlyrics.floating.FloatingServiceCommand
 import com.andsi.airlyrics.media.MediaNotificationListenerService
 import com.andsi.airlyrics.media.MediaSourceStore
+import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -35,6 +36,8 @@ class ServiceLocaleTest {
 
     @Before
     fun grantInternalBroadcastPermission() {
+        // These tests read the text of the floating style.
+        FloatingLyricsStyleStore.setLyricsCardEnabled(application, false)
         shadowOf(application).grantPermissions("com.andsi.airlyrics.voces.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
     }
 

@@ -23,6 +23,17 @@ internal data class ParsedTtmlLine(
     val key: String? = null,
     val romanization: String = "",
     val agentId: String? = null,
+    val background: ParsedTtmlBackground? = null,
+)
+
+/** Backing vocals written inside a lyric line (x-bg). */
+internal data class ParsedTtmlBackground(
+    val startMs: Long,
+    val endMs: Long,
+    val text: String,
+    val segments: List<ParsedTtmlSegment> = emptyList(),
+    val translations: List<String> = emptyList(),
+    val romanization: String = "",
 )
 
 internal data class ParsedTtmlSegment(

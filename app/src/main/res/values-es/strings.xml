@@ -530,6 +530,13 @@ TTML de tiempo por palabra:
     <string name="ui_separate_voices">Separar voces</string>
     <string name="ui_show_voice_names">Mostrar nombre de cada voz</string>
     <string name="ui_voice_everyone">Todos</string>
+    <string name="ui_overlay_style">Estilo</string>
+    <string name="ui_overlay_card">Tarjeta</string>
+    <string name="ui_overlay_floating">Flotante</string>
+    <string name="ui_card_romaji">Romaji</string>
+    <string name="ui_card_translation">Traducción</string>
+    <string name="ui_card_mini">Mini</string>
+    <string name="ui_card_more">Más</string>
     <string name="ui_animation_classic">Clásica</string>
     <string name="ui_animation_spicy">Spicy</string>
     <string name="ui_animation_scale_pop_in">Pop-in</string>

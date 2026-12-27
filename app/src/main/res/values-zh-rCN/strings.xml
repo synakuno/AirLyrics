@@ -526,6 +526,13 @@
     <string name="ui_separate_voices">区分演唱者</string>
     <string name="ui_show_voice_names">显示演唱者名字</string>
     <string name="ui_voice_everyone">合唱</string>
+    <string name="ui_overlay_style">样式</string>
+    <string name="ui_overlay_card">卡片</string>
+    <string name="ui_overlay_floating">悬浮</string>
+    <string name="ui_card_romaji">罗马音</string>
+    <string name="ui_card_translation">翻译</string>
+    <string name="ui_card_mini">迷你</string>
+    <string name="ui_card_more">更多</string>
     <string name="ui_animation_classic">经典</string>
     <string name="ui_animation_spicy">Spicy</string>
     <string name="ui_animation_scale_pop_in">弹出</string>

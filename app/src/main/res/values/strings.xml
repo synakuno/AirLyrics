@@ -534,6 +534,13 @@ Word-timed TTML:
     <string name="ui_separate_voices">Separate voices</string>
     <string name="ui_show_voice_names">Show singer names</string>
     <string name="ui_voice_everyone">Everyone</string>
+    <string name="ui_overlay_style">Style</string>
+    <string name="ui_overlay_card">Card</string>
+    <string name="ui_overlay_floating">Floating</string>
+    <string name="ui_card_romaji">Romaji</string>
+    <string name="ui_card_translation">Translation</string>
+    <string name="ui_card_mini">Mini</string>
+    <string name="ui_card_more">More</string>
     <string name="ui_animation_classic">Classic</string>
     <string name="ui_animation_spicy">Spicy</string>
     <string name="ui_animation_scale_pop_in">Pop-in</string>

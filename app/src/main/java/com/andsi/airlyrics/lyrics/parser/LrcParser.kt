@@ -646,7 +646,7 @@ private fun splitOriginalAndTranslation(text: String): Pair<String, String?> {
 }
 
 private fun splitInlineTranslation(text: String): List<String>? {
-    if (text.looksLikeKeyValueLine()) return null
+    if (text.looksLikeKeyValueLine() && !text.hasColonOnlyInTranslation()) return null
 
     val parts = inlineTranslationSeparatorRegex
         .split(text)
@@ -654,6 +654,15 @@ private fun splitInlineTranslation(text: String): List<String>? {
         .filter { it.isNotBlank() }
 
     return parts.takeIf { it.size > 1 }
+}
+
+/** "original / she said: hello" is a lyric whose translation has a colon, not a credit. */
+private fun String.hasColonOnlyInTranslation(): Boolean {
+    val separator = inlineTranslationSeparatorRegex.find(this) ?: return false
+    val original = take(separator.range.first).trim()
+    return original.isNotEmpty() && original.none { it in ":\uFF1A" } &&
+        !"$original:".looksLikeLyricsCreditLine() &&
+        !substring(separator.range.last + 1).looksLikeLyricsCreditLine()
 }
 
 private fun String.looksLikeKeyValueLine(): Boolean {

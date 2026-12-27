@@ -74,6 +74,8 @@ internal interface FloatingUiHost {
     fun isFloatingPreviewExpanded(): Boolean
     fun setFloatingPreviewExpanded(expanded: Boolean)
     fun floatingDisplaySummary(): String
+    fun lyricsCardEnabled(): Boolean
+    fun setLyricsCardEnabled(enabled: Boolean)
     fun autoHideWhenPausedEnabled(): Boolean
     fun autoHideWhenLyricsUnavailableEnabled(): Boolean
     fun displayScopeSupported(): Boolean

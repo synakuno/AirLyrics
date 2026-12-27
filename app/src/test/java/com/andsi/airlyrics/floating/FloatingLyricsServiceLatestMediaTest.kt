@@ -83,6 +83,8 @@ class FloatingLyricsServiceLatestMediaTest {
         context = ApplicationProvider.getApplicationContext()
         resetState()
         ShadowSettings.setCanDrawOverlays(true)
+        // These tests read the text of the floating style.
+        FloatingLyricsStyleStore.setLyricsCardEnabled(context, false)
         MediaSourceStore.saveSelectedPackage(context, SOURCE_PACKAGE)
         QuickFloatingStore.setDesiredVisible(context, true)
     }
