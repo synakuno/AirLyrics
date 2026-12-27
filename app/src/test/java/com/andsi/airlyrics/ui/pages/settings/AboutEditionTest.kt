@@ -39,7 +39,7 @@ class AboutEditionTest {
     }
 
     @Test
-    @Config(qualifiers = "es-rES-w400dp-h800dp-xhdpi")
+    @Config(qualifiers = "es-rES-w400dp-h800dp-night-xhdpi")
     fun thisEditionStandsAboveTheOriginal() {
         Robolectric.buildActivity(MainActivity::class.java).setup().visible().use { controller ->
             val host = controller.get().graph.uiHost
@@ -67,6 +67,7 @@ class AboutEditionTest {
             assertTrue(top("AirLyrics") < top(host.getAppVersionName()))
             val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(picture)
+            assertTrue("Both versions fit without scrolling", top(host.getAppVersionName()) < host.dp(680))
             canvas.drawColor(host.airLyricsPalette.background)
             page.draw(canvas)
             val directory = File("build/card-shots").apply { mkdirs() }

@@ -136,7 +136,11 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
-                )
+                ).apply {
+                    // The surprise around the logo needs a tall frame, but the texts can sit closer.
+                    topMargin = -dp(AboutTokens.HEADER_OVERLAP_DP)
+                    bottomMargin = -dp(AboutTokens.HEADER_OVERLAP_DP)
+                }
                 minimumHeight = dp(AboutTokens.HEADER_MIN_HEIGHT_DP)
 
                 addView(
@@ -194,11 +198,14 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
 
 /** AirLyrics as published by its author, quieter than the edition above it. */
 private fun MainUiHost.addOriginalProject(details: LinearLayout) {
-    details.addView(smallHint(this, getString(R.string.ui_edition_credit)).apply { setPadding(0, 0, 0, 0) })
+    details.addView(
+        smallHint(this, getString(R.string.ui_edition_credit)).apply { setPadding(0, 0, 0, 0) },
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+    )
     details.addView(
         TextView(this).apply {
             text = "AirLyrics"
-            textSize = AirUiTokens.TextSize.DialogTitle
+            textSize = AboutTokens.ORIGINAL_NAME_SP
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(colorTextStrong)
             setPadding(0, dp(AirUiTokens.Space.Xs), 0, 0)

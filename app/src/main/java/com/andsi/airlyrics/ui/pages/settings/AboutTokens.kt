@@ -3,12 +3,14 @@ package com.andsi.airlyrics.ui.pages.settings
 internal object AboutTokens {
     const val HEADER_BOTTOM_MARGIN_DP = 18
     const val HEADER_MIN_HEIGHT_DP = 260
+    const val HEADER_OVERLAP_DP = 56
+    const val ORIGINAL_NAME_SP = 17f
     const val LOGO_SIZE_DP = 220
     const val GITHUB_BUTTON_WIDTH_DP = 42
     const val GITHUB_BUTTON_HEIGHT_DP = 32
     const val GITHUB_ICON_SIZE_DP = 20
     const val DIVIDER_WIDTH_DP = 200
-    const val DIVIDER_MARGIN_DP = 20
+    const val DIVIDER_MARGIN_DP = 16
     const val SEGMENT_TEXT_SP = 17f
     const val SEGMENT_SIDE_MARGIN_DP = 22
     const val SEGMENT_GAP_DP = 8
