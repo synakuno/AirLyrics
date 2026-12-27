@@ -36,8 +36,8 @@ internal fun createLyricsSettingsPage(activity: MainUiHost): View  = with(activi
     val currentLyricsCard = createCurrentLyricsCard(activity)
     cards.addLeading(currentLyricsCard.view)
 
-    cards.addView(createLyricsArchiveCard(activity))
     cards.addView(createLyricsSourceOrderCard(activity, settings))
+    cards.addView(createLyricsArchiveCard(activity))
 
     cards.addView(
         card(activity) {
