@@ -314,6 +314,7 @@ class FloatingLyricsStyleStoreTest : SettingsStoreTestBase() {
 
     @Test
     fun changingLegacyLockPreservesEffectiveClickThrough() {
+        FloatingLyricsStyleStore.setLyricsCardEnabled(context, false)
         val preferences = context.getSharedPreferences("floating_lyrics_style", Context.MODE_PRIVATE)
         preferences.edit().putBoolean("locked", true).remove("click_through").commit()
         assertTrue(FloatingLyricsStyleStore.isClickThrough(context))
