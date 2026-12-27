@@ -160,4 +160,17 @@ class SimpleSettingsStoresTest : SettingsStoreTestBase() {
         )
     }
 
+    @Test
+    fun languageSettingsStore_knowsEveryLanguageOfTheApp() {
+        assertEquals(10, LanguageSettingsStore.languages.size)
+        for ((mode, name) in LanguageSettingsStore.languages) {
+            assertEquals(mode, LanguageSettingsStore.modeFromLanguageTags(mode))
+            assertEquals("Language name for $mode", name, LanguageSettingsStore.languageNameRes(Locale.forLanguageTag(mode)))
+            LanguageSettingsStore.setMode(context, mode)
+            assertEquals(mode, LanguageSettingsStore.getMode(context))
+        }
+        assertEquals(LanguageSettingsStore.MODE_FR, LanguageSettingsStore.modeFromLanguageTags("fr-CA"))
+        assertEquals(LanguageSettingsStore.MODE_SYSTEM, LanguageSettingsStore.modeFromLanguageTags("pt-BR"))
+        LanguageSettingsStore.setMode(context, LanguageSettingsStore.MODE_SYSTEM)
+    }
 }

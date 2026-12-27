@@ -9,6 +9,7 @@ internal object AboutTokens {
     const val GITHUB_BUTTON_WIDTH_DP = 42
     const val GITHUB_BUTTON_HEIGHT_DP = 32
     const val GITHUB_ICON_SIZE_DP = 20
+    const val CREDIT_MAX_WIDTH_DP = 300
     const val DIVIDER_WIDTH_DP = 200
     const val DIVIDER_MARGIN_DP = 16
     const val SEGMENT_TEXT_SP = 17f

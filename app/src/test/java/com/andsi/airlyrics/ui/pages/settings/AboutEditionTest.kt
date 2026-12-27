@@ -19,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -52,16 +53,7 @@ class AboutEditionTest {
             )
             page.layout(0, 0, width, height)
             val texts = descendants(page).filterIsInstance<TextView>()
-            fun top(start: View): Int {
-                // The page is not attached to a window, so its own coordinates are added up.
-                var view: View? = start
-                var top = 0
-                while (view != null && view !== page) {
-                    top += view.top
-                    view = view.parent as? View
-                }
-                return top
-            }
+            fun top(view: View) = topInside(page, view)
             fun top(text: String) = top(texts.first { it.text.toString() == text })
             assertTrue(top(host.getString(R.string.app_name)) < top(host.loadEditionReleaseNotes().first().version))
             assertTrue(top(host.loadEditionReleaseNotes().first().version) < top("AirLyrics"))
@@ -73,7 +65,7 @@ class AboutEditionTest {
             assertTrue(top("AirLyrics") < top(host.getAppVersionName()))
             val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(picture)
-            assertTrue("Both versions fit without scrolling", top(host.getAppVersionName()) < host.dp(680))
+            assertTrue("Both versions fit without scrolling", top(host.getAppVersionName()) < host.dp(MAX_TOP_DP))
             canvas.drawColor(host.airLyricsPalette.background)
             page.draw(canvas)
             val directory = File("build/card-shots").apply { mkdirs() }
@@ -81,6 +73,50 @@ class AboutEditionTest {
         }
     }
 
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xhdpi")
+    fun everyLanguageFitsAboveTheOriginal() {
+        for (language in listOf("en", "es", "ja", "ko", "fr", "de", "it", "ru", "zh-rCN", "zh-rTW")) {
+            RuntimeEnvironment.setQualifiers("+$language")
+            Robolectric.buildActivity(MainActivity::class.java).setup().visible().use { controller ->
+                val host = controller.get().graph.uiHost
+                for ((name, page) in listOf(
+                    "acerca-de" to createAboutSettingsPage(host, animateChildren = false),
+                    "ajustes" to createLyricsSettingsPage(host),
+                )) {
+                    val width = host.dp(400)
+                    val height = host.dp(800)
+                    repeat(2) {
+                        page.measure(
+                            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+                        )
+                        page.layout(0, 0, width, height)
+                    }
+                    if (name == "acerca-de") {
+                        val original = descendants(page).filterIsInstance<TextView>()
+                            .first { it.text.toString() == host.getAppVersionName() }
+                        assertTrue("Both versions fit in $language", topInside(page, original) < host.dp(MAX_TOP_DP))
+                    }
+                    val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(picture)
+                    canvas.drawColor(host.airLyricsPalette.background)
+                    page.draw(canvas)
+                    File("build/card-shots").apply { mkdirs() }.resolve("$name-$language.png").outputStream()
+                        .use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                }
+            }
+        }
+    }
+
+    /** The page is not attached to a window, so its own coordinates are added up. */
+    private fun topInside(page: View, start: View): Int =
+        generateSequence(start) { it.parent as? View }.takeWhile { it !== page }.sumOf { it.top }
+
     private fun descendants(view: View): List<View> =
         listOf(view) + if (view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
+
+    private companion object {
+        const val MAX_TOP_DP = 680
+    }
 }

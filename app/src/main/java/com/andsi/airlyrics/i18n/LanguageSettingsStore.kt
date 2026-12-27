@@ -18,6 +18,29 @@ object LanguageSettingsStore {
     const val MODE_ZH_TW = "zh-TW"
     const val MODE_EN = "en"
     const val MODE_ES = "es"
+    const val MODE_JA = "ja"
+    const val MODE_KO = "ko"
+    const val MODE_FR = "fr"
+    const val MODE_DE = "de"
+    const val MODE_IT = "it"
+    const val MODE_RU = "ru"
+
+    /** Every language of the app, with its name in that language. */
+    private val languageNames = mapOf(
+        MODE_ZH_CN to R.string.ui_chinese_simplified,
+        MODE_ZH_TW to R.string.ui_chinese_traditional,
+        MODE_EN to R.string.ui_english,
+        MODE_ES to R.string.ui_spanish,
+        MODE_JA to R.string.ui_japanese,
+        MODE_KO to R.string.ui_korean,
+        MODE_FR to R.string.ui_french,
+        MODE_DE to R.string.ui_german,
+        MODE_IT to R.string.ui_italian,
+        MODE_RU to R.string.ui_russian,
+    )
+
+    /** The languages to choose from, in the order they are shown. */
+    val languages: List<Pair<String, Int>> = languageNames.toList()
 
     private const val PREFS = "airlyrics_language_settings"
     private const val KEY_MODE = "language_mode"
@@ -55,17 +78,11 @@ object LanguageSettingsStore {
     }
 
     private fun storedMode(context: Context): String {
-        return when (val stored = store(context).getString(KEY_MODE, MODE_SYSTEM)) {
-            MODE_ZH_CN, MODE_ZH_TW, MODE_EN, MODE_ES -> stored
-            else -> MODE_SYSTEM
-        }
+        return store(context).getString(KEY_MODE, MODE_SYSTEM).takeIf { it in languageNames } ?: MODE_SYSTEM
     }
 
     fun setMode(context: Context, mode: String) {
-        val normalized = when (mode) {
-            MODE_ZH_CN, MODE_ZH_TW, MODE_EN, MODE_ES -> mode
-            else -> MODE_SYSTEM
-        }
+        val normalized = mode.takeIf { it in languageNames } ?: MODE_SYSTEM
         store(context).setString(KEY_MODE, normalized)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             store(context).setBoolean(KEY_APP_LOCALES_MIGRATED, true)
@@ -103,32 +120,16 @@ object LanguageSettingsStore {
 
     internal fun modeFromLanguageTags(tags: String): String {
         val primaryTag = tags.substringBefore(',').trim()
+        val locale = Locale.forLanguageTag(primaryTag)
         return when {
-            primaryTag.equals(MODE_ZH_TW, ignoreCase = true) -> MODE_ZH_TW
-            primaryTag.equals(MODE_ZH_CN, ignoreCase = true) -> MODE_ZH_CN
-            primaryTag.equals(MODE_EN, ignoreCase = true) ||
-                primaryTag.startsWith("en-", ignoreCase = true) -> MODE_EN
-            primaryTag.equals(MODE_ES, ignoreCase = true) ||
-                primaryTag.startsWith("es-", ignoreCase = true) -> MODE_ES
-            primaryTag.startsWith("zh-", ignoreCase = true) -> {
-                val locale = Locale.forLanguageTag(primaryTag)
-                if (locale.usesTraditionalChinese()) MODE_ZH_TW else MODE_ZH_CN
-            }
-            else -> MODE_SYSTEM
+            locale.isChineseLanguage() -> if (locale.usesTraditionalChinese()) MODE_ZH_TW else MODE_ZH_CN
+            else -> locale.language.takeIf { it in languageNames } ?: MODE_SYSTEM
         }
     }
 
     fun currentDisplayName(context: Context): String {
         val mode = getMode(context)
-        if (mode != MODE_SYSTEM) {
-            val languageRes = when (mode) {
-                MODE_ZH_CN -> R.string.ui_chinese_simplified
-                MODE_ZH_TW -> R.string.ui_chinese_traditional
-                MODE_ES -> R.string.ui_spanish
-                else -> R.string.ui_english
-            }
-            return context.getString(languageRes)
-        }
+        languageNames[mode]?.let { return context.getString(it) }
 
         return context.getString(R.string.ui_follow_system) + " · " + systemLanguageName(context)
     }
@@ -148,12 +149,8 @@ object LanguageSettingsStore {
     }
 
     internal fun languageNameRes(locale: Locale): Int {
-        if (locale.language.equals(MODE_ES, ignoreCase = true)) {
-            return R.string.ui_spanish
-        }
-
         if (!locale.isChineseLanguage()) {
-            return R.string.ui_english
+            return languageNames[locale.language] ?: R.string.ui_english
         }
 
         return if (locale.usesTraditionalChinese()) {

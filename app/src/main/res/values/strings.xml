@@ -702,4 +702,11 @@ Word-timed TTML:
     <string name="ui_edition_history">Version history</string>
     <string name="ui_edition_version">%1$s %2$s, version history</string>
     <string name="ui_edition_credit">Based on</string>
+    <string name="ui_edition_lyric_island">An improved port, with very useful extra features, of the Lyric Island plugin for BetterLyrics</string>
+    <string name="ui_japanese" translatable="false">日本語</string>
+    <string name="ui_korean" translatable="false">한국어</string>
+    <string name="ui_french" translatable="false">Français</string>
+    <string name="ui_german" translatable="false">Deutsch</string>
+    <string name="ui_italian" translatable="false">Italiano</string>
+    <string name="ui_russian" translatable="false">Русский</string>
 </resources>

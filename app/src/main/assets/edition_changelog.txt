@@ -1,3 +1,10 @@
+v2.1.0 - 2026-12-27
+
+Added
+- The app is also available in Japanese, Korean, French, German, Italian and Russian.
+- About credits Lyric Island, the BetterLyrics plugin AirLyrics+ comes from.
+
+
 v2.0.1 - 2026-12-27
 
 Improved

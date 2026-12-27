@@ -720,23 +720,9 @@ internal class MainActivityUiHost(
                     title = getString(R.string.ui_follow_system),
                     subtitle = LanguageSettingsStore.systemLanguageName(this),
                 ),
-                LanguageOptionUiItem(
-                    mode = LanguageSettingsStore.MODE_ZH_CN,
-                    title = getString(R.string.ui_chinese_simplified),
-                ),
-                LanguageOptionUiItem(
-                    mode = LanguageSettingsStore.MODE_ZH_TW,
-                    title = getString(R.string.ui_chinese_traditional),
-                ),
-                LanguageOptionUiItem(
-                    mode = LanguageSettingsStore.MODE_EN,
-                    title = getString(R.string.ui_english),
-                ),
-                LanguageOptionUiItem(
-                    mode = LanguageSettingsStore.MODE_ES,
-                    title = getString(R.string.ui_spanish),
-                ),
-            ),
+            ) + LanguageSettingsStore.languages.map { (mode, name) ->
+                LanguageOptionUiItem(mode = mode, title = getString(name))
+            },
         )
     }
 

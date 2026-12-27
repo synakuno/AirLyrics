@@ -6,6 +6,9 @@ import android.animation.ValueAnimator
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -27,6 +30,7 @@ import com.andsi.airlyrics.ui.theme.colorAccentText
 import com.andsi.airlyrics.ui.theme.colorAccentSoft
 import com.andsi.airlyrics.ui.theme.colorStroke
 import com.andsi.airlyrics.ui.theme.colorSurfaceLight
+import com.andsi.airlyrics.ui.theme.colorTextMuted
 import com.andsi.airlyrics.ui.theme.colorTextStrong
 import com.andsi.airlyrics.design.tokens.AirUiTokens
 
@@ -175,7 +179,8 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
-                setPadding(0, dp(AirUiTokens.Space.Xl), 0, 0)
+                setPadding(0, dp(AirUiTokens.Space.Sm), 0, 0)
+                addView(lyricIslandCredit())
                 val project = githubIconButton(activity, EDITION_PROJECT_URL)
                 dragOverlay.setGithubTarget(project)
                 addView(versionRow(editionVersionEntry(), project))
@@ -189,6 +194,25 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                 addOriginalProject(this)
             },
         )
+    }
+}
+
+/** The plugin this edition brings to the phone. Touching it opens the plugin on GitHub. */
+private fun MainUiHost.lyricIslandCredit(): TextView {
+    val credit = SpannableStringBuilder(getString(R.string.ui_edition_lyric_island)).append('\n')
+    credit.append(LYRIC_ISLAND_REPOSITORY, ForegroundColorSpan(colorAccentText), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    return TextView(this).apply {
+        text = credit
+        textSize = AirUiTokens.TextSize.BodySmall
+        gravity = Gravity.CENTER
+        setTextColor(colorTextMuted)
+        maxWidth = dp(AboutTokens.CREDIT_MAX_WIDTH_DP)
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { bottomMargin = dp(AirUiTokens.Space.Lg) }
+        enableSoftPressFeedback(AirUiTokens.Motion.StrongPressScale)
+        setOnClickListener { openUrl("https://github.com/$LYRIC_ISLAND_REPOSITORY") }
     }
 }
 
@@ -223,6 +247,7 @@ private fun MainUiHost.versionRow(version: View, project: View): LinearLayout = 
     addView(project)
 }
 
+private const val LYRIC_ISLAND_REPOSITORY = "synakuno/lyric-island"
 private const val EDITION_PROJECT_URL = "https://github.com/synakuno/AirLyrics"
 private const val ORIGINAL_PROJECT_URL = "https://github.com/AirLyrics/AirLyrics"
 

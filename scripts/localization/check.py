@@ -18,6 +18,7 @@ DEFAULT_RESOURCE_CJK_ALLOWLIST = {
     'ui_card_sample_second',
     'ui_chinese_simplified',
     'ui_chinese_traditional',
+    'ui_japanese',
     'ui_next_lyric_preview',
     'ui_previous_lyric_preview',
     'ui_this_is_a_lyric_preview',
@@ -55,6 +56,12 @@ print('Checking Android string resources...')
 resource_paths = [
     Path('app/src/main/res/values/strings.xml'),
     Path('app/src/main/res/values-es/strings.xml'),
+    Path('app/src/main/res/values-de/strings.xml'),
+    Path('app/src/main/res/values-fr/strings.xml'),
+    Path('app/src/main/res/values-it/strings.xml'),
+    Path('app/src/main/res/values-ja/strings.xml'),
+    Path('app/src/main/res/values-ko/strings.xml'),
+    Path('app/src/main/res/values-ru/strings.xml'),
     Path('app/src/main/res/values-zh-rCN/strings.xml'),
     Path('app/src/main/res/values-zh-rTW/strings.xml'),
 ]

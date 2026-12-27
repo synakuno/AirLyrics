@@ -687,4 +687,5 @@
     <string name="ui_edition_history">版本历史</string>
     <string name="ui_edition_version">%1$s %2$s，版本历史</string>
     <string name="ui_edition_credit">基于</string>
+    <string name="ui_edition_lyric_island">BetterLyrics 插件 Lyric Island 的改进移植版，并加入了许多实用功能</string>
 </resources>

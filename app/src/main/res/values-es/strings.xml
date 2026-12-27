@@ -693,4 +693,5 @@ TTML de tiempo por palabra:
     <string name="ui_edition_history">Historial de versiones</string>
     <string name="ui_edition_version">%1$s %2$s, historial de versiones</string>
     <string name="ui_edition_credit">Basada en</string>
+    <string name="ui_edition_lyric_island">Port mejorado, con funciones extra muy útiles, del plugin Lyric Island para BetterLyrics</string>
 </resources>
