@@ -130,7 +130,7 @@ internal fun createLyricsSettingsPage(activity: MainUiHost): View  = with(activi
         recentLyricsCard.refreshContent()
     }
 
-    listOf("current", "search", "apple_account", "directory", "recent", "delete").forEachIndexed { index, name ->
+    listOf("current", "search", "archive", "apple_account", "directory", "recent", "delete").forEachIndexed { index, name ->
         cards.getChildAt(index).setTag(R.id.interaction_anchor, "lyrics.settings.$name")
     }
     container.addView(cards)
