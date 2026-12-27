@@ -81,6 +81,8 @@ internal class LyricsCardView(
     private val onWindowHeight: (Int) -> Unit = {},
     /** Distance dragged since the finger went down, and whether it has been lifted. */
     private val onMove: (Float, Float, Boolean) -> Unit = { _, _, _ -> },
+    /** Tucked away, the window shrinks to a small tab so that whatever is under the card can be used. */
+    private val onTucked: (Boolean) -> Unit = {},
     /** On the lock screen the card grows upwards from its lower edge. */
     private val anchorBottom: Boolean = false,
 ) : View(context) {
@@ -110,6 +112,14 @@ internal class LyricsCardView(
     var isExpanded = false
         private set
     private var expandedLyricsHeight = 0f
+
+    /** Swiped up out of the way until it is swiped down again. */
+    var isTucked = false
+        private set
+
+    /** The window is still as narrow as the tab, so nothing else fits in it. */
+    private var isNarrow = false
+    private var showsTab = false
     private var collapseAtMs = 0L
     private var pausedSinceMs = 0L
 
@@ -117,6 +127,7 @@ internal class LyricsCardView(
     private val expansion = Glide(tauMs = 75f)
     private val cardHeight = Glide(tauMs = 65f)
     private val behindTop = Glide(tauMs = 65f)
+    private val pull = Glide(tauMs = 60f)
     private var lastFrameMs = 0L
     private var windowHeight = 0
 
@@ -187,7 +198,7 @@ internal class LyricsCardView(
     /** Checks what should be on screen now. Cheap enough to call from the lyrics clock while the card is hidden. */
     fun tick() {
         updateTargets()
-        if (appear.target > 0f || appear.value > 0f) {
+        if (appear.target > 0f || appear.value > 0f || windowHeight != wantedWindowHeight()) {
             requestWindowHeight()
             invalidate()
         }
@@ -227,7 +238,9 @@ internal class LyricsCardView(
         val moment = if (obstructed) CardMoment.SILENCE else host.timeline.at(host.lyricsPositionMs())
         val pausedLong = pausedSinceMs != 0L && now - pausedSinceMs >= PAUSED_HIDE_MS
         val hasLyrics = host.timeline.lines.isNotEmpty()
-        val visible = !obstructed && hasLyrics && (isExpanded || (moment.main != null && !pausedLong))
+        showsTab = isTucked && !obstructed && hasLyrics && !pausedLong
+        val visible = !isTucked && !isNarrow && !obstructed && hasLyrics &&
+            (isExpanded || (moment.main != null && !pausedLong))
         val wasHidden = appear.target == 0f && appear.value == 0f
 
         appear.target = if (visible) 1f else 0f
@@ -275,12 +288,19 @@ internal class LyricsCardView(
     }
 
     /** The window jumps to the largest size the animation needs; only the drawing inside is animated. */
+    private fun wantedWindowHeight(): Int = when {
+        appear.target > 0f || appear.value > 0f -> ceil(maxOf(cardHeight.value, cardHeight.target)).toInt() + 1
+        showsTab -> (TAB_HEIGHT * unit).toInt()
+        else -> 0
+    }
+
     private fun requestWindowHeight() {
-        val needed = when {
-            appear.target == 0f && appear.value == 0f -> 0
-            else -> ceil(maxOf(cardHeight.value, cardHeight.target)).toInt() + 1
-        }
+        val needed = wantedWindowHeight()
         if (needed == windowHeight) return
+        if (isTucked && appear.value == 0f && !isNarrow) {
+            isNarrow = true
+            onTucked(true)
+        }
         windowHeight = needed
         onWindowHeight(needed)
     }
@@ -291,7 +311,7 @@ internal class LyricsCardView(
         lastFrameMs = now
         updateTargets()
         val snap = !ValueAnimator.areAnimatorsEnabled()
-        listOf(appear, expansion, cardHeight, behindTop).forEach { it.advance(elapsed, snap) }
+        listOf(appear, expansion, cardHeight, behindTop, pull).forEach { it.advance(elapsed, snap) }
         main.advance(if (snap) CROSSFADE_MS else elapsed)
         behind.advance(if (snap) CROSSFADE_MS else elapsed)
     }
@@ -301,12 +321,34 @@ internal class LyricsCardView(
         requestWindowHeight()
         if (appear.value > 0f) {
             drawCard(canvas)
-            val animating = !(appear.settled && expansion.settled && cardHeight.settled && behindTop.settled) ||
+            val animating = !(pull.settled && appear.settled && expansion.settled && cardHeight.settled && behindTop.settled) ||
                 main.mix < 1f || behind.mix < 1f
             if (animating || host.isPlaying) postInvalidateOnAnimation()
             // Paused and still: only the timers that close or hide the card are left.
             else postInvalidateDelayed(IDLE_CHECK_MS)
-        }
+        } else if (showsTab) drawTab(canvas)
+    }
+
+    private fun drawTab(canvas: Canvas) {
+        val middle = width / 2f
+        shade.color = Color.argb(150, 12, 12, 18)
+        canvas.drawRoundRect(middle - 32 * unit, 2 * unit, middle + 32 * unit, 18 * unit, 8 * unit, 8 * unit, shade)
+        shade.color = accent
+        canvas.drawRoundRect(middle - 15 * unit, 8 * unit, middle + 15 * unit, 12 * unit, 2 * unit, 2 * unit, shade)
+    }
+
+    private fun tuck() {
+        isTucked = true
+        pull.target = pull.value - 40 * unit
+        tick()
+    }
+
+    private fun untuck() {
+        isTucked = false
+        pull.value = 0f
+        pull.target = 0f
+        onTucked(false)
+        tick()
     }
 
     private fun drawCard(canvas: Canvas) {
@@ -318,7 +360,7 @@ internal class LyricsCardView(
         val scale = .94f + .06f * shown
         val shift = if (anchorBottom) (this.height - height).coerceAtLeast(0f) else 0f
         canvas.withScale(scale, scale, width / 2f, 0f) {
-            withTranslation(0f, shift - (1f - shown) * 18f * unit) {
+            withTranslation(0f, shift + pull.value - (1f - shown) * 18f * unit) {
                 drawBackdrop(this, radius)
                 path.rewind()
                 path.addRoundRect(card, radius, radius, Path.Direction.CW)
@@ -561,7 +603,7 @@ internal class LyricsCardView(
                 downRawX = event.rawX
                 downRawY = event.rawY
                 dragging = false
-                if (event.y > cardHeight.value) return false
+                if (!isNarrow && event.y > cardHeight.value) return false
                 if (isExpanded) keepOpen()
                 if (isExpanded && host.durationMs > 0L && abs(event.y - SLIDER_Y * unit) < 20f * unit) scrub(event.x)
             }
@@ -569,6 +611,7 @@ internal class LyricsCardView(
             MotionEvent.ACTION_UP -> release(event)
             MotionEvent.ACTION_CANCEL -> {
                 scrubFraction = null
+                pull.target = 0f
                 if (dragging) onMove(event.rawX - downRawX, event.rawY - downRawY, true)
                 dragging = false
             }
@@ -582,7 +625,15 @@ internal class LyricsCardView(
     }
 
     private fun drag(event: MotionEvent) {
-        if (!host.options.movable) return
+        if (isNarrow) return
+        if (!host.options.movable) {
+            // The card follows the finger up, so the gesture explains itself.
+            if (!isExpanded) {
+                pull.value = (event.rawY - downRawY).coerceAtMost(0f)
+                pull.target = pull.value
+            }
+            return
+        }
         val x = event.rawX - downRawX
         val y = event.rawY - downRawY
         if (!dragging && abs(x) <= touchSlop && abs(y) <= touchSlop) return
@@ -592,6 +643,11 @@ internal class LyricsCardView(
     }
 
     private fun release(event: MotionEvent) {
+        if (isNarrow) {
+            untuck()
+            return
+        }
+        pull.target = 0f
         if (dragging) {
             dragging = false
             onMove(event.rawX - downRawX, event.rawY - downRawY, true)
@@ -606,7 +662,9 @@ internal class LyricsCardView(
         }
         val moved = abs(event.x - downX) > touchSlop || abs(event.y - downY) > touchSlop
         when {
-            moved -> if (downY - event.y > 3 * touchSlop) collapse()
+            moved -> if (downRawY - event.rawY > 3 * touchSlop) {
+                if (isExpanded) collapse() else tuck()
+            }
             !isExpanded -> expand()
             else -> press(event.x, event.y)
         }
@@ -645,34 +703,38 @@ internal class LyricsCardView(
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        if (w != oldw) tick()
+        if (w == oldw) return
+        if (!isTucked && w > TAB_WIDTH_DP * unit * 1.5f) isNarrow = false
+        tick()
     }
 
-    private companion object {
-        const val DEFAULT_ACCENT = 0xFFFF8A2A.toInt()
-        const val CORNER = 30f
-        const val PADDING_TOP = 15f
-        const val PADDING_BOTTOM = 17f
-        const val MINI_PADDING = 11f
-        const val BEHIND_GAP = 18f
-        const val HEADER_BASELINE = 30f
-        const val SLIDER_Y = 63f
-        const val TIMES_BASELINE = 88f
-        const val BUTTONS_Y = 118f
-        const val BUTTON_RADIUS = 23f
-        const val CONTROLS_HEIGHT = 140f
-        const val CHIPS_HEIGHT = 88f
-        const val CHIP_ROW = 40f
-        val BORDER_COLOR = Color.argb(36, 255, 255, 255)
-        const val WAVE_STEPS = 40
-        const val CROSSFADE_MS = 240f
-        const val SETTLE_DISTANCE = .002f
-        const val MAX_FRAME_MS = 34L
-        const val EXPANDED_MS = 7_000L
-        const val PAUSED_HIDE_MS = 3_000L
-        const val IDLE_CHECK_MS = 250L
+    companion object {
+        const val TAB_WIDTH_DP = 96
+        private const val TAB_HEIGHT = 26f
+        private const val DEFAULT_ACCENT = 0xFFFF8A2A.toInt()
+        private const val CORNER = 30f
+        private const val PADDING_TOP = 15f
+        private const val PADDING_BOTTOM = 17f
+        private const val MINI_PADDING = 11f
+        private const val BEHIND_GAP = 18f
+        private const val HEADER_BASELINE = 30f
+        private const val SLIDER_Y = 63f
+        private const val TIMES_BASELINE = 88f
+        private const val BUTTONS_Y = 118f
+        private const val BUTTON_RADIUS = 23f
+        private const val CONTROLS_HEIGHT = 140f
+        private const val CHIPS_HEIGHT = 88f
+        private const val CHIP_ROW = 40f
+        private val BORDER_COLOR = Color.argb(36, 255, 255, 255)
+        private const val WAVE_STEPS = 40
+        private const val CROSSFADE_MS = 240f
+        private const val SETTLE_DISTANCE = .002f
+        private const val MAX_FRAME_MS = 34L
+        private const val EXPANDED_MS = 7_000L
+        private const val PAUSED_HIDE_MS = 3_000L
+        private const val IDLE_CHECK_MS = 250L
 
-        fun clockText(positionMs: Long): String {
+        private fun clockText(positionMs: Long): String {
             val seconds = positionMs / 1_000
             val minutes = (seconds / 60).toString().padStart(2, '0')
             return "$minutes:${(seconds % 60).toString().padStart(2, '0')}"

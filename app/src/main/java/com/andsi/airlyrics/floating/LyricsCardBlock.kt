@@ -14,9 +14,11 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
+import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import com.andsi.airlyrics.lyrics.display.CardLine
 import com.andsi.airlyrics.lyrics.display.VoiceSide
+import java.text.BreakIterator
 
 /** How the card shows its lines. */
 internal data class LyricsCardOptions(
@@ -38,12 +40,13 @@ internal data class LyricsCardOptions(
 internal class LyricsCardBlock(
     val line: CardLine,
     private val width: Int,
-    unit: Float,
+    private val unit: Float,
     accent: Int,
     options: LyricsCardOptions,
     singleLine: Boolean,
 ) {
-    private val softEdge = 7f * unit
+    private val softEdge = (if (options.appearWhenSung) 10f else 7f) * unit
+    private val bleed = 14f * unit
     private val sungColor: Int
     private val unsungColor: Int
     private val words: StaticLayout
@@ -53,8 +56,20 @@ internal class LyricsCardBlock(
     private val belowTop: Float
     private val karaoke = options.karaoke && !options.translationOnly && line.segments.isNotEmpty()
     private val scrolls: Boolean
-    private val appears = karaoke && options.appearWhenSung
-    private val rise = 4f * unit
+    private val rise = (if (options.appearWhenSung) 4f else 1.1f) * unit
+    private val glyphs: List<Glyph>
+
+    /** One character with the time and place it is sung at. */
+    private class Glyph(
+        val from: Int,
+        val to: Int,
+        val row: Int,
+        val left: Float,
+        val right: Float,
+        val startMs: Long,
+        val segment: Int,
+        val segmentMiddle: Float,
+    )
 
     /** The end of each timed segment, counted in characters of the shown text. */
     private val segmentEnds: IntArray
@@ -65,7 +80,7 @@ internal class LyricsCardBlock(
         val voiceColor = voice?.let { ColorUtils.setAlphaComponent(it.rgb(accent), 255) }
         val isLead = voice == null || voice.colorIndex == 0
         sungColor = if (isLead) Color.WHITE else ColorUtils.blendARGB(Color.WHITE, voiceColor ?: Color.WHITE, .28f)
-        unsungColor = ColorUtils.setAlphaComponent(sungColor, UNSUNG_ALPHA)
+        unsungColor = ColorUtils.setAlphaComponent(sungColor, if (options.appearWhenSung) 0 else UNSUNG_ALPHA)
 
         val alignment = when (voice?.side) {
             VoiceSide.END -> Layout.Alignment.ALIGN_OPPOSITE
@@ -101,6 +116,34 @@ internal class LyricsCardBlock(
             end += line.segments[index].text.length
             end.coerceIn(0, shown.length)
         }
+        glyphs = if (karaoke) glyphsOf(shown) else emptyList()
+    }
+
+    private fun glyphsOf(shown: String): List<Glyph> = buildList {
+        val breaks = BreakIterator.getCharacterInstance().apply { setText(shown) }
+        var start = 0
+        line.segments.forEachIndexed { index, segment ->
+            val end = segmentEnds[index]
+            val length = (segment.endMs - segment.startMs).coerceAtLeast(1L)
+            val middle = if (end > start) (leftOf(start) + rightOf(end)) / 2 else 0f
+            var from = start
+            while (from < end) {
+                val to = breaks.following(from).let { if (it == BreakIterator.DONE) end else minOf(it, end) }
+                if (shown.substring(from, to).isNotBlank()) {
+                    val startMs = segment.startMs + length * (from - start) / (end - start)
+                    add(Glyph(from, to, words.getLineForOffset(from), leftOf(from), rightOf(to), startMs, index, middle))
+                }
+                from = to
+            }
+            start = maxOf(start, end)
+        }
+    }
+
+    private fun leftOf(offset: Int) = words.getPrimaryHorizontal(offset)
+
+    private fun rightOf(end: Int): Float {
+        val row = words.getLineForOffset((end - 1).coerceAtLeast(0))
+        return if (end >= words.getLineEnd(row)) words.getLineRight(row) else words.getPrimaryHorizontal(end)
     }
 
     private fun fitWords(text: String, size: Float, alignment: Layout.Alignment, singleLine: Boolean): StaticLayout {
@@ -172,7 +215,7 @@ internal class LyricsCardBlock(
 
     fun draw(canvas: Canvas, positionMs: Long, alpha: Float) {
         if (alpha <= 0f) return
-        val layer = if (alpha < 1f) canvas.saveLayerAlpha(-softEdge, -softEdge, width + softEdge, height + softEdge, (alpha * 255).toInt()) else -1
+        val layer = if (alpha < 1f) canvas.saveLayerAlpha(-bleed, -bleed, width + bleed, height + bleed, (alpha * 255).toInt()) else -1
         above?.draw(canvas)
         canvas.withTranslation(0f, wordsTop) { drawWords(this, positionMs) }
         below?.let { canvas.withTranslation(0f, belowTop) { it.draw(this) } }
@@ -185,78 +228,92 @@ internal class LyricsCardBlock(
             val edge = if (sung >= words.text.length) words.width.toFloat() else edgeAt(0, sung)
             -(edge - width * .55f).coerceIn(0f, (words.width - width).toFloat())
         } else 0f
-        canvas.withClip(-softEdge, -softEdge, width + softEdge, words.height + softEdge) {
+        canvas.withClip(-bleed, -bleed, width + bleed, words.height + bleed) {
             translate(shift, 0f)
-            if (appears) {
-                drawAppearing(this, positionMs)
-                return@withClip
-            }
-            for (row in 0 until words.lineCount) {
-                val start = words.getLineStart(row)
-                val end = words.getLineEnd(row)
-                when {
-                    sung >= end || (row == words.lineCount - 1 && sung >= words.text.length) -> words.paint.color = sungColor
-                    sung <= start -> words.paint.color = unsungColor
-                    else -> {
-                        val edge = edgeAt(row, sung)
-                        words.paint.color = Color.WHITE
-                        words.paint.shader = LinearGradient(
-                            edge - softEdge, 0f, edge + softEdge, 0f, sungColor, unsungColor, Shader.TileMode.CLAMP,
-                        )
-                    }
-                }
-                withClip(-softEdge, words.getLineTop(row).toFloat(), words.width + softEdge, words.getLineBottom(row).toFloat()) {
-                    words.draw(this)
-                }
-                words.paint.shader = null
-            }
+            if (karaoke) drawGlyphs(this, positionMs, sung) else words.draw(this)
         }
     }
 
-    /** Every syllable fades in from left to right while it rises to its place. */
-    private fun drawAppearing(canvas: Canvas, positionMs: Long) {
-        var from = 0
-        line.segments.forEachIndexed { index, segment ->
-            val start = from
-            val end = segmentEnds[index]
-            from = end
-            if (positionMs < segment.startMs || end <= start) return@forEachIndexed
-            val length = (segment.endMs - segment.startMs).coerceAtLeast(1L)
-            val progress = ((positionMs - segment.startMs).toFloat() / length).coerceAtMost(1f)
-            val climb = ((positionMs - segment.startMs).toFloat() / length.coerceIn(280L, 700L)).coerceAtMost(1f)
-            val drop = rise * (1f - climb) * (1f - climb)
-            for (row in words.getLineForOffset(start)..words.getLineForOffset((end - 1).coerceAtLeast(start))) {
-                val rowStart = maxOf(start, words.getLineStart(row))
-                val rowEnd = minOf(end, words.getLineEnd(row))
-                if (rowEnd <= rowStart) continue
-                val left = words.getPrimaryHorizontal(rowStart)
-                val right = if (rowEnd >= words.getLineEnd(row)) words.getLineRight(row) else words.getPrimaryHorizontal(rowEnd)
-                // A syllable split between two rows fills the first one before the second.
-                val rowProgress = ((progress * (end - start) - (rowStart - start)) / (rowEnd - rowStart)).coerceIn(0f, 1f)
-                if (rowProgress <= 0f || right <= left) continue
-                words.paint.color = sungColor
-                if (rowProgress < 1f) {
-                    val edge = left - softEdge + (right - left + 2 * softEdge) * rowProgress
-                    words.paint.color = Color.WHITE
-                    words.paint.shader = LinearGradient(
-                        edge - softEdge, 0f, edge + softEdge, 0f,
-                        sungColor, ColorUtils.setAlphaComponent(sungColor, 0), Shader.TileMode.CLAMP,
+    /**
+     * Every character climbs to its place as it is sung and stays there, the light sweeps the row with a soft edge,
+     * and the syllables that are held swell and glow.
+     */
+    private fun drawGlyphs(canvas: Canvas, positionMs: Long, sung: Float) {
+        val paint = words.paint
+        val text = words.text
+        val centers = FloatArray(words.lineCount) { row -> lightCenter(row, sung) }
+        for (glyph in glyphs) {
+            val segment = line.segments[glyph.segment]
+            val center = centers[glyph.row]
+            val lit = center - softEdge >= glyph.right + unit
+            val dark = center + softEdge <= glyph.left - unit
+            if (dark && Color.alpha(unsungColor) == 0) continue
+
+            val climbMs = (segment.endMs - glyph.startMs).coerceIn(MIN_CLIMB_MS, MAX_CLIMB_MS)
+            val climb = smooth((positionMs - glyph.startMs).toFloat() / climbMs)
+            val drop = rise - (rise + REST_HEIGHT * unit) * climb
+            val held = if (segment.endMs - segment.startMs >= HELD_MS) hold(positionMs, segment.startMs, segment.endMs) else 0f
+
+            paint.color = if (dark) unsungColor else sungColor
+            if (!lit && !dark) {
+                paint.color = Color.WHITE
+                paint.shader = LinearGradient(
+                    center - softEdge, 0f, center + softEdge, 0f, sungColor, unsungColor, Shader.TileMode.CLAMP,
+                )
+            }
+            val glow = held * smooth((center + softEdge * 2 - glyph.left) / (softEdge * 3))
+            if (glow > .02f) {
+                paint.setShadowLayer(9f * unit * glow, 0f, 0f, ColorUtils.setAlphaComponent(sungColor, (glow * 225).toInt()))
+            }
+            val baseline = words.getLineBaseline(glyph.row).toFloat()
+            val scale = 1f + HELD_SCALE * held
+            canvas.withTranslation(0f, drop) {
+                withScale(scale, scale, glyph.segmentMiddle, baseline) {
+                    drawTextRun(
+                        text, glyph.from, glyph.to, words.getLineStart(glyph.row), words.getLineEnd(glyph.row),
+                        glyph.left, baseline, false, paint,
                     )
                 }
-                val top = words.getLineTop(row).toFloat()
-                val bottom = words.getLineBottom(row) + rise
-                canvas.withClip(left, top, right, bottom) {
-                    translate(0f, drop)
-                    // The neighboring rows must not leak into the space of the climb.
-                    withClip(left, top, right, words.getLineBottom(row).toFloat()) { words.draw(this) }
-                }
-                words.paint.shader = null
             }
+            paint.shader = null
+            paint.clearShadowLayer()
         }
+        paint.color = sungColor
+    }
+
+    /** Where the light is in one row; it comes in from before the first character and leaves past the last one. */
+    private fun lightCenter(row: Int, sung: Float): Float {
+        val left = words.getLineLeft(row)
+        val right = words.getLineRight(row)
+        val start = words.getLineStart(row)
+        val end = words.getLineEnd(row)
+        val edge = when {
+            sung <= start -> left
+            sung >= end || sung >= words.text.length -> right
+            else -> edgeAt(row, sung)
+        }
+        // Past the row, one more step takes the soft edge out of sight.
+        if (sung <= start) return left - softEdge - 2 * unit
+        if (edge >= right) return right + softEdge + 2 * unit
+        return left - softEdge + (edge - left) / (right - left).coerceAtLeast(1f) * (right - left + 2 * softEdge)
     }
 
     private companion object {
         const val UNSUNG_ALPHA = 92
+        const val MIN_CLIMB_MS = 380L
+        const val MAX_CLIMB_MS = 900L
+        const val REST_HEIGHT = 1.2f
+        const val HELD_MS = 1_000L
+        const val HELD_SCALE = .06f
+        const val HELD_FADE_MS = 600f
+
+        fun smooth(value: Float): Float = value.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+
+        /** Grows while the note is held and fades out after it. */
+        fun hold(positionMs: Long, startMs: Long, endMs: Long): Float =
+            if (positionMs < endMs) smooth((positionMs - startMs) / ((endMs - startMs) * .6f))
+            else 1f - smooth((positionMs - endMs) / HELD_FADE_MS)
+
         const val MIN_SINGLE_LINE_SCALE = .78f
         val SMALL_COLOR = Color.argb(222, 232, 230, 238)
     }

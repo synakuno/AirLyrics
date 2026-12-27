@@ -34,11 +34,13 @@ class LyricsCardViewTest {
     private val host = FakeHost()
     private var now = 10_000L
     private var windowHeight = 0
+    private var cardWidth = WIDTH
     private val moves = mutableListOf<Pair<Float, Boolean>>()
     private val card = LyricsCardView(
         ApplicationProvider.getApplicationContext(), host, { now },
         onWindowHeight = { windowHeight = it },
         onMove = { _, y, done -> moves += y to done },
+        onTucked = { cardWidth = if (it) LyricsCardView.TAB_WIDTH_DP * 3 else WIDTH },
     ).apply {
         artwork = LyricsCardArtwork.of(sunset())
     }
@@ -55,6 +57,10 @@ class LyricsCardViewTest {
                 line(20_000, "\u591C\u306E|\u8857|\u306B|\u706F\u308A|\u304C|\u3068\u3082\u308B", "yoru no machi ni akari ga tomoru", "Las luces se encienden en la ciudad de noche", aoi),
                 line(30_000, "\u307E\u3060|\u3053\u3053\u3067|\u5F85\u3063\u3066|\u3044\u308B\u3088", "mada koko de matte iru yo", "Todav\u00EDa te espero aqu\u00ED", aoi),
                 line(30_400, "\u3082\u3046|\u632F\u308A|\u8FD4\u3089|\u306A\u3044\u3067", "mou furikaeranaide", "No vuelvas a mirar atr\u00E1s", ren),
+                WordByWordLine(
+                    45_000, 49_000, "Hold on", listOf(WordByWordSegment("Hold ", 45_000, 45_600), WordByWordSegment("on", 45_600, 48_600)),
+                    translatedText = "Aguanta", voice = aoi,
+                ),
                 line(36_000, "Every |time |the |orange |lights |go |out |I |keep |looking |for |your |shadow", "", "Cada vez que se apagan las luces naranjas sigo buscando tu sombra", both),
             ),
         )
@@ -132,6 +138,23 @@ class LyricsCardViewTest {
     }
 
     @Test
+    fun swipeUp_leavesOnlyATab_andSwipeDownBringsTheCardBack() {
+        play(from = 19_600, to = 21_000)
+        val full = windowHeight
+        drag(by = -150f)
+        play(from = 21_000, to = 22_000)
+        assertTrue(card.isTucked)
+        assertEquals(LyricsCardView.TAB_WIDTH_DP * 3, cardWidth)
+        assertTrue(windowHeight in 1 until full)
+        shot("10-recogida")
+        drag(by = 100f)
+        play(from = 22_000, to = 23_000)
+        assertFalse(card.isTucked)
+        assertEquals(WIDTH, cardWidth)
+        assertEquals(full, windowHeight)
+    }
+
+    @Test
     fun moving_needsPermission_andNeverCountsAsATap() {
         play(from = 19_600, to = 21_000)
         drag(by = 200f)
@@ -143,6 +166,12 @@ class LyricsCardViewTest {
         tap(WIDTH / 2f, 60f)
         play(from = 21_000, to = 22_300)
         shot("7-mover")
+    }
+
+    @Test
+    fun heldNotes_glow() {
+        play(from = 44_800, to = 47_800)
+        shot("9-nota-larga")
     }
 
     @Test
@@ -188,9 +217,9 @@ class LyricsCardViewTest {
         now += FRAME_MS
         card.tick()
         val height = windowHeight.coerceAtLeast(1)
-        card.measure(exactly(WIDTH), exactly(height))
-        card.layout(0, 0, WIDTH, height)
-        return Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888).also { card.draw(Canvas(it)) }
+        card.measure(exactly(cardWidth), exactly(height))
+        card.layout(0, 0, cardWidth, height)
+        return Bitmap.createBitmap(cardWidth, height, Bitmap.Config.ARGB_8888).also { card.draw(Canvas(it)) }
     }
 
     private fun shot(name: String) {

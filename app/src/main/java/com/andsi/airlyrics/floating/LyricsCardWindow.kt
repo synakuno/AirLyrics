@@ -25,6 +25,7 @@ internal class LyricsCardWindow(
     private val windowManager = windowContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var params: WindowManager.LayoutParams? = null
     private var contentHeight = 0
+    private var isTucked = false
     private var moveOrigin: Pair<Int, Int>? = null
 
     var view: LyricsCardView? = null
@@ -41,8 +42,9 @@ internal class LyricsCardWindow(
     fun show(): Boolean {
         if (view != null) return true
         contentHeight = 0
+        isTucked = false
         val card = LyricsCardView(
-            windowContext, host, onWindowHeight = ::resize, onMove = ::move, anchorBottom = onLockScreen,
+            windowContext, host, onWindowHeight = ::resize, onMove = ::move, onTucked = ::tuck, anchorBottom = onLockScreen,
         )
         val layoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -94,7 +96,7 @@ internal class LyricsCardWindow(
 
     /** The system can leave an overlay with stale bounds and insets after the lock screen, so start afresh. */
     fun restart() {
-        if (view == null) return
+        if (view == null || isTucked) return
         hide()
         show()
     }
@@ -112,6 +114,11 @@ internal class LyricsCardWindow(
     /** Back to its place below the status bar. */
     fun resetPlace() {
         FloatingLyricsStyleStore.setLyricsCardOffset(context, 0, 0)
+        update { place(it) }
+    }
+
+    private fun tuck(tucked: Boolean) {
+        isTucked = tucked
         update { place(it) }
     }
 
@@ -167,7 +174,8 @@ internal class LyricsCardWindow(
     private fun place(layoutParams: WindowManager.LayoutParams) {
         if (Build.VERSION.SDK_INT >= 30) area()?.let { layoutParams.fitInsetsTypes = it.fitInsetsTypes }
         val (width, height) = areaSize()
-        layoutParams.width = (width - 2 * dp(SIDE_MARGIN_DP)).coerceIn(1, dp(MAX_WIDTH_DP))
+        layoutParams.width = if (isTucked) dp(LyricsCardView.TAB_WIDTH_DP)
+        else (width - 2 * dp(SIDE_MARGIN_DP)).coerceIn(1, dp(MAX_WIDTH_DP))
         if (onLockScreen) {
             layoutParams.y = dp(LOCK_SCREEN_MARGIN_DP)
             return
