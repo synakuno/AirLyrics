@@ -225,13 +225,13 @@ class LyricsSourceOrderCardTest {
             LyricsSearchSource.MUSIXMATCH,
         )
         assertEquals(allSources, LyricsSettingsStore.getLyricsSearchSources(context))
-        assertEquals(allSources + listOf(LyricsSearchSource.SPICY, LyricsSearchSource.APPLE, LyricsSearchSource.UNISON), sourceRow.displayedSources())
+        assertEquals(allSources + listOf(LyricsSearchSource.SPICY, LyricsSearchSource.APPLE, LyricsSearchSource.UNISON, LyricsSearchSource.AMLL), sourceRow.displayedSources())
         allSources.forEachIndexed { index, source ->
             assertPriorityButton(originalButtons.getValue(source), host, index + 1)
         }
         card = createLyricsSourceOrderCard(host, host.lyricsSettingsState())
         sourceRow = card.requireSourceOrderRow()
-        assertEquals(allSources + listOf(LyricsSearchSource.SPICY, LyricsSearchSource.APPLE, LyricsSearchSource.UNISON), sourceRow.displayedSources())
+        assertEquals(allSources + listOf(LyricsSearchSource.SPICY, LyricsSearchSource.APPLE, LyricsSearchSource.UNISON, LyricsSearchSource.AMLL), sourceRow.displayedSources())
         allSources.forEachIndexed { index, source ->
             assertPriorityButton(card.requireSourceButton(source), host, index + 1)
         }
