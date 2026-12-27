@@ -255,7 +255,10 @@ class TtmlParserTest {
         )
 
         assertEquals("[00:01.00]main", document.toLineLrc())
-        assertEquals(1, document.toParsedWordByWordLyrics().wordByWordLines.size)
+        assertEquals(
+            listOf("main" to false, "background span" to true),
+            document.toParsedWordByWordLyrics().wordByWordLines.map { it.text to it.isBackground },
+        )
     }
 
     @Test
