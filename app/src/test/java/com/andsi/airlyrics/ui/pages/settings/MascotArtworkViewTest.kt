@@ -207,7 +207,8 @@ class MascotArtworkViewTest {
             val logoFaceY = logoLocation[1] + inset + (artSize * (232f / 512f))
             val dx = githubCenterX - logoFaceX
             val dy = githubCenterY - logoFaceY
-            overlay.update(dx, dy, 1f, fromTouch = true)
+            // The first move after scrolling only finds out where the logo went.
+            repeat(2) { overlay.update(dx, dy, 1f, fromTouch = true) }
             ShadowLooper.idleMainLooper(120, TimeUnit.MILLISECONDS)
             assertTrue(
                 "GitHub hover missed: requested=($dx,$dy), actual=(${overlay.dx},${overlay.dy})",

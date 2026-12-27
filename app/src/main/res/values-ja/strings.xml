@@ -217,8 +217,8 @@
     <string name="ui_media">メディア</string>
     <string name="ui_media_source_waiting_status">プレーヤーの更新を待っています…</string>
     <string name="ui_netease_cloud_music">NetEase Cloud Music</string>
-    <string name="ui_next_lyric_preview">This is the next lyric preview</string>
-    <string name="ui_next_lyric_preview_translation">次の歌詞のプレビューです</string>
+    <string name="ui_next_lyric_preview">これは次の歌詞プレビューです</string>
+    <string name="ui_next_lyric_preview_translation">This is the next lyric preview</string>
     <string name="ui_no_active_media_found">再生中のメディアはありません</string>
     <string name="ui_no_active_media_found_short">再生中のメディアはありません</string>
     <string name="ui_no_auto_save">自動保存しない</string>
@@ -299,8 +299,8 @@
     <string name="ui_please_play_and_select_a_song_first">先に曲を再生し、プレーヤーを選んでください</string>
     <string name="ui_prev_current_next">前 + 現在 + 次</string>
     <string name="ui_previous_current">前 + 現在</string>
-    <string name="ui_previous_lyric_preview">This is the previous lyric preview</string>
-    <string name="ui_previous_lyric_preview_translation">前の歌詞のプレビューです</string>
+    <string name="ui_previous_lyric_preview">これは前の歌詞プレビューです</string>
+    <string name="ui_previous_lyric_preview_translation">This is the previous lyric preview</string>
     <string name="ui_purple">紫</string>
     <string name="ui_radius">半径</string>
     <string name="ui_range">範囲</string>
@@ -398,8 +398,8 @@
     <string name="ui_text_alignment">文字の配置</string>
     <string name="ui_text_color">文字の色</string>
     <string name="ui_view_all">すべて表示</string>
-    <string name="ui_this_is_a_lyric_preview">This is a lyric preview</string>
-    <string name="ui_this_is_a_lyric_preview_translation">歌詞のプレビューです</string>
+    <string name="ui_this_is_a_lyric_preview">これは歌詞プレビューの一行です</string>
+    <string name="ui_this_is_a_lyric_preview_translation">This is a lyric preview</string>
     <string name="ui_word_by_word_overwrite_message">単語同期歌詞を置き換え、通常の歌詞を作り直します</string>
     <string name="ui_overwrite_plain_lyrics_msg">現在の通常の歌詞を置き換えます</string>
     <string name="ui_status_popups_mute">状態のポップアップを隠す</string>

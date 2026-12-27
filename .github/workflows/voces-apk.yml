@@ -107,7 +107,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: |
           chmod +x ./gradlew
-          ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --tests '*AboutEditionTest*'
+          ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --tests '*AboutEditionTest*' --tests '*MascotArtworkViewTest*' --tests '*FloatingFontPanelTest*' --tests '*LocalBulkLyricsEditorTest*' --tests '*LyricsCardPageTest*'
+      - if: failure()
+        run: grep -rhE '<failure message' app/build/test-results/testDebugUnitTest | cut -c1-600
       - if: always()
         run: |
           for f in app/build/card-shots/*.png; do
