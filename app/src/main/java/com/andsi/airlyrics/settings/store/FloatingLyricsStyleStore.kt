@@ -57,6 +57,7 @@ object FloatingLyricsStyleStore {
 
     private const val KEY_LYRICS_CARD = "lyrics_card_enabled"
     private const val KEY_LYRICS_CARD_MINI = "lyrics_card_mini"
+    private const val KEY_LYRICS_CARD_CLICK_THROUGH = "lyrics_card_click_through"
 
     private const val DEFAULT_X = 100
     private const val DEFAULT_Y = 300
@@ -363,11 +364,13 @@ object FloatingLyricsStyleStore {
     }
 
     fun setClickThrough(context: Context, clickThrough: Boolean) {
-        prefs(context).setBoolean(KEY_CLICK_THROUGH, clickThrough)
+        prefs(context).setBoolean(if (isLyricsCardEnabled(context)) KEY_LYRICS_CARD_CLICK_THROUGH else KEY_CLICK_THROUGH, clickThrough)
     }
 
     fun isClickThrough(context: Context): Boolean {
         val prefs = prefs(context)
+        // Each style keeps its own choice: locking the floating lyrics must not leave the card deaf to taps.
+        if (isLyricsCardEnabled(context)) return prefs.getBoolean(KEY_LYRICS_CARD_CLICK_THROUGH, false)
         return prefs.getBoolean(KEY_CLICK_THROUGH, prefs.getBoolean(KEY_LOCKED, false))
     }
 

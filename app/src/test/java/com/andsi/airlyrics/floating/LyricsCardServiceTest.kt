@@ -1,0 +1,101 @@
+package com.andsi.airlyrics.floating
+
+import android.app.Application
+import android.content.Context
+import android.view.WindowManager
+import androidx.test.core.app.ApplicationProvider
+import com.andsi.airlyrics.lyrics.LyricsProviderResult
+import com.andsi.airlyrics.lyrics.WordByWordLine
+import com.andsi.airlyrics.lyrics.WordByWordSegment
+import com.andsi.airlyrics.media.model.CurrentMediaInfo
+import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
+import com.andsi.airlyrics.settings.store.QuickFloatingStore
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowSettings
+
+@RunWith(RobolectricTestRunner::class)
+class LyricsCardServiceTest {
+    private lateinit var application: Application
+
+    @Before
+    fun setUp() {
+        application = ApplicationProvider.getApplicationContext()
+        application.getSharedPreferences("floating_lyrics_style", Context.MODE_PRIVATE).edit().clear().commit()
+        ShadowSettings.setCanDrawOverlays(true)
+        QuickFloatingStore.setDesiredVisible(application, true)
+    }
+
+    @After
+    fun tearDown() {
+        QuickFloatingStore.setDesiredVisible(application, false)
+        application.getSharedPreferences("floating_lyrics_style", Context.MODE_PRIVATE).edit().clear().commit()
+        ShadowSettings.setCanDrawOverlays(false)
+    }
+
+    @Test
+    fun cardIsTheDefault_followsTheSong_andSwitchesToTheFloatingStyleAndBack() {
+        val controller = Robolectric.buildService(FloatingLyricsService::class.java).create()
+        val service = controller.get()
+        assertTrue(service.showLyrics(manual = true))
+        assertTrue(service.windowController.isVisible)
+        assertNull(service.lyricsView)
+        val card = requireNotNull(service.card.window.view)
+        card.obstructed = false
+        card.layout(0, 0, 1_000, 1)
+        assertEquals("Nothing is shown before the lyrics arrive", 1, card.windowHeight())
+
+        service.currentMedia = media()
+        service.playbackClock.update(1_500L, isPlaying = false)
+        service.applyLyricsResult(Result.success(lyrics()), media())
+        service.card.window.tick()
+        assertEquals("hello", service.renderer.cardTimeline.at(1_500L).main?.text)
+        assertTrue(card.windowHeight() > 1)
+
+        FloatingLyricsStyleStore.setLocked(service, true)
+        assertFalse("A lock on the floating lyrics does not reach the card", FloatingLyricsStyleStore.isClickThrough(service))
+        FloatingLyricsStyleStore.setLyricsCardEnabled(service, false)
+        service.onStartCommand(FloatingServiceCommand.ApplyStyle.toIntent(service), 0, 1)
+        assertFalse(service.card.window.isShown)
+        assertNotNull(service.lyricsView)
+
+        FloatingLyricsStyleStore.setLyricsCardEnabled(service, true)
+        service.onStartCommand(FloatingServiceCommand.ApplyStyle.toIntent(service), 0, 2)
+        assertTrue(service.card.window.isShown)
+        assertNull(service.lyricsView)
+
+        service.hideLyrics()
+        assertFalse(service.windowController.isVisible)
+        controller.destroy()
+    }
+
+    private fun LyricsCardView.windowHeight() = (layoutParams as WindowManager.LayoutParams).height
+
+    private fun media() = CurrentMediaInfo(
+        sourcePackage = "player",
+        title = "Song",
+        artist = "Singer",
+        album = "",
+        durationMs = 60_000L,
+        isPlaying = false,
+        positionMs = 1_500L,
+    )
+
+    private fun lyrics() = LyricsProviderResult(
+        providerId = "local",
+        providerName = "Local",
+        lineLrc = "[00:01.00]hello",
+        wordByWordLines = listOf(
+            WordByWordLine(1_000L, 3_000L, "hello", listOf(WordByWordSegment("hello", 1_000L, 3_000L))),
+        ),
+    )
+}

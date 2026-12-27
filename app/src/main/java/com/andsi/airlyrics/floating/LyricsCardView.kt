@@ -398,7 +398,7 @@ internal class LyricsCardView(
         val y = SLIDER_Y * unit
         val fraction = playedFraction()
         val knob = left + (right - left) * fraction
-        drawWave(canvas, left, right, knob, y)
+        drawWave(canvas, left, knob, y)
         shade.color = Color.argb(77, 255, 255, 255)
         canvas.drawRoundRect(left, y - 2 * unit, right, y + 2 * unit, 2 * unit, 2 * unit, shade)
         shade.color = accent
@@ -419,8 +419,9 @@ internal class LyricsCardView(
     }
 
     /** Three overlapping hills behind the played part, moving while the music plays. */
-    private fun drawWave(canvas: Canvas, left: Float, right: Float, knob: Float, y: Float) {
-        val length = right - left
+    private fun drawWave(canvas: Canvas, left: Float, knob: Float, y: Float) {
+        // It spans the played part, but never so little that the hills turn into a spike.
+        val length = (knob - left).coerceAtLeast(90 * unit)
         val time = if (host.isPlaying) uptimeMillis() / 1_000f else 0f
         canvas.withClip(left, y - 20 * unit, knob, y) {
             for (hill in 0 until 3) {
@@ -430,11 +431,11 @@ internal class LyricsCardView(
                 for (step in 0..WAVE_STEPS) {
                     val x = step / WAVE_STEPS.toFloat()
                     val wave = sin(2 * PI * (x * (1.1 + hill * .5) - time * (.12 + hill * .05)) + hill * 2.1).toFloat()
-                    // Low at the start, so the wave seems to grow out of the bar.
-                    val envelope = sin(PI * (x * .92 + .04)).toFloat()
+                    // Flat at both ends, so the wave seems to grow out of the bar.
+                    val envelope = sin(PI * x).toFloat()
                     path.lineTo(left + x * length, y - height * envelope * (.55f + .45f * wave))
                 }
-                path.lineTo(right, y)
+                path.lineTo(left + length, y)
                 path.close()
                 shade.color = ColorUtils.setAlphaComponent(ColorUtils.blendARGB(accent, Color.WHITE, .3f - hill * .15f), 105 + hill * 35)
                 drawPath(path, shade)
