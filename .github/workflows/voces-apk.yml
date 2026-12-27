@@ -94,25 +94,3 @@ jobs:
           name: test-reports
           path: app/build/test-results/testDebugUnitTest/
           if-no-files-found: ignore
-
-  pictures:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v4
-      - uses: gradle/actions/setup-gradle@v6
-      - run: |
-          chmod +x ./gradlew
-          ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --tests '*AboutEditionTest*' --tests '*MascotArtworkViewTest*' --tests '*FloatingFontPanelTest*' --tests '*LocalBulkLyricsEditorTest*' --tests '*LyricsCardPageTest*'
-      - if: failure()
-        run: grep -rhE '<failure message' app/build/test-results/testDebugUnitTest | cut -c1-600
-      - if: always()
-        run: |
-          for f in app/build/card-shots/*.png; do
-            echo "FILE:$(basename "$f")"
-            base64 -w 30000 "$f" | sed 's/^/PICTURE:/'
-          done
