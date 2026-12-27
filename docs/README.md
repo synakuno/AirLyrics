@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+> These documents come from the original [AirLyrics](https://github.com/AirLyrics/AirLyrics). For what AirLyrics+ adds, see its [README](../README.md).
+
 | Document | Covers |
 | --- | --- |
 | [User Guide](USER_GUIDE.md) | Setup, floating lyrics, and troubleshooting |

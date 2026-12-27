@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 const BASE_URL: &str = "https://unison.betterlyrics.org";
-const USER_AGENT: &str = "AirLyrics (https://github.com/AirLyrics/AirLyrics)";
+const USER_AGENT: &str = "AirLyrics-Plus (https://github.com/synakuno/AirLyrics)";
 const SEARCH_LIMIT: u8 = 50;
 const LOOKUP_TIMEOUT: Duration = Duration::from_secs(5);
 const LOOKUP_CACHE_LIMIT: usize = 16;

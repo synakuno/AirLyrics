@@ -2,10 +2,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+> 这些文档来自原版 [AirLyrics](https://github.com/AirLyrics/AirLyrics)。AirLyrics+ 新增的内容见其 [README](../README.md)。
+
 | 文档 | 内容 |
 | --- | --- |
 | [使用说明书](USER_GUIDE.zh-CN.md) | 初次设置、悬浮歌词和故障排查 |
-| [隐私政策](../PRIVACY.zh-CN.md) | 权限、本地存储和发往在线服务的请求 |
+| [隐私政策](../PRIVACY.md) | 权限、本地存储和发往在线服务的请求 |
 | [歌词格式](LYRICS_FORMAT.zh-CN.md) | 支持导入的 LRC、TTML 和 TXT 格式 |
 | [贡献指南](CONTRIBUTING.zh-CN.md) | 问题反馈、本地化致谢和维护检查 |
 | [项目架构](ARCHITECTURE.zh-CN.md) | 各包的职责、运行流程和存储 |

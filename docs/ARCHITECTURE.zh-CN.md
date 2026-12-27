@@ -30,7 +30,7 @@ Android 模块的构建和检查命令见[贡献指南](CONTRIBUTING.zh-CN.md#�
 
 导入、编辑或删除歌词后，`LyricsChangedBroadcast` 通知界面和悬浮服务刷新。跨组件使用的 action 和 extra 由专用广播或命令对象定义。
 
-`app/update/` 查询带有 `v<version>` 标签的 GitHub 正式发布，验证对应的 `AirLyrics-v<version>.apk` 后交给 Android 安装器。「关于」页面通过 `AppUpdateUi` 获取版本信息及更新操作。
+`app/update/` 查询带有 `v<version>` 标签的 GitHub 正式发布，验证对应的 `AirLyrics-Plus-v<version>.apk` 后交给 Android 安装器。「关于」页面通过 `AppUpdateUi` 获取版本信息及更新操作。
 
 ## 包边界
 

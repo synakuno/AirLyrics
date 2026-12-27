@@ -33,7 +33,7 @@ lookups.
 After an import, edit, or deletion, `LyricsChangedBroadcast` tells the UI and floating service to
 refresh. Dedicated broadcast and command objects define the actions and extras used across components.
 
-The updater in `app/update/` checks stable GitHub releases tagged `v<version>`. It verifies the matching `AirLyrics-v<version>.apk` before passing it to Android's installer. The About UI receives release details and actions through `AppUpdateUi`.
+The updater in `app/update/` checks stable GitHub releases tagged `v<version>`. It verifies the matching `AirLyrics-Plus-v<version>.apk` before passing it to Android's installer. The About UI receives release details and actions through `AppUpdateUi`.
 
 ## Package boundaries
 
