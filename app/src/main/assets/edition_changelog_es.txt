@@ -1,4 +1,4 @@
-v2.2.0 - 2026-12-27
+v2.2.0 - 2026-12-28
 
 Añadido
 - La app avisa cuando hay una versión nueva en GitHub y la instala desde Acerca de.

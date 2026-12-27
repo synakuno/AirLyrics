@@ -1,11 +1,15 @@
 name: AirLyrics+
 
-# Every push to the working branch leaves an APK to try. A tag vX.Y.Z also prepares a draft release,
+# Every push leaves an APK to try. A tag vX.Y.Z also prepares a draft release,
 # which nobody else sees until it is published by hand.
 on:
   push:
     branches:
+      - main
       - tarjeta
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
     tags:
       - 'v*'
   workflow_dispatch:
@@ -143,7 +147,7 @@ jobs:
           # the machine is, so a failure gets a second look before it counts.
           set -o pipefail
           chmod +x ./gradlew
-          for wait in 60 120 240 0; do
+          for wait in 60 180 300 420 0; do
             ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true 2>&1 | tee tests.log && exit 0
             if ! grep -q "Could not resolve all" tests.log; then
               grep -E " > .* FAILED" tests.log || true

@@ -1,4 +1,4 @@
-v2.2.0 - 2026-12-27
+v2.2.0 - 2026-12-28
 
 Added
 - The app tells when there is a new version on GitHub and installs it from About.

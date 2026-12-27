@@ -2,7 +2,7 @@
 
 [English](PRIVACY.md) · [Español](PRIVACY.es.md)
 
-*Last updated: 27 December 2026*
+*Last updated: 28 December 2026*
 
 AirLyrics+ is an unofficial modification of [AirLyrics](https://github.com/AirLyrics/AirLyrics). It shows
 the synced lyrics of the song that is playing. This policy covers AirLyrics+ only.

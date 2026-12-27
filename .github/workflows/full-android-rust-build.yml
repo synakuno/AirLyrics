@@ -13,20 +13,6 @@ on:
       - 'gradle/wrapper/**'
       - 'gradlew'
       - '.github/workflows/full-android-rust-build.yml'
-  push:
-    branches:
-      - main
-    paths:
-      - 'lyrics-core/**'
-      - 'app/src/**'
-      - 'app/build.gradle.kts'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - 'gradle/libs.versions.toml'
-      - 'gradle/wrapper/**'
-      - 'gradlew'
-      - '.github/workflows/full-android-rust-build.yml'
   workflow_dispatch:
 
 permissions:

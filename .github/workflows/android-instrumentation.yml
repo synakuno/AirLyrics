@@ -12,8 +12,6 @@ on:
           - stress
           - hardware
           - full
-  schedule:
-    - cron: '23 3 * * 0'
 
 permissions:
   contents: read
