@@ -71,6 +71,10 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --stacktrace
 
+      - name: Print the About picture
+        if: always()
+        run: base64 -w 30000 app/build/card-shots/acerca-de.png | sed 's/^/SHOT /' || true
+
       - name: Upload pictures of the card
         if: always()
         uses: actions/upload-artifact@v7

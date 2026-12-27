@@ -692,5 +692,5 @@ TTML de tiempo por palabra:
     <string name="search_match_percent">%1$d %% de coincidencia</string>
     <string name="ui_edition_history">Historial de versiones</string>
     <string name="ui_edition_version">%1$s %2$s, historial de versiones</string>
-    <string name="ui_edition_credit">Hecha sobre AirLyrics, de AndSi-327 (MIT)</string>
+    <string name="ui_edition_credit">Basada en</string>
 </resources>

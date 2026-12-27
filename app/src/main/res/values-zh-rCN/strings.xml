@@ -686,5 +686,5 @@
     <string name="search_match_percent">匹配度 %1$d%%</string>
     <string name="ui_edition_history">版本历史</string>
     <string name="ui_edition_version">%1$s %2$s，版本历史</string>
-    <string name="ui_edition_credit">基于 AndSi-327 的 AirLyrics（MIT）</string>
+    <string name="ui_edition_credit">基于</string>
 </resources>

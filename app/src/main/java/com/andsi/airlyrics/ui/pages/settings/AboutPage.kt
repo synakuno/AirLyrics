@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -12,6 +13,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.doOnPreDraw
 import com.andsi.airlyrics.design.tokens.EntranceMotion
 import com.andsi.airlyrics.R
@@ -24,7 +26,9 @@ import com.andsi.airlyrics.ui.components.scroll
 import com.andsi.airlyrics.ui.components.smallHint
 import com.andsi.airlyrics.ui.theme.colorAccentText
 import com.andsi.airlyrics.ui.theme.colorAccentSoft
+import com.andsi.airlyrics.ui.theme.colorStroke
 import com.andsi.airlyrics.ui.theme.colorSurfaceLight
+import com.andsi.airlyrics.ui.theme.colorTextStrong
 import com.andsi.airlyrics.design.tokens.AirUiTokens
 
 
@@ -166,35 +170,63 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(0, dp(AirUiTokens.Space.Xl), 0, 0)
-                addView(aboutVersionsRow(dragOverlay))
+                addView(versionRow(editionVersionEntry(), githubIconButton(activity, EDITION_PROJECT_URL)))
                 addView(
                     actionButton(activity, getString(R.string.ui_edition_history)) { showEditionHistory() },
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        topMargin = dp(AirUiTokens.Space.Xl)
+                        topMargin = dp(AirUiTokens.Space.Lg)
                     },
                 )
-                addView(smallHint(activity, getString(R.string.ui_edition_credit)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+                addView(
+                    View(activity).apply { setBackgroundColor(colorStroke) },
+                    LinearLayout.LayoutParams(dp(AboutTokens.DIVIDER_WIDTH_DP), dp(AirUiTokens.Stroke.Hairline)).apply {
+                        topMargin = dp(AboutTokens.DIVIDER_MARGIN_DP)
+                        bottomMargin = dp(AboutTokens.DIVIDER_MARGIN_DP)
+                    },
+                )
+                addOriginalProject(this, dragOverlay)
             },
         )
     }
 }
 
-/** AirLyrics as published by its author, this edition next to it and the project they come from. */
-private fun MainUiHost.aboutVersionsRow(dragOverlay: MascotDragOverlay): LinearLayout = LinearLayout(this).apply {
-    orientation = LinearLayout.HORIZONTAL
-    gravity = Gravity.CENTER
-    fun spaced() = LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.WRAP_CONTENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT,
-    ).apply { marginEnd = dp(AirUiTokens.Space.Xl) }
-    addView(namedVersion("AirLyrics", aboutVersionEntry()), spaced())
-    addView(namedVersion(getString(R.string.app_name), editionVersionEntry()), spaced())
-    addView(githubIconButton(this@aboutVersionsRow, dragOverlay))
+/** AirLyrics as published by its author, quieter than the edition above it. */
+private fun MainUiHost.addOriginalProject(details: LinearLayout, dragOverlay: MascotDragOverlay) {
+    details.addView(smallHint(this, getString(R.string.ui_edition_credit)).apply { setPadding(0, 0, 0, 0) })
+    details.addView(
+        TextView(this).apply {
+            text = "AirLyrics"
+            textSize = AirUiTokens.TextSize.DialogTitle
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(colorTextStrong)
+            setPadding(0, dp(AirUiTokens.Space.Xs), 0, 0)
+        },
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+    )
+    val project = githubIconButton(this, ORIGINAL_PROJECT_URL)
+    dragOverlay.setGithubTarget(project)
+    details.addView(versionRow(aboutVersionEntry(), project))
 }
 
-private fun MainUiHost.githubIconButton(activity: MainUiHost, dragOverlay: MascotDragOverlay): View {
+private fun MainUiHost.versionRow(version: View, project: View): LinearLayout = LinearLayout(this).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER
+    addView(
+        version, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            marginEnd = dp(AirUiTokens.Space.Xl)
+        },
+    )
+    addView(project)
+}
+
+private const val EDITION_PROJECT_URL = "https://github.com/synakuno/AirLyrics"
+private const val ORIGINAL_PROJECT_URL = "https://github.com/AirLyrics/AirLyrics"
+
+private fun MainUiHost.githubIconButton(activity: MainUiHost, url: String): View {
     return FrameLayout(activity).apply {
-        dragOverlay.setGithubTarget(this)
         layoutParams = LinearLayout.LayoutParams(dp(AboutTokens.GITHUB_BUTTON_WIDTH_DP), dp(AboutTokens.GITHUB_BUTTON_HEIGHT_DP))
         background = GradientDrawable().apply {
             cornerRadius = dp(AirUiTokens.Radius.Pill).toFloat()
@@ -206,7 +238,7 @@ private fun MainUiHost.githubIconButton(activity: MainUiHost, dragOverlay: Masco
         enableSoftPressFeedback(AirUiTokens.Motion.StrongPressScale)
         setOnClickListener {
             playTinyPulse(this)
-            openUrl("https://github.com/AirLyrics/AirLyrics")
+            openUrl(url)
         }
 
         addView(

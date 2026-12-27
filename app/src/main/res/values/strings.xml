@@ -701,5 +701,5 @@ Word-timed TTML:
     <string name="search_match_percent">%1$d%% match</string>
     <string name="ui_edition_history">Version history</string>
     <string name="ui_edition_version">%1$s %2$s, version history</string>
-    <string name="ui_edition_credit">Built on AirLyrics by AndSi-327 (MIT)</string>
+    <string name="ui_edition_credit">Based on</string>
 </resources>

@@ -19,20 +19,6 @@ import com.andsi.airlyrics.ui.theme.colorTextStrong
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** A version with the name of what it belongs to above it. */
-internal fun MainUiHost.namedVersion(name: String, version: View): LinearLayout = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
-    gravity = Gravity.CENTER_HORIZONTAL
-    addView(
-        TextView(context).apply {
-            text = name
-            textSize = AirUiTokens.TextSize.Caption
-            setTextColor(colorTextMuted)
-        },
-    )
-    addView(version, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
-}
-
 /** The version of this edition, which opens its history. */
 internal fun MainUiHost.editionVersionEntry(): View {
     val version = loadEditionReleaseNotes().firstOrNull()?.version.orEmpty()
