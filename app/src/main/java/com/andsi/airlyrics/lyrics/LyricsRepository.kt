@@ -6,6 +6,7 @@ import android.content.Context
 import android.util.Log
 import com.andsi.airlyrics.BuildConfig
 import com.andsi.airlyrics.lyrics.providers.SpicyLyricsProvider
+import com.andsi.airlyrics.lyrics.providers.AmllTtmlProvider
 import com.andsi.airlyrics.lyrics.providers.AppleLyricsProvider
 import com.andsi.airlyrics.lyrics.providers.LocalLyricsProvider
 import com.andsi.airlyrics.lyrics.providers.LrclibLyricsProvider
@@ -29,6 +30,7 @@ object LyricsRepository {
         LyricsSearchSource.SPICY to SpicyLyricsProvider,
         LyricsSearchSource.APPLE to AppleLyricsProvider,
         LyricsSearchSource.UNISON to UnisonLyricsClient(),
+        LyricsSearchSource.AMLL to AmllTtmlProvider,
     )
 
     fun lookupLyricsForPlayback(

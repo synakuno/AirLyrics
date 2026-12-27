@@ -548,6 +548,7 @@ TTML de tiempo por palabra:
     <string name="ui_lock_screen_service_description">Dibuja la tarjeta de la letra sobre la pantalla de bloqueo. No puede leer la pantalla ni ver lo que escribes.</string>
     <string name="ui_lock_screen_card_hint">Activa AirLyrics en Aplicaciones instaladas</string>
     <string name="ui_card_appear_long">Aparecer al cantar</string>
+    <string name="ui_hide_chinese_translations">Quitar traducciones en chino</string>
     <string name="ui_card_lift">Las letras suben</string>
     <string name="ui_card_glow">Brillo en las notas largas</string>
     <string name="ui_card_background_cover">Carátula</string>

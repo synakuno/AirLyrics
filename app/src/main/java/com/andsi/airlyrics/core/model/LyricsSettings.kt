@@ -71,10 +71,11 @@ enum class LyricsSearchSource(val key: String) {
     LRCLIB("lrclib"),
     SPICY("spicy"),
     APPLE("apple"),
-    UNISON("unison");
+    UNISON("unison"),
+    AMLL("amll");
 
     companion object {
-        val onlineSources: List<LyricsSearchSource> = listOf(NETEASE, MUSIXMATCH, LRCLIB, SPICY, APPLE, UNISON)
+        val onlineSources: List<LyricsSearchSource> = listOf(NETEASE, MUSIXMATCH, LRCLIB, SPICY, APPLE, UNISON, AMLL)
 
         fun fromKeyOrNull(key: String?): LyricsSearchSource? {
             return entries.firstOrNull { it.key == key }

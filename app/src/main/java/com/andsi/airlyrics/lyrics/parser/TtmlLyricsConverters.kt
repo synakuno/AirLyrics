@@ -31,14 +31,16 @@ internal fun ParsedTtmlDocument.toLineLrc(): String {
         }
 }
 
-internal fun ParsedTtmlDocument.toParsedWordByWordLyrics(): ParsedWordByWordLyrics {
+/** With [allowLineOnly] a few lines without word timing do not cost the rest of the song its own. */
+internal fun ParsedTtmlDocument.toParsedWordByWordLyrics(allowLineOnly: Boolean = false): ParsedWordByWordLyrics {
     val visibleLines = lines.filter { line ->
         line.text.isNotBlank() || line.translations.any { it.isNotBlank() }
     }
     val hasCompleteWordTiming = visibleLines.isNotEmpty() && visibleLines.all { line ->
         line.text.isNotBlank() && line.segments.any { it.text.isNotBlank() }
     }
-    val wordByWordLines = if (hasCompleteWordTiming) {
+    val hasSomeWordTiming = visibleLines.any { line -> line.segments.any { it.text.isNotBlank() } }
+    val wordByWordLines = if (hasCompleteWordTiming || (allowLineOnly && hasSomeWordTiming)) {
         lines.flatMap { line -> listOfNotNull(line.mainVocals(voices), line.backingVocals(voices)) }
             .sortedBy { it.startMs }
     } else {
@@ -65,6 +67,7 @@ private fun ParsedTtmlLine.mainVocals(voices: Map<String, LyricVoice>): WordByWo
         endMs = endMs,
         text = text,
         segments = segments.toWordSegments(),
+        isLineOnly = segments.none { it.text.isNotBlank() },
         romanizedText = romanization,
         voice = voiceFrom(voices),
     )

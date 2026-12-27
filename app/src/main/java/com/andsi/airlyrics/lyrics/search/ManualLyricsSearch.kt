@@ -42,6 +42,18 @@ internal class ManualLyricsSearch(
         if (source == LyricsSearchSource.UNISON) {
             return unison.search(query, token).map { LyricsCandidate(source, it.id.toString(), it.song, it.score) }
         }
+        if (source == LyricsSearchSource.AMLL) {
+            return AmllTtmlProvider.search(context, query, token).map { (entry, score) ->
+                LyricsCandidate(
+                    source, entry.file,
+                    SongIdentity(
+                        entry.titles.firstOrNull().orEmpty(), entry.artists.joinToString(", "),
+                        entry.albums.firstOrNull().orEmpty(), 0L,
+                    ),
+                    score,
+                )
+            }
+        }
         val json = request(source, "search", "", query, token)
         val array = json.getJSONArray("candidates")
         return (0 until array.length()).map { index ->
@@ -94,6 +106,11 @@ internal class ManualLyricsSearch(
                 val version = unison.fetchVersion(candidate.id.toLong(), token)
                     ?: return ManualLyricsFetchResult.Unavailable(LyricsUnavailableReason.UNKNOWN)
                 return ManualLyricsFetchResult.Available(version.lyrics)
+            }
+            if (candidate.source == LyricsSearchSource.AMLL) {
+                return AmllTtmlProvider.fetchFile(context, candidate.id, candidate.song, token)
+                    ?.let(ManualLyricsFetchResult::Available)
+                    ?: ManualLyricsFetchResult.Unavailable(LyricsUnavailableReason.UNSUPPORTED_FORMAT)
             }
             val response = request(candidate.source, "fetch", candidate.id, candidate.song, token, candidate.storefront)
             if (response.optString("content_state") == "empty") {

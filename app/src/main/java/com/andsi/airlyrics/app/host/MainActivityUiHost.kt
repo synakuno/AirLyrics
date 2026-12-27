@@ -20,6 +20,8 @@ import android.provider.Settings
 import android.widget.Toast
 import com.andsi.airlyrics.floating.LyricsLockScreenService
 import java.lang.ref.WeakReference
+import android.os.Looper
+import android.os.Handler
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -313,7 +315,13 @@ internal class MainActivityUiHost(
         FloatingLyricsStyleStore.setLyricsCardEnabled(this, enabled)
         notifyFloatingStyleChanged()
         // Each style has its own settings page.
-        window.decorView.post { graph.uiInvalidator.rebuildCurrentPage() }
+        Handler(Looper.getMainLooper()).post { graph.uiInvalidator.rebuildCurrentPage() }
+    }
+
+    override fun hidesChineseTranslations(): Boolean = LyricsSettingsStore.hidesChineseTranslations(this)
+    override fun setHidesChineseTranslations(hidden: Boolean) {
+        LyricsSettingsStore.setHidesChineseTranslations(this, hidden)
+        notifyFloatingTextChanged()
     }
 
     override fun lyricsCardSettings(): LyricsCardSettings = FloatingLyricsStyleStore.getLyricsCardSettings(this)

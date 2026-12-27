@@ -35,6 +35,8 @@ object LyricsSettingsStore {
     private const val KEY_LINE_DISPLAY_MODE = "line_display_mode"
     private const val KEY_WORD_BY_WORD_ANIMATION_MODE = "word_by_word_animation_mode"
     private const val KEY_HIDE_UNSUNG_WORDS = "hide_unsung_words"
+    private const val KEY_HIDE_CHINESE_TRANSLATIONS = "hide_chinese_translations"
+    private const val KEY_ADOPTED_SOURCES = "adopted_sources_version"
     private const val KEY_SHOW_ROMAJI = "show_romaji"
     private const val KEY_ROMAJI_SIZE = "romaji_size"
     private const val KEY_SEPARATE_VOICES = "separate_voices"
@@ -71,6 +73,37 @@ object LyricsSettingsStore {
             putString(KEY_LYRICS_SOURCE_ORDER, settings.sources.joinToString(LYRICS_SOURCE_SEPARATOR) { it.key })
             putString(KEY_LYRICS_SOURCE, settings.sources.firstOrNull()?.key ?: LyricsSearchSource.LOCAL_ONLY.key)
         }
+    }
+
+    /** Chinese services slip their own translation into foreign songs; it goes unless the user wants it. */
+    fun hidesChineseTranslations(context: Context): Boolean =
+        store(context).getBoolean(KEY_HIDE_CHINESE_TRANSLATIONS, defaultValue = true)
+
+    fun setHidesChineseTranslations(context: Context, hidden: Boolean) {
+        store(context).setBoolean(KEY_HIDE_CHINESE_TRANSLATIONS, hidden)
+    }
+
+    /**
+     * Puts the word-timed sources that this edition adds into the choices saved by an earlier version, once.
+     * From then on the user's own order and switches decide.
+     */
+    fun adoptNewSources(context: Context) {
+        val preferences = store(context)
+        if (preferences.getInt(KEY_ADOPTED_SOURCES, 0) >= 1) return
+        val sources = searchSettings(context).sources
+        if (sources.isNotEmpty() && LyricsSearchSource.AMLL !in sources) {
+            setLyricsSearchSources(context, listOf(LyricsSearchSource.AMLL) + sources)
+        }
+        val options = getSearchOptions(context)
+        setSearchOptions(
+            context,
+            options.copy(
+                words = options.words + LyricsSearchSource.AMLL,
+                wordSources = (options.wordSources + listOf(WordLyricsSource.KUGOU, WordLyricsSource.QQ, WordLyricsSource.NETEASE))
+                    .distinct(),
+            ),
+        )
+        preferences.edit { putInt(KEY_ADOPTED_SOURCES, 1) }
     }
 
     fun getLyricsSearchSources(context: Context): List<LyricsSearchSource> = searchSettings(context).sources

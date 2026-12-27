@@ -28,6 +28,7 @@ import com.andsi.airlyrics.lyrics.display.VoiceStyle
 import com.andsi.airlyrics.lyrics.display.conversionSegments
 import com.andsi.airlyrics.lyrics.display.mapDisplaySegments
 import com.andsi.airlyrics.lyrics.display.romajiFor
+import com.andsi.airlyrics.lyrics.display.withoutChineseTranslations
 import com.andsi.airlyrics.lyrics.parser.LrcLine
 import com.andsi.airlyrics.core.text.ChineseText
 import com.andsi.airlyrics.core.text.LyricsDisplayPolicy
@@ -67,6 +68,7 @@ internal class FloatingLyricsRenderer(
     private val hideUnsungWordsProvider: () -> Boolean = { false },
     private val voiceSettingsProvider: () -> LyricsVoiceSettings = { LyricsVoiceSettings() },
     private val everyoneLabelProvider: () -> String = { "" },
+    private val hideChineseTranslationsProvider: () -> Boolean = { false },
     private val interludeSettingsProvider: () -> LyricsInterludeSettings = { LyricsInterludeSettings() },
 ) {
     private var access: LyricsAccess? = null
@@ -214,7 +216,10 @@ internal class FloatingLyricsRenderer(
         emptyText: () -> String,
     ): ParsedLyricsAvailability {
         if (expireIfNeeded()) return ParsedLyricsAvailability.EMPTY
+        val hideChinese = hideChineseTranslationsProvider()
         currentPlainLines = LrcParser.parseWithTranslation(lineLrc, translatedLrc)
+            .let { if (hideChinese) it.withoutChineseTranslations() else it }
+        val wordByWordLines = if (hideChinese) wordByWordLines.withoutChineseTranslations() else wordByWordLines
         currentWordByWordLines = wordByWordLines.filterNot { it.isBackground }
         voiceLayout = VoiceLayout.of(currentWordByWordLines)
         backgroundLines = wordByWordLines.filter { it.isBackground }

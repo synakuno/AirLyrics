@@ -544,6 +544,7 @@
     <string name="ui_lock_screen_service_description">在锁屏上绘制歌词卡片。它无法读取屏幕内容，也看不到您输入的内容。</string>
     <string name="ui_lock_screen_card_hint">请在已安装的应用中开启 AirLyrics</string>
     <string name="ui_card_appear_long">唱到时出现</string>
+    <string name="ui_hide_chinese_translations">移除中文翻译</string>
     <string name="ui_card_lift">文字上浮</string>
     <string name="ui_card_glow">长音发光</string>
     <string name="ui_card_background_cover">封面</string>

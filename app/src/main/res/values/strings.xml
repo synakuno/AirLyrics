@@ -486,6 +486,7 @@ Word-timed TTML:
     <string name="ui_apple_login_capture">Finish sign-in</string>
     <string name="provider_apple">Apple Music</string>
     <string name="provider_unison" translatable="false">Unison</string>
+    <string name="provider_amll" translatable="false">AMLL TTML DB</string>
     <string name="provider_unison_attribution">Lyrics from Unison</string>
     <string name="ui_script_preference">Chinese script</string>
     <string name="ui_script_simplified">Simplified Chinese</string>
@@ -552,6 +553,7 @@ Word-timed TTML:
     <string name="ui_lock_screen_service_description">Draws the lyrics card over the lock screen. It cannot read the screen or see what you type.</string>
     <string name="ui_lock_screen_card_hint">Turn on AirLyrics Voces in Installed apps</string>
     <string name="ui_card_appear_long">Appear when sung</string>
+    <string name="ui_hide_chinese_translations">Remove Chinese translations</string>
     <string name="ui_card_lift">Letters rise</string>
     <string name="ui_card_glow">Glow on long notes</string>
     <string name="ui_card_background_cover">Cover</string>

@@ -36,7 +36,8 @@ internal sealed interface TtmlParseResult {
 }
 
 internal object TtmlParser {
-    fun parse(ttml: String): TtmlParseResult {
+    /** [lenient] forgives timing slips of a few milliseconds, common in files made by hand. */
+    fun parse(ttml: String, lenient: Boolean = false): TtmlParseResult {
         val source = ttml.removePrefix("\uFEFF")
         unsafeXmlDeclarationRegex.find(source)?.let { unsafeDeclaration ->
             val lineNumber = source
@@ -60,7 +61,7 @@ internal object TtmlParser {
                 setFeatureIfSupported(EXTERNAL_PARAMETER_ENTITIES_FEATURE, false)
                 setFeatureIfSupported(LOAD_EXTERNAL_DTD_FEATURE, false)
             }
-            val handler = TtmlContentHandler()
+            val handler = TtmlContentHandler(lenient)
             val xmlReader = factory.newSAXParser().xmlReader.apply {
                 disableFeatureIfSupported(EXTERNAL_GENERAL_ENTITIES_FEATURE)
                 disableFeatureIfSupported(EXTERNAL_PARAMETER_ENTITIES_FEATURE)
@@ -90,7 +91,7 @@ internal object TtmlParser {
     }
 }
 
-private class TtmlContentHandler : DefaultHandler() {
+private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler() {
     private val frames = ArrayDeque<ElementFrame>()
     private val parsedLines = mutableListOf<ParsedTtmlLine>()
     private val headTranslationsByKey = linkedMapOf<String, MutableList<String>>()
@@ -228,7 +229,7 @@ private class TtmlContentHandler : DefaultHandler() {
                 allowZeroDuration = false,
             )!!
             bodyDurationMs?.let { durationMs ->
-                if (range.endMs > durationMs) {
+                if (range.endMs > durationMs && !lenient) {
                     fail(
                         TtmlParseFailureReason.INVALID_TIMING,
                         "Lyric line time exceeds the body duration.",
@@ -297,15 +298,16 @@ private class TtmlContentHandler : DefaultHandler() {
                         "Nested timed lyric spans are not supported.",
                     )
                 }
-                if (range.startMs < line.startMs || range.endMs > line.endMs) {
+                if (!lenient && (range.startMs < line.startMs || range.endMs > line.endMs)) {
                     fail(
                         TtmlParseFailureReason.INVALID_TIMING,
                         "Lyric span time must stay within its lyric line.",
                     )
                 }
+                val startMs = if (lenient) range.startMs.coerceIn(line.startMs, line.endMs) else range.startMs
                 val segment = MutableTtmlSegment(
-                    startMs = range.startMs,
-                    endMs = range.endMs,
+                    startMs = startMs,
+                    endMs = if (lenient) range.endMs.coerceIn(startMs, line.endMs) else range.endMs,
                     sourceLine = currentSourceLine(),
                 )
                 line.segments += segment
@@ -528,7 +530,7 @@ private class TtmlContentHandler : DefaultHandler() {
         val segments = line.segments.mapNotNull { segment ->
             val text = normalizeSegmentText(segment.text.toString())
             if (text.isEmpty()) return@mapNotNull null
-            if (segment.endMs == segment.startMs && text.isNotBlank()) {
+            if (!lenient && segment.endMs == segment.startMs && text.isNotBlank()) {
                 fail(
                     reason = TtmlParseFailureReason.INVALID_TIMING,
                     message = "A non-empty lyric span must have a positive duration.",
@@ -538,7 +540,7 @@ private class TtmlContentHandler : DefaultHandler() {
             ParsedTtmlSegment(
                 text = text,
                 startMs = segment.startMs,
-                endMs = segment.endMs,
+                endMs = if (lenient) segment.endMs.coerceAtLeast(segment.startMs + 1) else segment.endMs,
             )
         }
         parsedLines += ParsedTtmlLine(

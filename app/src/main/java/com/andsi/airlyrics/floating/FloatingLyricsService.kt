@@ -82,6 +82,7 @@ open class FloatingLyricsService : Service() {
         hideUnsungWordsProvider = { LyricsSettingsStore.hideUnsungWords(this) },
         voiceSettingsProvider = { LyricsSettingsStore.getVoiceSettings(this) },
         everyoneLabelProvider = { getString(R.string.ui_voice_everyone) },
+        hideChineseTranslationsProvider = { LyricsSettingsStore.hidesChineseTranslations(this) },
         interludeSettingsProvider = { LyricsSettingsStore.getInterludeSettings(this) },
     )
     internal val syncHandler = Handler(Looper.getMainLooper())
@@ -215,6 +216,7 @@ open class FloatingLyricsService : Service() {
         super.onCreate()
         localizedContentLanguageTags = resources.configuration.locales.toLanguageTags()
 
+        LyricsSettingsStore.adoptNewSources(this)
         selectedSourcePackage = MediaSourceStore.getSelectedPackage(this)
         displayScopeMonitor = DisplayScopeMonitor(this, ::applyDisplayScopeSnapshot)
         windowController = FloatingLyricsWindow(

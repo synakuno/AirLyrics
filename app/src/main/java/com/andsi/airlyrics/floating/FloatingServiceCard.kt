@@ -54,6 +54,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     private var artworkSong: PlaybackLyricsKey? = null
     private var artworkChecks = 0
     private var cachedOptions: LyricsCardOptions? = null
+    private var hidChinese = LyricsSettingsStore.hidesChineseTranslations(service)
 
     val window = LyricsCardWindow(service, this)
     val nowBar = LyricsNowBar(
@@ -127,6 +128,11 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     /** Settings are read once and kept until something changes them. */
     fun settingsChanged() {
         cachedOptions = null
+        val hidesChinese = LyricsSettingsStore.hidesChineseTranslations(service)
+        if (hidesChinese != hidChinese) {
+            hidChinese = hidesChinese
+            service.reloadCurrentLyrics()
+        }
         window.tick()
         if (nowBar.isShown) nowBar.update()
     }

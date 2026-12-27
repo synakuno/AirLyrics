@@ -1,5 +1,6 @@
 package com.andsi.airlyrics.app
 
+import com.andsi.airlyrics.settings.store.LyricsSettingsStore
 import android.os.Bundle
 import android.content.res.Configuration
 import androidx.activity.viewModels
@@ -15,6 +16,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LyricsSettingsStore.adoptNewSources(this)
         graph = MainGraph(this, mainViewModel)
         graph.onCreate()
     }

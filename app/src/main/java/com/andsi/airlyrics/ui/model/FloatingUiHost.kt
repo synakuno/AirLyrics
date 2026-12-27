@@ -78,6 +78,8 @@ internal interface FloatingUiHost {
     fun floatingDisplaySummary(): String
     fun lyricsCardEnabled(): Boolean
     fun setLyricsCardEnabled(enabled: Boolean)
+    fun hidesChineseTranslations(): Boolean
+    fun setHidesChineseTranslations(hidden: Boolean)
     fun lyricsCardSettings(): LyricsCardSettings
     fun setLyricsCardSettings(settings: LyricsCardSettings)
     fun resetLyricsCardPlace()

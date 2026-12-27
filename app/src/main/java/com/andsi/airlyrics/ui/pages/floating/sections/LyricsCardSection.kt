@@ -86,6 +86,9 @@ private fun FloatingPageScope.addLyricsControls(list: LinearLayout) = section(li
         )
         host.notifyFloatingTextChanged()
     }
+    addSwitch(this, R.string.ui_hide_chinese_translations, host.hidesChineseTranslations()) { on ->
+        host.setHidesChineseTranslations(on)
+    }
     val names = panelSwitch(host, host.getString(R.string.ui_show_voice_names), voices.showVoiceNames) { on ->
         changeVoices { it.copy(showVoiceNames = on) }
     }

@@ -20,6 +20,7 @@ internal fun Context.localizedLyricsProviderName(plainProviderIdOrName: String):
         "lrclib" -> R.string.provider_lrclib
         "spicy" -> R.string.provider_spicy
         "unison" -> R.string.provider_unison
+        "amll" -> R.string.provider_amll
         else -> null
     }
     return providerRes?.let { getString(it) }
