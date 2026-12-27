@@ -18,7 +18,6 @@ import androidx.core.view.doOnPreDraw
 import com.andsi.airlyrics.design.tokens.EntranceMotion
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.ui.model.MainUiHost
-import com.andsi.airlyrics.ui.components.actionButton
 import com.andsi.airlyrics.ui.components.bigText
 import com.andsi.airlyrics.ui.components.enableSoftPressFeedback
 import com.andsi.airlyrics.ui.components.playTinyPulse
@@ -138,8 +137,7 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 ).apply {
                     // The surprise around the logo needs a tall frame, but the texts can sit closer.
-                    topMargin = -dp(AboutTokens.HEADER_OVERLAP_DP)
-                    bottomMargin = -dp(AboutTokens.HEADER_OVERLAP_DP)
+                    bottomMargin = -2 * dp(AboutTokens.HEADER_OVERLAP_DP)
                 }
                 minimumHeight = dp(AboutTokens.HEADER_MIN_HEIGHT_DP)
 
@@ -147,7 +145,11 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                     InteractiveLogoView(activity, dragOverlay) {
                         easterEggOverlay.onLogoClicked()
                     }.apply {
-                        layoutParams = FrameLayout.LayoutParams(dp(AboutTokens.LOGO_SIZE_DP), dp(AboutTokens.LOGO_SIZE_DP), Gravity.CENTER)
+                        layoutParams = FrameLayout.LayoutParams(
+                            dp(AboutTokens.LOGO_SIZE_DP), dp(AboutTokens.LOGO_SIZE_DP), Gravity.CENTER,
+                        ).apply {
+                            bottomMargin = 2 * dp(AboutTokens.HEADER_OVERLAP_DP)
+                        }
                     },
                 )
 
@@ -177,12 +179,6 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
                 val project = githubIconButton(activity, EDITION_PROJECT_URL)
                 dragOverlay.setGithubTarget(project)
                 addView(versionRow(editionVersionEntry(), project))
-                addView(
-                    actionButton(activity, getString(R.string.ui_edition_history)) { showEditionHistory() },
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        topMargin = dp(AirUiTokens.Space.Lg)
-                    },
-                )
                 addView(
                     View(activity).apply { setBackgroundColor(colorStroke) },
                     LinearLayout.LayoutParams(dp(AboutTokens.DIVIDER_WIDTH_DP), dp(AirUiTokens.Stroke.Hairline)).apply {

@@ -1,10 +1,20 @@
+v2.0.1 - 2026-12-27
+
+Improved
+- The version history opens from the version number, without a separate button.
+
+Fixed
+- The lyrics return to the lock screen when the notifications are closed.
+- The hidden messages in About no longer lose their first letter.
+
+
 v2.0.0 - 2026-12-27
 
 Added
-- The app is now called Utagoe ("singing voice") and has a new logo.
-- About shows the versions of AirLyrics and Utagoe, with the full history.
-- Your GitHub archive appears in the search by hand, with how well each song matches.
-- Lyrics picked by hand from your archive keep receiving the corrections you upload.
+- Final name, AirLyrics+, and a logo of its own.
+- About shows the versions of AirLyrics and AirLyrics+, with the full history.
+- The GitHub lyrics archive appears in the search by hand, with how well each song matches.
+- Lyrics picked by hand from that archive are updated when a correction is published.
 
 Improved
 - The lock screen card hides while the notifications are open and comes back afterwards.
@@ -16,7 +26,7 @@ Removed
 v1.4.0 - 2026-12-27
 
 Added
-- Songs in your GitHub archive load by themselves, before every other source.
+- GitHub lyrics archive (synakuno/ttml-archive-es): its songs load by themselves, before every other source.
 - A button to check the archive for news right away.
 - Lyrics over the Always On Display, as a trial.
 
@@ -28,11 +38,11 @@ Improved
 v1.3.0 - 2026-12-27
 
 Added
-- "Appear when sung": the lyrics come out little by little, like on the PC.
+- "Appear when sung": the lyrics come out little by little, along with the voice.
 - Letters that rise and glow on long notes, in the style of Apple Music.
 - A karaoke card on the lock screen.
 - Move, lock and reset the card from its quick settings.
-- Swipe up to tuck the card away and down to bring it back.
+- The card is tucked away with a swipe up and comes back with a swipe down.
 - New source: AMLL TTML DB.
 
 Improved

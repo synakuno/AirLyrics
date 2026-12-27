@@ -20,6 +20,7 @@ AirLyrics asks for each of these Android permissions only when a feature needs i
 | Display over other apps | Shows the floating lyrics window above other apps                                    |
 | Notification access     | Detects current media playback information from local notifications / media sessions |
 | Notifications           | Keeps the foreground floating lyrics service visible to Android                      |
+| Accessibility (optional) | Draws the lyrics card over the lock screen; checks which parts of the system interface are on show there, by internal name only, to hide while notifications are open |
 | Usage access            | Checks whether apps selected in Display scope are visible (Android 10+)               |
 | Internet access         | Searches for lyrics, signs in to Apple Music, and checks for app updates where available |
 | File picker             | Lets the user import or export local lyrics files                                    |

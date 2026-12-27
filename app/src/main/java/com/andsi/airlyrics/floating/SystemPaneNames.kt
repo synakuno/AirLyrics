@@ -21,7 +21,7 @@ internal class SystemPaneNames(private val lockScreen: Set<String>, private val 
     }
 
     companion object {
-        private const val SYSTEM_UI = "com.android.systemui"
+        const val SYSTEM_UI = "com.android.systemui"
         private val lockWords = listOf("lock screen", "lockscreen", "pantalla de bloqueo")
         private val shadeWords = listOf(
             "notification", "quick settings", "quick panel", "notificaciones", "ajustes r\u00E1pidos", "panel r\u00E1pido",

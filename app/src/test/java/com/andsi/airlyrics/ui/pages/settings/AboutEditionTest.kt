@@ -52,9 +52,9 @@ class AboutEditionTest {
             )
             page.layout(0, 0, width, height)
             val texts = descendants(page).filterIsInstance<TextView>()
-            fun top(text: String): Int {
+            fun top(start: View): Int {
                 // The page is not attached to a window, so its own coordinates are added up.
-                var view: View? = texts.first { it.text.toString() == text }
+                var view: View? = start
                 var top = 0
                 while (view != null && view !== page) {
                     top += view.top
@@ -62,8 +62,14 @@ class AboutEditionTest {
                 }
                 return top
             }
+            fun top(text: String) = top(texts.first { it.text.toString() == text })
             assertTrue(top(host.getString(R.string.app_name)) < top(host.loadEditionReleaseNotes().first().version))
-            assertTrue(top(host.getString(R.string.ui_edition_history)) < top("AirLyrics"))
+            assertTrue(top(host.loadEditionReleaseNotes().first().version) < top("AirLyrics"))
+            // The words around the logo start below the heading, where nothing hides their first letter.
+            val letters = texts.filter { it.text.length == 1 }
+            assertTrue(letters.isNotEmpty())
+            val heading = texts.first { it.text.toString() == host.getString(R.string.ui_about) }
+            assertTrue(letters.all { top(it) >= top(heading) + heading.height })
             assertTrue(top("AirLyrics") < top(host.getAppVersionName()))
             val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(picture)

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Utagoe</string>
+    <string name="app_name">AirLyrics+</string>
     <string name="local_source_cache_provider">Cache · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">Invalid lines: %1$s%2$s\n\nLine [00:12.34] · word &lt;00:12.34&gt;; translation lines need only [00:12.34]</string>
     <string name="lyrics_lookup_failed">%1$s search failed</string>
@@ -549,9 +549,9 @@ Word-timed TTML:
     <string name="ui_card_lock">Lock</string>
     <string name="ui_card_reset">Reset</string>
     <string name="ui_player_no_answer">The player did not respond</string>
-    <string name="ui_lock_screen_service">Utagoe lyrics on the lock screen</string>
-    <string name="ui_lock_screen_service_description">Draws the lyrics card over the lock screen and hides it while the notification panel is open. It cannot read the screen or see what you type.</string>
-    <string name="ui_lock_screen_card_hint">Turn on Utagoe in Installed apps</string>
+    <string name="ui_lock_screen_service">AirLyrics+ lyrics on the lock screen</string>
+    <string name="ui_lock_screen_service_description">Draws the lyrics card over the lock screen and hides it while the notifications are open. To know when they close, it looks at which parts of the system interface are on show, never at their text, at other apps or at what is typed.</string>
+    <string name="ui_lock_screen_card_hint">Turn on AirLyrics+ in Installed apps</string>
     <string name="ui_card_appear_long">Appear when sung</string>
     <string name="ui_hide_chinese_translations">Remove Chinese translations</string>
     <string name="ui_card_lift">Letters rise</string>
@@ -690,7 +690,7 @@ Word-timed TTML:
     <string name="ui_tile_hide">Move to trash</string>
     <string name="ui_tile_restore">Put back %1$s</string>
     <string name="ui_tile_trash_empty">Drag a setting here to hide it from the page.</string>
-    <string name="ui_archive">My GitHub archive</string>
+    <string name="ui_archive">GitHub lyrics archive</string>
     <string name="ui_archive_hint">Songs in %1$s load by themselves and go before every other source, saved lyrics included. New ones arrive within minutes.</string>
     <string name="ui_archive_status">%1$d songs · checked at %2$s</string>
     <string name="ui_archive_empty">Not downloaded yet</string>

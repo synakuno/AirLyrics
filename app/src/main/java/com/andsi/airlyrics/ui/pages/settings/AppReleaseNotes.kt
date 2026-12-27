@@ -45,7 +45,7 @@ internal fun Context.loadBundledReleaseNotes(): List<AppReleaseNotes> =
 /** The history of this edition, newest first. The first entry is the version installed. */
 internal fun Context.loadEditionReleaseNotes(): List<AppReleaseNotes> {
     val spanish = resources.configuration.locales[0].language == "es"
-    return readReleaseNotes(if (spanish) "utagoe_changelog_es.txt" else "utagoe_changelog.txt")
+    return readReleaseNotes(if (spanish) "edition_changelog_es.txt" else "edition_changelog.txt")
 }
 
 private fun Context.readReleaseNotes(name: String): List<AppReleaseNotes> = try {

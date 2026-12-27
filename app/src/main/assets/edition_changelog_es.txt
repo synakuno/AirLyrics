@@ -1,10 +1,20 @@
+v2.0.1 - 2026-12-27
+
+Mejorado
+- El historial de versiones se abre desde el número de versión, sin un botón aparte.
+
+Arreglado
+- La letra vuelve a la pantalla de bloqueo al cerrar las notificaciones.
+- Los mensajes escondidos de Acerca de ya no pierden la primera letra.
+
+
 v2.0.0 - 2026-12-27
 
 Añadido
-- La app pasa a llamarse Utagoe («voz que canta») y estrena logo.
-- Acerca de muestra la versión de AirLyrics y la de Utagoe, con el historial completo.
-- Tu archivo de GitHub aparece en la búsqueda manual, con el porcentaje de coincidencia de cada canción.
-- Si eliges a mano una letra de tu archivo, sigue recibiendo las correcciones que subas.
+- Nombre definitivo, AirLyrics+, y logo propio.
+- Acerca de muestra la versión de AirLyrics y la de AirLyrics+, con el historial completo.
+- El archivo de letras de GitHub aparece en la búsqueda manual, con el porcentaje de coincidencia de cada canción.
+- Las letras elegidas a mano en ese archivo se actualizan cuando se publica una corrección.
 
 Mejorado
 - La tarjeta de la pantalla de bloqueo se esconde al abrir las notificaciones y vuelve al cerrarlas.
@@ -16,7 +26,7 @@ Quitado
 v1.4.0 - 2026-12-27
 
 Añadido
-- Las canciones de tu archivo de GitHub se cargan solas y van antes que las demás fuentes.
+- Archivo de letras de GitHub (synakuno/ttml-archive-es): sus canciones se cargan solas y van antes que las demás fuentes.
 - Botón para buscar novedades en el archivo al momento.
 - Letra sobre el Always On Display, en pruebas.
 
@@ -28,11 +38,11 @@ Mejorado
 v1.3.0 - 2026-12-27
 
 Añadido
-- «Aparecer al cantar»: la letra sale poco a poco, como en el PC.
+- «Aparecer al cantar»: la letra sale poco a poco, a la vez que la voz.
 - Letras que suben y brillan en las notas largas, al estilo de Apple Music.
 - Tarjeta con karaoke en la pantalla de bloqueo.
-- Mover, bloquear y restablecer la tarjeta desde sus ajustes rápidos.
-- Desliza hacia arriba para apartar la tarjeta y hacia abajo para recuperarla.
+- Mover, bloquear y restablecer la tarjeta desde los ajustes rápidos de la propia tarjeta.
+- La tarjeta se aparta al deslizarla hacia arriba y vuelve al deslizarla hacia abajo.
 - Fuente nueva: AMLL TTML DB.
 
 Mejorado

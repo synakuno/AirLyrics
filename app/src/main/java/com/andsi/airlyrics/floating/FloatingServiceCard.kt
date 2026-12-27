@@ -99,6 +99,8 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
             ?.takeIf { isLocked && lockScreenMode == LyricsNowBarMode.CARD && timeline.lines.isNotEmpty() }
         val owner = overlay.takeUnless { isAsleep }
         if (owner !== lockOwner) {
+            lockOwner?.watch(false)
+            owner?.watch(true)
             lockWindow?.hide()
             lockWindow = owner?.let { LyricsCardWindow(it, this, onLockScreen = true) }
             lockOwner = owner
@@ -114,6 +116,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     /** Leaves the lock screen to the music player, such as when the lyrics are turned off. */
     fun leaveLockScreen() {
         nowBar.release()
+        lockOwner?.watch(false)
         lockWindow?.hide()
         lockWindow = null
         lockOwner = null

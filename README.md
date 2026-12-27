@@ -1,4 +1,4 @@
-> **Utagoe** (antes «AirLyrics Voces») es una modificación no oficial de [AirLyrics](https://github.com/AirLyrics/AirLyrics) (MIT, © 2026 AndSi-327).
+> **AirLyrics+** es una modificación no oficial de [AirLyrics](https://github.com/AirLyrics/AirLyrics) (MIT, © 2026 AndSi-327).
 > Muestra el romaji y separa las voces de los archivos .ttml, y se instala junto a la app original.
 
 <!--suppress HtmlDeprecatedAttribute -->
