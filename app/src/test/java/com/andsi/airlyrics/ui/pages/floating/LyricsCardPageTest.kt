@@ -34,7 +34,7 @@ class LyricsCardPageTest {
         val context = RuntimeEnvironment.getApplication()
         context.getSharedPreferences("floating_lyrics_style", Context.MODE_PRIVATE).edit().clear().commit()
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        val host: MainUiHost = activity
+        val host: MainUiHost = activity.graph.uiHost
         val page = createFloatingPage(host)
         activity.setContentView(page)
         repeat(20) { ShadowLooper.idleMainLooper(120, TimeUnit.MILLISECONDS) }
