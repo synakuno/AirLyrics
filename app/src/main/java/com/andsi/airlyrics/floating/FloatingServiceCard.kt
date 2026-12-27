@@ -21,6 +21,16 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     private var cachedOptions: LyricsCardOptions? = null
 
     val window = LyricsCardWindow(service, this)
+    val nowBar = LyricsNowBar(
+        service, this,
+        mode = { FloatingLyricsStyleStore.getNowBarMode(service) },
+        cover = { window.artwork?.cover },
+    )
+
+    fun tick() {
+        window.tick()
+        nowBar.update()
+    }
 
     override val timeline get() = service.renderer.cardTimeline
     override val title get() = service.currentMedia.title
@@ -43,6 +53,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     fun settingsChanged() {
         cachedOptions = null
         window.tick()
+        if (nowBar.isShown) nowBar.update()
     }
 
     private fun readOptions(): LyricsCardOptions {
@@ -64,7 +75,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
 
     /** Players often publish the cover a moment after the title, so it is checked again for a while. */
     fun refreshArtwork() {
-        if (!window.isShown || service.currentMedia.isEmpty) return
+        if (service.currentMedia.isEmpty) return
         val song = service.currentMedia.playbackLyricsKey()
         if (song != artworkSong) {
             artworkSong = song
@@ -83,6 +94,7 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     }
 
     fun close() {
+        nowBar.release()
         worker.shutdown()
     }
 

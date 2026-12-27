@@ -8,7 +8,7 @@ import androidx.core.graphics.scale
 import com.andsi.airlyrics.media.MediaArtwork
 
 /** The cover as the card needs it: a small blurred copy for the background and one color for the controls. */
-internal class LyricsCardArtwork(val backdrop: Bitmap, val accent: Int) {
+internal class LyricsCardArtwork(val cover: Bitmap, val backdrop: Bitmap, val accent: Int) {
     companion object {
         /** Reads and blurs the cover, so call it off the main thread. */
         fun load(context: Context, artwork: MediaArtwork): LyricsCardArtwork? = runCatching {
@@ -33,7 +33,14 @@ internal class LyricsCardArtwork(val backdrop: Bitmap, val accent: Int) {
                 transpose(pixels)
             }
             val backdrop = Bitmap.createBitmap(pixels, BACKDROP_SIZE, BACKDROP_SIZE, Bitmap.Config.ARGB_8888)
-            return LyricsCardArtwork(backdrop, accent)
+            return LyricsCardArtwork(readable.fittedTo(COVER_SIZE), backdrop, accent)
+        }
+
+        /** Notifications travel to another process, so the cover goes no larger than it is shown. */
+        private fun Bitmap.fittedTo(size: Int): Bitmap {
+            val largest = maxOf(width, height)
+            if (largest <= size) return this
+            return scale((width * size / largest).coerceAtLeast(1), (height * size / largest).coerceAtLeast(1))
         }
 
         /** The most vivid hue of the cover, bright enough to read on the dark card. */
@@ -89,6 +96,7 @@ internal class LyricsCardArtwork(val backdrop: Bitmap, val accent: Int) {
             }
         }
 
+        private const val COVER_SIZE = 480
         private const val BACKDROP_SIZE = 32
         private const val BLUR_RADIUS = 2
         private const val BLUR_PASSES = 2

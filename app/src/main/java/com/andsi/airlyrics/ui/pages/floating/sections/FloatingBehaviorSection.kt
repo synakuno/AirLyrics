@@ -4,6 +4,7 @@ import com.andsi.airlyrics.ui.state.FloatingPanelId
 import android.widget.LinearLayout
 import com.andsi.airlyrics.ui.components.TextDisplayPolicy
 import com.andsi.airlyrics.R
+import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.i18n.localizedLyricsContentModeTitle
 import com.andsi.airlyrics.i18n.localizedLyricsLineModeTitle
 import com.andsi.airlyrics.i18n.localizedLyricsSwitchAnimationTitle
@@ -54,6 +55,23 @@ internal fun FloatingPageScope.addBehaviorSection(list: LinearLayout) = with(hos
                                 setLyricsCardEnabled(index == 0)
                                 refreshFloatingSettingTiles()
                             },
+                        )
+
+                        val nowBarModes = LyricsNowBarMode.entries
+                        addView(
+                            panelChoiceRow(
+                                label = getText(R.string.ui_now_bar),
+                                options = nowBarModes.map { mode ->
+                                    getText(
+                                        when (mode) {
+                                            LyricsNowBarMode.PLAYER -> R.string.ui_now_bar_player
+                                            LyricsNowBarMode.LIVE -> R.string.ui_now_bar_live
+                                            LyricsNowBarMode.OFF -> R.string.ui_off
+                                        },
+                                    )
+                                },
+                                selectedIndex = nowBarModes.indexOf(lyricsNowBarMode()),
+                            ) { index -> setLyricsNowBarMode(nowBarModes[index]) },
                         )
 
                         val dragLock = panelSwitch(host, getString(R.string.ui_drag_lock), uiState.locked) { checked ->

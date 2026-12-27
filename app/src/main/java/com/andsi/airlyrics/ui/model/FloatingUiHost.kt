@@ -8,6 +8,7 @@ import com.andsi.airlyrics.core.model.FloatingLyricsPreset
 import com.andsi.airlyrics.core.model.FloatingLyricsStyle
 import com.andsi.airlyrics.core.model.LyricsContentDisplayMode
 import com.andsi.airlyrics.core.model.LyricsInterludeSettings
+import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.model.LyricsScriptPreference
 import com.andsi.airlyrics.core.model.LyricsLineDisplayMode
@@ -76,6 +77,8 @@ internal interface FloatingUiHost {
     fun floatingDisplaySummary(): String
     fun lyricsCardEnabled(): Boolean
     fun setLyricsCardEnabled(enabled: Boolean)
+    fun lyricsNowBarMode(): LyricsNowBarMode
+    fun setLyricsNowBarMode(mode: LyricsNowBarMode)
     fun autoHideWhenPausedEnabled(): Boolean
     fun autoHideWhenLyricsUnavailableEnabled(): Boolean
     fun displayScopeSupported(): Boolean

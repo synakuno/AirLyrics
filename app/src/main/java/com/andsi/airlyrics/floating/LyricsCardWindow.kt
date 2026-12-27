@@ -87,6 +87,21 @@ internal class LyricsCardWindow(
         view?.tick()
     }
 
+    /** The system can leave an overlay with stale bounds and insets after the lock screen, so start afresh. */
+    fun restart() {
+        if (view == null) return
+        hide()
+        show()
+    }
+
+    /** A missed inset change would leave the card hidden for good, so ask the system again now and then. */
+    fun recheckObstruction() {
+        val card = view ?: return
+        if (!card.obstructed || Build.VERSION.SDK_INT < 30) return
+        val insets = windowManager.currentWindowMetrics.windowInsets
+        if (insets.isVisible(WindowInsets.Type.statusBars())) card.obstructed = false
+    }
+
     fun onConfigurationChanged() = update { place(it) }
 
     fun updateBehavior(): Boolean = update { applyBehavior(it) }

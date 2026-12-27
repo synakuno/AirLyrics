@@ -2,13 +2,17 @@ package com.andsi.airlyrics.floating
 
 import android.app.Application
 import android.content.Context
+import android.media.MediaMetadata
 import android.view.WindowManager
 import androidx.test.core.app.ApplicationProvider
+import com.andsi.airlyrics.core.model.LyricsContentDisplayMode
+import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.lyrics.LyricsProviderResult
 import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import com.andsi.airlyrics.media.model.CurrentMediaInfo
 import com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore
+import com.andsi.airlyrics.settings.store.LyricsSettingsStore
 import com.andsi.airlyrics.settings.store.QuickFloatingStore
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -78,6 +82,40 @@ class LyricsCardServiceTest {
         controller.destroy()
     }
 
+    @Test
+    fun nowBarPlayer_carriesTheLineAndItsTranslation_andLeavesWithTheLyrics() {
+        val controller = Robolectric.buildService(FloatingLyricsService::class.java).create()
+        val service = controller.get()
+        LyricsSettingsStore.setContentDisplayMode(service, LyricsContentDisplayMode.ORIGINAL_WITH_TRANSLATION)
+        val nowBar = service.card.nowBar
+        assertTrue(service.showLyrics(manual = true))
+        service.card.tick()
+        assertFalse("The music player keeps the Now Bar until there are lyrics", nowBar.isShown)
+
+        val playing = media().copy(isPlaying = true)
+        service.currentMedia = playing
+        service.playbackClock.update(1_500L, isPlaying = true)
+        service.applyLyricsResult(Result.success(lyrics()), playing)
+        service.card.settingsChanged()
+        service.card.tick()
+        val metadata = requireNotNull(nowBar.session).controller.metadata
+        assertEquals("hello", metadata?.getString(MediaMetadata.METADATA_KEY_TITLE))
+        assertEquals("hola", metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST))
+
+        service.playbackClock.update(40_000L, isPlaying = true)
+        service.card.tick()
+        assertEquals("Song", nowBar.session?.controller?.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE))
+
+        FloatingLyricsStyleStore.setNowBarMode(service, LyricsNowBarMode.LIVE)
+        service.card.settingsChanged()
+        assertTrue(nowBar.isShown)
+        assertNull(nowBar.session)
+
+        service.hideLyrics()
+        assertFalse(nowBar.isShown)
+        controller.destroy()
+    }
+
     private fun LyricsCardView.windowHeight() = (layoutParams as WindowManager.LayoutParams).height
 
     private fun media() = CurrentMediaInfo(
@@ -93,7 +131,7 @@ class LyricsCardServiceTest {
     private fun lyrics() = LyricsProviderResult(
         providerId = "local",
         providerName = "Local",
-        lineLrc = "[00:01.00]hello",
+        lineLrc = "[00:01.00]hello / hola",
         wordByWordLines = listOf(
             WordByWordLine(1_000L, 3_000L, "hello", listOf(WordByWordSegment("hello", 1_000L, 3_000L))),
         ),

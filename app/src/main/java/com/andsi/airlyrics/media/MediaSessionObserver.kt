@@ -81,7 +81,8 @@ internal class MediaSessionObserver(
         clearObservedControllers()
     }
 
-    private fun updateObservedControllers(activeSessions: List<MediaController>) {
+    private fun updateObservedControllers(sessions: List<MediaController>) {
+        val activeSessions = sessions.filter { it.packageName != appContext.packageName }
         val activeTokens = activeSessions.map { it.sessionToken }.toSet()
 
         observedControllers.keys

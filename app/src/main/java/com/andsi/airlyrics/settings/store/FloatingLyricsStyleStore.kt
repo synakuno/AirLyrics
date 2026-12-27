@@ -12,6 +12,7 @@ import com.andsi.airlyrics.core.model.FloatingLyricsRotation
 import com.andsi.airlyrics.core.model.FloatingLyricsStyle
 import com.andsi.airlyrics.core.model.FloatingLyricsTextSize
 import com.andsi.airlyrics.core.model.LyricsGlowStyle
+import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.core.prefs.PreferenceStore
 import com.andsi.airlyrics.core.prefs.prefs as preferenceStore
 import com.andsi.airlyrics.core.color.AirColorUtils
@@ -56,6 +57,7 @@ object FloatingLyricsStyleStore {
         "auto_hide_when_lyrics_unavailable"
 
     private const val KEY_LYRICS_CARD = "lyrics_card_enabled"
+    private const val KEY_NOW_BAR_MODE = "lyrics_now_bar_mode"
     private const val KEY_LYRICS_CARD_MINI = "lyrics_card_mini"
     private const val KEY_LYRICS_CARD_CLICK_THROUGH = "lyrics_card_click_through"
 
@@ -380,6 +382,13 @@ object FloatingLyricsStyleStore {
 
     fun setLyricsCardEnabled(context: Context, enabled: Boolean) {
         prefs(context).setBoolean(KEY_LYRICS_CARD, enabled)
+    }
+
+    fun getNowBarMode(context: Context): LyricsNowBarMode =
+        LyricsNowBarMode.fromKey(prefs(context).getString(KEY_NOW_BAR_MODE))
+
+    fun setNowBarMode(context: Context, mode: LyricsNowBarMode) {
+        prefs(context).setString(KEY_NOW_BAR_MODE, mode.key)
     }
 
     fun isLyricsCardMini(context: Context): Boolean =

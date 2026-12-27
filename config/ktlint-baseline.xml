@@ -36,7 +36,7 @@
         <error line="1893" column="23" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/app/host/MainActivityUiHost.kt">
-        <error line="137" column="22" source="standard:wrapping" />
+        <error line="138" column="22" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/app/host/MainBatchLyricsUiHostImpl.kt">
         <error line="63" column="50" source="standard:wrapping" />
@@ -179,7 +179,7 @@
         <error line="807" column="68" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/floating/FloatingLyricsService.kt">
-        <error line="270" column="65" source="standard:wrapping" />
+        <error line="282" column="65" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/floating/FloatingLyricsTextView.kt">
         <error line="107" column="56" source="standard:wrapping" />
@@ -196,7 +196,7 @@
         <error line="22" column="75" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/floating/FloatingServiceLyrics.kt">
-        <error line="137" column="35" source="standard:wrapping" />
+        <error line="138" column="35" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/floating/FloatingServiceNotification.kt">
         <error line="23" column="16" source="standard:trailing-comma-on-declaration-site" />

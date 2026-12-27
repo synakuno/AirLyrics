@@ -537,6 +537,9 @@ TTML de tiempo por palabra:
     <string name="ui_card_translation">Traducción</string>
     <string name="ui_card_mini">Mini</string>
     <string name="ui_card_more">Más</string>
+    <string name="ui_now_bar">Barra Now y bloqueo</string>
+    <string name="ui_now_bar_player">Reproductor</string>
+    <string name="ui_now_bar_live">En vivo</string>
     <string name="ui_animation_classic">Clásica</string>
     <string name="ui_animation_spicy">Spicy</string>
     <string name="ui_animation_scale_pop_in">Pop-in</string>

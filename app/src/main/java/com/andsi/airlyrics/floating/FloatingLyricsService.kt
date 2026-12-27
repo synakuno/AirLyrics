@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.res.Configuration
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.os.Handler
 import android.os.IBinder
@@ -142,7 +143,7 @@ open class FloatingLyricsService : Service() {
             if (!shouldSyncLyrics()) return
 
             renderer.tick()
-            card.window.tick()
+            card.tick()
             scheduleNextLyricsSync()
         }
     }
@@ -158,6 +159,7 @@ open class FloatingLyricsService : Service() {
     internal val currentMediaRefreshRunnable = Runnable {
         refreshSelectedCurrentMediaInfo()
         card.refreshArtwork()
+        card.window.recheckObstruction()
         scheduleSelectedCurrentMediaInfoRefresh()
     }
 
@@ -176,6 +178,10 @@ open class FloatingLyricsService : Service() {
         override fun onReceive(context: Context?, intent: Intent?) {
             LyricsChangedBroadcast.readChange(intent)?.let(::handleLyricsChanged)
         }
+    }
+
+    private val unlockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = card.window.restart()
     }
 
     private var localizedContentLanguageTags: String? = null
@@ -233,6 +239,12 @@ open class FloatingLyricsService : Service() {
         networkRetry.start(this)
         registerMediaReceiver()
         registerLyricsChangedReceiver()
+        ContextCompat.registerReceiver(
+            this,
+            unlockReceiver,
+            IntentFilter(Intent.ACTION_USER_PRESENT),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         ContextCompat.registerReceiver(
             this,
             languageChangedReceiver,
@@ -308,6 +320,7 @@ open class FloatingLyricsService : Service() {
         runCatching { unregisterReceiver(mediaReceiver) }
         runCatching { unregisterReceiver(lyricsChangedReceiver) }
         runCatching { unregisterReceiver(languageChangedReceiver) }
+        runCatching { unregisterReceiver(unlockReceiver) }
         if (::windowController.isInitialized) {
             windowController.hide(notifyVisibilityChanged = false)
         }

@@ -26,7 +26,8 @@ object CurrentMediaReader {
             val mediaSessionManager =
                 context.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
             val component = ComponentName(context, MediaNotificationListenerService::class.java)
-            mediaSessionManager.getActiveSessions(component)
+            // The Now Bar player of this app only mirrors the real one.
+            mediaSessionManager.getActiveSessions(component).filter { it.packageName != context.packageName }
         } catch (_: Exception) {
             emptyList()
         }

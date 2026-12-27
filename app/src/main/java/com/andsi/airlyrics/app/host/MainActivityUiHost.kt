@@ -11,6 +11,7 @@ import com.andsi.airlyrics.app.interaction.toOperationTarget
 import com.andsi.airlyrics.ui.model.OperationConfirmations
 import com.andsi.airlyrics.ui.model.ReaderContent
 
+import com.andsi.airlyrics.core.model.LyricsNowBarMode
 import com.andsi.airlyrics.core.model.LyricsVoiceSettings
 import com.andsi.airlyrics.core.model.WordByWordAnimationMode
 import android.graphics.Bitmap
@@ -305,6 +306,12 @@ internal class MainActivityUiHost(
     override fun setLyricsCardEnabled(enabled: Boolean) {
         FloatingLyricsStyleStore.setLyricsCardEnabled(this, enabled)
         notifyFloatingStyleChanged()
+    }
+
+    override fun lyricsNowBarMode(): LyricsNowBarMode = FloatingLyricsStyleStore.getNowBarMode(this)
+    override fun setLyricsNowBarMode(mode: LyricsNowBarMode) {
+        FloatingLyricsStyleStore.setNowBarMode(this, mode)
+        notifyFloatingTextChanged()
     }
 
     override fun autoHideWhenPausedEnabled(): Boolean {

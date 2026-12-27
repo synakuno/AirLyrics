@@ -533,6 +533,9 @@
     <string name="ui_card_translation">翻譯</string>
     <string name="ui_card_mini">迷你</string>
     <string name="ui_card_more">更多</string>
+    <string name="ui_now_bar">Now Bar 與鎖定畫面</string>
+    <string name="ui_now_bar_player">播放器</string>
+    <string name="ui_now_bar_live">即時</string>
     <string name="ui_animation_classic">經典</string>
     <string name="ui_animation_spicy">Spicy</string>
     <string name="ui_animation_scale_pop_in">彈出</string>
