@@ -1,7 +1,6 @@
 name: AirLyrics+
 
-# Every push leaves an APK to try. A tag vX.Y.Z also prepares a draft release,
-# which nobody else sees until it is published by hand.
+# Every push leaves an APK to try. A tag vX.Y.Z also fills in its release on GitHub.
 on:
   push:
     branches:
@@ -176,7 +175,7 @@ jobs:
           if-no-files-found: ignore
 
   draft:
-    name: Draft release
+    name: Release
     if: github.ref_type == 'tag'
     needs: [apk, tests]
     runs-on: ubuntu-latest
@@ -193,10 +192,22 @@ jobs:
           name: AirLyrics-Plus-APK
           path: out
 
-      - name: Prepare the draft
+      # A release published by hand on GitHub gets its APK and notes here. A tag alone gets a draft.
+      - name: Fill in the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
-          bash scripts/release_notes.sh > notes.md
-          gh release create "$GITHUB_REF_NAME" out/*.apk --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "AirLyrics+ ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          if [ -f "docs/releases/$TAG.md" ]; then
+            cp "docs/releases/$TAG.md" notes.md
+          else
+            bash scripts/release_notes.sh > notes.md
+          fi
+          title="AirLyrics+ ${TAG#v}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" out/*.apk --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file notes.md
+          else
+            gh release create "$TAG" out/*.apk --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+              --title "$title" --notes-file notes.md
+          fi
