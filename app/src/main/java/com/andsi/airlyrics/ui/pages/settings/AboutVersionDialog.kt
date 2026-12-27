@@ -294,9 +294,12 @@ private class ReleaseNotesAdapter(
     }
 }
 
-private val changelogHeadings = setOf("Added", "Improved", "Changed", "Fixed")
+private val changelogHeadings = setOf(
+    "Added", "Improved", "Changed", "Fixed", "Removed",
+    "A\u00F1adido", "Mejorado", "Cambiado", "Arreglado", "Quitado",
+)
 
-private fun MainUiHost.formatNotes(text: String): CharSequence = SpannableStringBuilder().apply {
+internal fun MainUiHost.formatNotes(text: String): CharSequence = SpannableStringBuilder().apply {
     val lines = text.lines()
     for ((index, line) in lines.withIndex()) {
         val start = length

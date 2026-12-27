@@ -37,6 +37,7 @@ internal fun lyricsSourceTitleRes(lyricsSearchSource: LyricsSearchSource): Int =
         LyricsSearchSource.APPLE -> R.string.provider_apple
         LyricsSearchSource.UNISON -> R.string.provider_unison
         LyricsSearchSource.AMLL -> R.string.provider_amll
+        LyricsSearchSource.ARCHIVE -> R.string.provider_archive
     }
 
 @StringRes
@@ -50,6 +51,7 @@ internal fun lyricsSourceCompactTitleRes(lyricsSearchSource: LyricsSearchSource)
         LyricsSearchSource.APPLE -> R.string.provider_apple
         LyricsSearchSource.UNISON -> R.string.provider_unison
         LyricsSearchSource.AMLL -> R.string.provider_amll
+        LyricsSearchSource.ARCHIVE -> R.string.provider_archive
     }
 
 internal fun Context.localizedLyricsContentModeTitle(mode: LyricsContentDisplayMode): String =

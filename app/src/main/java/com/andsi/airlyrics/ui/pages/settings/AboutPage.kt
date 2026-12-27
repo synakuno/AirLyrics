@@ -16,10 +16,12 @@ import androidx.core.view.doOnPreDraw
 import com.andsi.airlyrics.design.tokens.EntranceMotion
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.ui.model.MainUiHost
+import com.andsi.airlyrics.ui.components.actionButton
 import com.andsi.airlyrics.ui.components.bigText
 import com.andsi.airlyrics.ui.components.enableSoftPressFeedback
 import com.andsi.airlyrics.ui.components.playTinyPulse
 import com.andsi.airlyrics.ui.components.scroll
+import com.andsi.airlyrics.ui.components.smallHint
 import com.andsi.airlyrics.ui.theme.colorAccentText
 import com.andsi.airlyrics.ui.theme.colorAccentSoft
 import com.andsi.airlyrics.ui.theme.colorSurfaceLight
@@ -153,7 +155,7 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
         )
 
         addView(
-            bigText(activity, "AirLyrics").apply {
+            bigText(activity, getString(R.string.app_name)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(0, dp(AirUiTokens.Space.Xl), 0, 0)
             },
@@ -161,27 +163,33 @@ private fun MainUiHost.aboutLogoHeader(dragOverlay: MascotDragOverlay): LinearLa
 
         addView(
             LinearLayout(activity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-                setPadding(0, dp(AirUiTokens.Space.Xxl), 0, 0)
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                )
-
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(0, dp(AirUiTokens.Space.Xl), 0, 0)
+                addView(aboutVersionsRow(dragOverlay))
                 addView(
-                    aboutVersionEntry(), LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ).apply {
-                        marginEnd = dp(AirUiTokens.Space.Xl)
+                    actionButton(activity, getString(R.string.ui_edition_history)) { showEditionHistory() },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        topMargin = dp(AirUiTokens.Space.Xl)
                     },
                 )
-
-                addView(githubIconButton(activity, dragOverlay))
+                addView(smallHint(activity, getString(R.string.ui_edition_credit)).apply { gravity = Gravity.CENTER_HORIZONTAL })
             },
         )
     }
+}
+
+/** AirLyrics as published by its author, this edition next to it and the project they come from. */
+private fun MainUiHost.aboutVersionsRow(dragOverlay: MascotDragOverlay): LinearLayout = LinearLayout(this).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER
+    fun spaced() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT,
+    ).apply { marginEnd = dp(AirUiTokens.Space.Xl) }
+    addView(namedVersion("AirLyrics", aboutVersionEntry()), spaced())
+    addView(namedVersion(getString(R.string.app_name), editionVersionEntry()), spaced())
+    addView(githubIconButton(this@aboutVersionsRow, dragOverlay))
 }
 
 private fun MainUiHost.githubIconButton(activity: MainUiHost, dragOverlay: MascotDragOverlay): View {

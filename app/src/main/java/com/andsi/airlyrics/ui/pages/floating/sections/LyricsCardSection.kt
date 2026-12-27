@@ -164,10 +164,6 @@ private fun FloatingPageScope.addPlaceControls(list: LinearLayout) = section(lis
 
 private fun FloatingPageScope.addLockScreenControls(list: LinearLayout) = section(list, R.string.ui_now_bar) {
     val modes = LyricsNowBarMode.entries
-    val alwaysOn = panelSwitch(host, host.getString(R.string.ui_always_on_display), host.lyricsCardSettings().alwaysOnDisplay) { on ->
-        changeCard { it.copy(alwaysOnDisplay = on) }
-    }
-    alwaysOn.isVisible = host.lyricsNowBarMode() == LyricsNowBarMode.CARD
     addView(
         host.panelChoiceRow(
             label = host.getText(R.string.ui_overlay_style),
@@ -181,12 +177,8 @@ private fun FloatingPageScope.addLockScreenControls(list: LinearLayout) = sectio
                 )
             },
             selectedIndex = modes.indexOf(host.lyricsNowBarMode()),
-        ) { index ->
-            alwaysOn.isVisible = modes[index] == LyricsNowBarMode.CARD
-            host.setLyricsNowBarMode(modes[index])
-        },
+        ) { index -> host.setLyricsNowBarMode(modes[index]) },
     )
-    addView(alwaysOn)
     addView(smallHint(host, host.getString(R.string.ui_now_bar_hint)))
 }
 

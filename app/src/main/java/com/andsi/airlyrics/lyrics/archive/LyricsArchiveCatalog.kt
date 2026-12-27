@@ -12,6 +12,8 @@ internal data class ArchiveSong(
     val album: String,
     val durationMs: Long,
 ) {
+    fun identity() = SongIdentity(titles.firstOrNull().orEmpty(), artists.firstOrNull().orEmpty(), album, durationMs)
+
     companion object {
         private val titleTag = Regex("""<ttm:title[^>]*>([^<]*)</ttm:title>""")
         private val metaTag = Regex("""<[\w-]+:meta\s+key="([^"]*)"\s+value="([^"]*)["]""")
@@ -91,7 +93,49 @@ internal class LyricsArchiveCatalog(val songs: List<ArchiveSong>) {
         }.maxByOrNull { it.second }?.first
     }
 
+    /**
+     * For choosing by hand: anything that resembles [query], best first, with how sure it is from 0 to 1. Only what
+     * the query says counts, so an empty field neither helps nor hurts.
+     */
+    fun search(query: SongIdentity): List<Pair<ArchiveSong, Double>> {
+        val title = query.title.key()
+        val plainTitle = query.title.withoutNotes().key()
+        val artist = query.artist.key()
+        val album = query.album.key()
+        return songs.map { song ->
+            var points = 0.0
+            var possible = 0.0
+            fun count(weight: Double, likeness: Double) {
+                points += weight * likeness
+                possible += weight
+            }
+            if (title.isNotEmpty()) {
+                count(
+                    TITLE_WEIGHT,
+                    song.titles.maxOfOrNull { maxOf(it.key().likeness(title), it.withoutNotes().key().likeness(plainTitle) * .95) } ?: 0.0,
+                )
+            }
+            if (artist.isNotEmpty()) count(ARTIST_WEIGHT, song.artists.maxOfOrNull { it.key().likeness(artist) } ?: 0.0)
+            if (album.isNotEmpty() && song.album.isNotEmpty()) count(ALBUM_WEIGHT, song.album.key().likeness(album))
+            if (query.durationMs > 0L && song.durationMs > 0L) {
+                val difference = abs(query.durationMs - song.durationMs)
+                count(LENGTH_WEIGHT, (1.0 - (difference - SAME_LENGTH_MS).coerceAtLeast(0L) / 20_000.0).coerceAtLeast(0.0))
+            }
+            song to if (possible > 0.0) points / possible else 0.0
+        }.filter { it.second >= WORTH_SHOWING }.sortedByDescending { it.second }.take(MAX_SHOWN)
+    }
+
     private companion object {
+        const val TITLE_WEIGHT = .55
+        const val ARTIST_WEIGHT = .2
+        const val ALBUM_WEIGHT = .1
+        const val LENGTH_WEIGHT = .15
+        const val WORTH_SHOWING = .25
+        const val MAX_SHOWN = 30
+
+        /** Below this, two names share letters by chance. */
+        const val CHANCE = .4
+
         /** Players round the length, and discs add or cut a moment of silence. */
         const val SAME_LENGTH_MS = 2_500L
         const val OTHER_VERSION_MS = 9_000L
@@ -102,5 +146,18 @@ internal class LyricsArchiveCatalog(val songs: List<ArchiveSong>) {
 
         fun String.key(): String = SongIdentity.normalizeText(Normalizer.normalize(this, Normalizer.Form.NFKC))
             .filter(Char::isLetterOrDigit)
+
+        /** From 0 to 1: equal, one inside the other, or how many pairs of letters they share. */
+        fun String.likeness(other: String): Double {
+            if (isEmpty() || other.isEmpty()) return 0.0
+            if (this == other) return 1.0
+            val (short, long) = if (length <= other.length) this to other else other to this
+            if (short.length < 2) return 0.0
+            val inside = if (short in long) .7 + .3 * short.length / long.length else 0.0
+            val left = short.zipWithNext().toMutableList()
+            val shared = long.zipWithNext().count { left.remove(it) }
+            val pairs = 2.0 * shared / (short.length + long.length - 2)
+            return maxOf(inside, if (pairs < CHANCE) 0.0 else pairs)
+        }
     }
 }

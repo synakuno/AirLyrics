@@ -1,7 +1,7 @@
 <resources>
     <string name="ui_expand_text">Expandir texto</string>
     <string name="ui_collapse_text">Contraer texto</string>
-    <string name="app_name">AirLyrics Voces</string>
+    <string name="app_name">Utagoe</string>
     <string name="local_source_cache_provider">Caché · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">Líneas inválidas: %1$s%2$s\n\nLínea [00:12.34] · palabra &lt;00:12.34&gt;; las líneas de traducción solo necesitan [00:12.34]</string>
     <string name="lyrics_lookup_failed">La búsqueda de %1$s falló</string>
@@ -544,9 +544,9 @@ TTML de tiempo por palabra:
     <string name="ui_card_lock">Bloquear</string>
     <string name="ui_card_reset">Restablecer</string>
     <string name="ui_player_no_answer">El reproductor no ha respondido</string>
-    <string name="ui_lock_screen_service">Letra de AirLyrics en el bloqueo</string>
-    <string name="ui_lock_screen_service_description">Dibuja la tarjeta de la letra sobre la pantalla de bloqueo. No puede leer la pantalla ni ver lo que escribes.</string>
-    <string name="ui_lock_screen_card_hint">Activa AirLyrics en Aplicaciones instaladas</string>
+    <string name="ui_lock_screen_service">Letra de Utagoe en el bloqueo</string>
+    <string name="ui_lock_screen_service_description">Dibuja la tarjeta de la letra sobre la pantalla de bloqueo y la esconde mientras el panel de notificaciones está abierto. No puede leer la pantalla ni ver lo que escribes.</string>
+    <string name="ui_lock_screen_card_hint">Activa Utagoe en Aplicaciones instaladas</string>
     <string name="ui_card_appear_long">Aparecer al cantar</string>
     <string name="ui_hide_chinese_translations">Quitar traducciones en chino</string>
     <string name="ui_card_lift">Las letras suben</string>
@@ -682,7 +682,6 @@ TTML de tiempo por palabra:
     <string name="ui_tile_hide">Mover a la papelera</string>
     <string name="ui_tile_restore">Restaurar %1$s</string>
     <string name="ui_tile_trash_empty">Arrastra un ajuste aquí para ocultarlo de la página.</string>
-    <string name="ui_always_on_display">Always On Display</string>
     <string name="ui_archive">Mi archivo de GitHub</string>
     <string name="ui_archive_hint">Las canciones de %1$s se cargan solas y van antes que cualquier otra fuente, incluidas las letras guardadas. Las nuevas llegan en minutos.</string>
     <string name="ui_archive_status">%1$d canciones · comprobado a las %2$s</string>
@@ -690,4 +689,8 @@ TTML de tiempo por palabra:
     <string name="ui_archive_update">Actualizar ahora</string>
     <string name="ui_archive_updating">Actualizando…</string>
     <string name="ui_archive_failed">No se ha podido conectar con GitHub</string>
+    <string name="search_match_percent">%1$d %% de coincidencia</string>
+    <string name="ui_edition_history">Historial de versiones</string>
+    <string name="ui_edition_version">%1$s %2$s, historial de versiones</string>
+    <string name="ui_edition_credit">Hecha sobre AirLyrics, de AndSi-327 (MIT)</string>
 </resources>

@@ -215,7 +215,7 @@ class LyricsSearchActivity : AppCompatActivity() {
                     @Suppress("UNCHECKED_CAST")
                     return LyricsSearchSession(
                         target = initial,
-                        sources = LyricsSettingsStore.getLyricsSearchSources(app).toSet(),
+                        sources = manualSearchSources(app),
                         access = dependencies?.access ?: manualSearchAccess(app),
                         io = dependencies?.io ?: Dispatchers.IO,
                         initialSpotifyTrackId = (savedInstanceState ?: intent.extras)?.getString("search.spotifyId"),
@@ -227,7 +227,7 @@ class LyricsSearchActivity : AppCompatActivity() {
         supportFragmentManager.setFragmentResultListener(LyricsSourcesSheet.RESULT,this) { _,result ->
             val selected=result.getStringArrayList(LyricsSourcesSheet.KEYS).orEmpty()
                 .mapNotNull(LyricsSearchSource::fromKeyOrNull)
-                .filter { it in LyricsSearchSource.onlineSources }.toSet()
+                .filter { it in LyricsSearchSource.manualSources }.toSet()
             if(selected.isNotEmpty()) {
                 session.setSources(selected)
             }
@@ -1050,4 +1050,10 @@ class LyricsSearchActivity : AppCompatActivity() {
             return SongIdentity(title,bundle.getString("search.artist").orEmpty(),bundle.getString("search.album").orEmpty(),bundle.getLong("search.duration"))
         }
     }
+}
+
+/** The user's archive goes first, as it does when lyrics load by themselves. */
+private fun manualSearchSources(context: Context): Set<LyricsSearchSource> {
+    val archive = if (LyricsSettingsStore.usesArchive(context)) listOf(LyricsSearchSource.ARCHIVE) else emptyList()
+    return (archive + LyricsSettingsStore.getLyricsSearchSources(context)).toSet()
 }

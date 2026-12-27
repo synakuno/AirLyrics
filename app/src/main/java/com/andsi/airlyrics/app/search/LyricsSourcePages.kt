@@ -48,6 +48,7 @@ import com.andsi.airlyrics.ui.widgets.mainTabInterpolator
 import com.google.android.material.tabs.TabLayout
 import java.util.Locale
 import java.util.concurrent.Executor
+import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
 internal class LyricsSourcePages(
@@ -1203,6 +1204,8 @@ internal class LyricsSourcePages(
                 )
                 version!=null && parent!=null -> emptyList()
                 else -> listOf(
+                    if(candidate.source==LyricsSearchSource.ARCHIVE)
+                        context.getString(R.string.search_match_percent,(candidate.score*100).roundToInt()) else "",
                     candidate.song.artist,candidate.song.album,
                     candidate.id.takeIf { candidate.spotifyIdMatch }.orEmpty(),
                 )

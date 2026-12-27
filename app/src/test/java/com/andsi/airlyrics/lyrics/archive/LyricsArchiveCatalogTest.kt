@@ -3,6 +3,7 @@ package com.andsi.airlyrics.lyrics.archive
 import com.andsi.airlyrics.core.model.SongIdentity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LyricsArchiveCatalogTest {
@@ -42,5 +43,19 @@ class LyricsArchiveCatalogTest {
     fun aSharedTitleIsNotEnough() {
         assertNull(catalog.find(SongIdentity("Yoru no Machi", "Otro", "Otro disco", 216_000L)))
         assertNull(catalog.find(SongIdentity("Yoru no Machi (Instrumental)", "Aoi", "", 210_000L)))
+    }
+
+    @Test
+    fun searchingByHandShowsLooserMatchesWithHowSureTheyAre() {
+        val exact = catalog.search(SongIdentity("Yoru no Machi", "Aoi", "", 210_000L))
+        assertEquals(listOf(original, remix), exact.map { it.first })
+        assertEquals(1.0, exact.first().second, .001)
+        assertTrue(exact.last().second < .9)
+
+        val misspelt = SongIdentity("Yoruno Matchi", "Otro", "", 0L)
+        assertNull(catalog.find(misspelt))
+        assertEquals(original, catalog.search(misspelt).first().first)
+        assertTrue(catalog.search(SongIdentity("Completely different", "Someone", "", 0L)).isEmpty())
+        assertEquals(2, catalog.search(SongIdentity("", "Aoi", "", 0L)).size)
     }
 }

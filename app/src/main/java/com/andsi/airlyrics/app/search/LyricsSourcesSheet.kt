@@ -60,7 +60,7 @@ class LyricsSourcesSheet : DialogFragment() {
         closing = savedInstanceState?.getBoolean(CLOSING) == true
         val ordered = requireArguments().getStringArrayList(ORDER).orEmpty()
             .mapNotNull(LyricsSearchSource::fromKeyOrNull)
-            .filter { it in LyricsSearchSource.onlineSources }
+            .filter { it in LyricsSearchSource.manualSources }
         sourceOrder = (ordered + LyricsSearchSource.onlineSources).distinct()
         selected.retainAll(sourceOrder.map { it.key }.toSet())
     }

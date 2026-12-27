@@ -39,7 +39,6 @@ internal data class LyricsCardOptions(
     val movable: Boolean = false,
     val background: LyricsCardBackground = LyricsCardBackground.COVER,
     val opacity: Float = 1f,
-    val alwaysOnDisplay: Boolean = true,
 )
 
 /** One lyric line laid out for the card: romaji, words and translation. */

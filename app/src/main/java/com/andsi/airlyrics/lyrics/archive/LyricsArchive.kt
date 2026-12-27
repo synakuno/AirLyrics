@@ -1,8 +1,11 @@
 package com.andsi.airlyrics.lyrics.archive
 
 import android.content.Context
+import androidx.core.content.edit
 import com.andsi.airlyrics.core.model.SongIdentity
 import com.andsi.airlyrics.lyrics.BroadcastLyricsChangedPublisher
+import com.andsi.airlyrics.lyrics.LyricsLookupErrorType
+import com.andsi.airlyrics.lyrics.LyricsLookupException
 import com.andsi.airlyrics.lyrics.LyricsLookupRequest
 import com.andsi.airlyrics.lyrics.LyricsProviderResult
 import com.andsi.airlyrics.lyrics.parser.TtmlParseResult
@@ -31,6 +34,7 @@ internal object LyricsArchive {
 
     private const val ADDRESS = "https://codeload.github.com/$REPOSITORY/zip/refs/heads/main"
     private const val CHECK_EVERY_MS = 5 * 60 * 1_000L
+    private const val SEARCH_CHECK_EVERY_MS = 20_000L
     private const val TIMEOUT_MS = 6_000
     private const val MAX_ZIP_BYTES = 40L * 1024 * 1024
     private const val MAX_FILE_BYTES = 4L * 1024 * 1024
@@ -72,6 +76,13 @@ internal object LyricsArchive {
         val context = request.context
         val song = SongIdentity(request.title, request.artist, request.album, request.durationMs)
         lastSong = song
+        val selection = ManualLyricsSelectionStore.read(context, song)
+        if (selection != null) {
+            // Another source chosen by hand stays; a file of the archive chosen by hand keeps up with its corrections.
+            if (selection.info.providerId != PROVIDER_ID) return null
+            if (online && isStale(context)) background.execute { refresh(context, force = false) }
+            return choices(context).getString(song.storageKey(), null)?.let { fetch(context, it) }
+        }
         val stored = read(context, song)
         if (stored != null) {
             // The copy answers at once; a correction published since then replaces it on its own.
@@ -93,11 +104,16 @@ internal object LyricsArchive {
     private fun read(context: Context, song: SongIdentity): Stored? = synchronized(lock) {
         val current = load(context) ?: return null
         val found = catalog?.find(song) ?: return null
+        val lyrics = parse(context, found) ?: return null
+        Stored(lyrics, current.files[found.path]?.sinceMs ?: 0L)
+    }
+
+    private fun parse(context: Context, found: ArchiveSong): LyricsProviderResult? {
         val text = readFile(context, found.path) ?: return null
         val document = (TtmlParser.parse(text, lenient = true) as? TtmlParseResult.Success)?.document ?: return null
         val parsed = document.toParsedWordByWordLyrics(allowLineOnly = true)
         if (parsed.lineLrc.isBlank()) return null
-        val lyrics = LyricsProviderResult(
+        return LyricsProviderResult(
             providerId = PROVIDER_ID,
             providerName = REPOSITORY,
             lineLrc = parsed.lineLrc,
@@ -107,8 +123,39 @@ internal object LyricsArchive {
             matchedAlbum = found.album,
             matchedDurationMs = found.durationMs,
         )
-        Stored(lyrics, current.files[found.path]?.sinceMs ?: 0L)
     }
+
+    /** Every file that looks like [query], with how sure it is from 0 to 1. Songs just uploaded are included. */
+    fun search(context: Context, query: SongIdentity): List<Pair<ArchiveSong, Double>> {
+        val checkedAt = synchronized(lock) { load(context) }?.checkedAtMs ?: 0L
+        val isRecent = System.currentTimeMillis() - checkedAt in 0 until SEARCH_CHECK_EVERY_MS
+        val refreshed = if (isRecent) Refresh.Current else refresh(context, force = true)
+        val songs = synchronized(lock) {
+            load(context)
+            catalog
+        }
+        if (songs == null && refreshed is Refresh.Failed) {
+            throw LyricsLookupException(PROVIDER_ID, REPOSITORY, LyricsLookupErrorType.NetworkError, "The archive is not downloaded")
+        }
+        return songs?.search(query).orEmpty()
+    }
+
+    fun fetch(context: Context, path: String): LyricsProviderResult? = synchronized(lock) {
+        load(context) ?: return null
+        catalog?.songs?.firstOrNull { it.path == path }?.let { parse(context, it) }
+    }
+
+    /** Notes which file the user picked for [song], so that later corrections of that file reach it. */
+    fun rememberChoice(context: Context, song: SongIdentity, lyrics: LyricsProviderResult) {
+        val picked = SongIdentity(lyrics.matchedTitle, lyrics.matchedArtist, lyrics.matchedAlbum, lyrics.matchedDurationMs)
+        val path = synchronized(lock) {
+            load(context)
+            catalog?.songs?.firstOrNull { it.identity() == picked }?.path
+        }
+        choices(context).edit { if (path == null) remove(song.storageKey()) else putString(song.storageKey(), path) }
+    }
+
+    private fun choices(context: Context) = context.getSharedPreferences("lyrics_archive_choices", Context.MODE_PRIVATE)
 
     private fun isStale(context: Context): Boolean {
         val now = System.currentTimeMillis()
@@ -117,7 +164,6 @@ internal object LyricsArchive {
     }
 
     private fun hasNewerChoice(context: Context, song: SongIdentity, sinceMs: Long): Boolean = LyricsStorage.withStorageLock {
-        if (ManualLyricsSelectionStore.read(context, song) != null) return@withStorageLock true
         val local = LyricsStorage.readLyricsTextInfo(context, song.title, song.artist, song.durationMs)
             ?: return@withStorageLock false
         val byHand = local.provenance == LyricsStorage.PROVENANCE_MANUAL_IMPORT ||

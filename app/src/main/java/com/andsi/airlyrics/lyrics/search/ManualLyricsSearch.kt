@@ -5,6 +5,7 @@ import com.andsi.airlyrics.BuildConfig
 import com.andsi.airlyrics.core.model.LyricsSearchSource
 import com.andsi.airlyrics.core.model.SongIdentity
 import com.andsi.airlyrics.lyrics.*
+import com.andsi.airlyrics.lyrics.archive.LyricsArchive
 import com.andsi.airlyrics.lyrics.providers.*
 import com.andsi.airlyrics.lyrics.storage.SpicyLyricsCache
 import org.json.JSONObject
@@ -41,6 +42,11 @@ internal class ManualLyricsSearch(
     fun searchCandidates(source: LyricsSearchSource, query: SongIdentity, token: LyricsLookupCancellationToken): List<LyricsCandidate> {
         if (source == LyricsSearchSource.UNISON) {
             return unison.search(query, token).map { LyricsCandidate(source, it.id.toString(), it.song, it.score) }
+        }
+        if (source == LyricsSearchSource.ARCHIVE) {
+            return LyricsArchive.search(context, query).map { (song, score) ->
+                LyricsCandidate(source, song.path, song.identity(), score)
+            }
         }
         if (source == LyricsSearchSource.AMLL) {
             return AmllTtmlProvider.search(context, query, token).map { (entry, score) ->
@@ -106,6 +112,11 @@ internal class ManualLyricsSearch(
                 val version = unison.fetchVersion(candidate.id.toLong(), token)
                     ?: return ManualLyricsFetchResult.Unavailable(LyricsUnavailableReason.UNKNOWN)
                 return ManualLyricsFetchResult.Available(version.lyrics)
+            }
+            if (candidate.source == LyricsSearchSource.ARCHIVE) {
+                return LyricsArchive.fetch(context, candidate.id)
+                    ?.let(ManualLyricsFetchResult::Available)
+                    ?: ManualLyricsFetchResult.Unavailable(LyricsUnavailableReason.UNSUPPORTED_FORMAT)
             }
             if (candidate.source == LyricsSearchSource.AMLL) {
                 return AmllTtmlProvider.fetchFile(context, candidate.id, candidate.song, token)
@@ -220,6 +231,7 @@ internal class ManualLyricsSearch(
     ): Boolean {
         require(result.manualUnavailableReason() == null) { "Invalid lyrics cannot be applied" }
         require(result.access?.isExpired() != true) { "Preview expired" }
+        if (result.providerId == LyricsArchive.PROVIDER_ID) LyricsArchive.rememberChoice(context, target, result)
         return committer.applySelection(target, result, token, approvedRevision)
     }
 

@@ -1,0 +1,68 @@
+v2.0.0 - 2026-12-27
+
+Añadido
+- La app pasa a llamarse Utagoe («voz que canta») y estrena logo.
+- Acerca de muestra la versión de AirLyrics y la de Utagoe, con el historial completo.
+- Tu archivo de GitHub aparece en la búsqueda manual, con el porcentaje de coincidencia de cada canción.
+- Si eliges a mano una letra de tu archivo, sigue recibiendo las correcciones que subas.
+
+Mejorado
+- La tarjeta de la pantalla de bloqueo se esconde al abrir las notificaciones y vuelve al cerrarlas.
+
+Quitado
+- La letra dibujada sobre el Always On Display: se quedaba congelada y tapaba el reloj.
+
+
+v1.4.0 - 2026-12-27
+
+Añadido
+- Las canciones de tu archivo de GitHub se cargan solas y van antes que las demás fuentes.
+- Botón para buscar novedades en el archivo al momento.
+- Letra sobre el Always On Display, en pruebas.
+
+Mejorado
+- QQ Music, KuGou y NetEase encuentran más canciones palabra por palabra, aunque los datos estén escritos de otra forma.
+- Las letras guardadas línea por línea se cambian solas cuando aparece una versión palabra por palabra.
+
+
+v1.3.0 - 2026-12-27
+
+Añadido
+- «Aparecer al cantar»: la letra sale poco a poco, como en el PC.
+- Letras que suben y brillan en las notas largas, al estilo de Apple Music.
+- Tarjeta con karaoke en la pantalla de bloqueo.
+- Mover, bloquear y restablecer la tarjeta desde sus ajustes rápidos.
+- Desliza hacia arriba para apartar la tarjeta y hacia abajo para recuperarla.
+- Fuente nueva: AMLL TTML DB.
+
+Mejorado
+- Pestaña Flotante rehecha en torno a la tarjeta, con vista previa.
+- Pausar y adelantar responden aunque el reproductor ignore la primera orden.
+
+Quitado
+- Las traducciones al chino que se añadían solas.
+
+
+v1.2.0 - 2026-12-27
+
+Añadido
+- La letra en la Now Bar y en la pantalla de bloqueo.
+
+
+v1.1.0 - 2026-12-27
+
+Añadido
+- Tarjeta de letra con estilo de Samsung en lugar del texto flotante.
+- Dúos a cada lado y segundas voces debajo, más pequeñas.
+- Controles de reproducción al tocar la tarjeta.
+
+Arreglado
+- Las traducciones con dos puntos ya no se pierden.
+
+
+v1.0.0 - 2026-12-26
+
+Añadido
+- Romaji bajo la letra japonesa de los archivos .ttml.
+- Voces separadas por lado y color, con el nombre de cada cantante.
+- Se instala junto a la AirLyrics original.

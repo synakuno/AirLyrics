@@ -68,7 +68,7 @@ private fun MainUiHost.aboutSettingsCard(): View {
     val card = settingsCategoryCard(
         title = getString(R.string.ui_about),
         subtitle = getString(R.string.ui_version_project_link_and_changelog),
-        status = "AirLyrics ${getAppVersionName()}",
+        status = "${getString(R.string.app_name)} ${loadEditionReleaseNotes().firstOrNull()?.version.orEmpty()}",
         iconRes = R.drawable.ic_air_info,
     ) { uiActions.openSettingsSubPage(SettingsSubPage.ABOUT) }
     card.transitionName = SettingsSubPage.ABOUT.name

@@ -332,7 +332,10 @@ internal class LyricsSearchSession(
         val pinned=(ranked+originals).filter { it.spotifyIdMatch }
         val merged=if (original) (pinned+ranked+originals).distinctBy { it.id }
             else (pinned+originals+ranked).distinctBy { it.id }
-        val ordered=rankMergedCandidates(merged).sortedByDescending { it.spotifyIdMatch }
+        val ordered=if (source==LyricsSearchSource.ARCHIVE) {
+            // Its scores mean the same for every query, and the list shows them.
+            (ranked+originals).sortedByDescending { it.score }.distinctBy { it.id }
+        } else rankMergedCandidates(merged).sortedByDescending { it.spotifyIdMatch }
         val result=previous.copy(
             loading=sourcePending(source,completedKey), candidates=ordered,
             error=if (ordered.isNotEmpty()) null else previous.error ?: error,

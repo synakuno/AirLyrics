@@ -185,8 +185,11 @@ open class FloatingLyricsService : Service() {
     private val lockScreenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             card.refreshLocked()
+            LyricsLockScreenService.forgetShade()
             if (intent?.action == Intent.ACTION_USER_PRESENT) card.window.restart()
             if (!shouldSyncLyrics()) return
+            // The clock may have stood still while the processor slept.
+            if (intent?.action == Intent.ACTION_SCREEN_ON) refreshSelectedCurrentMediaInfo()
             card.tick()
             scheduleNextLyricsSync()
         }

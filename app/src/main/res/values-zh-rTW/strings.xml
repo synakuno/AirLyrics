@@ -1,7 +1,7 @@
 <resources>
     <string name="ui_expand_text">展開文字</string>
     <string name="ui_collapse_text">收合文字</string>
-    <string name="app_name">AirLyrics Voces</string>
+    <string name="app_name">Utagoe</string>
     <string name="local_source_cache_provider">本機快取 · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">格式錯誤：第 %1$s%2$s 行\n\n行時間 [00:12.34] · 字詞時間 &lt;00:12.34&gt;；翻譯行只需行時間</string>
     <string name="lyrics_lookup_failed">%1$s 搜尋失敗</string>
@@ -540,9 +540,9 @@
     <string name="ui_card_lock">鎖定</string>
     <string name="ui_card_reset">重設</string>
     <string name="ui_player_no_answer">播放器沒有回應</string>
-    <string name="ui_lock_screen_service">AirLyrics 鎖定畫面歌詞</string>
-    <string name="ui_lock_screen_service_description">在鎖定畫面上繪製歌詞卡片。它無法讀取螢幕內容，也看不到您輸入的內容。</string>
-    <string name="ui_lock_screen_card_hint">請在已安裝的應用程式中開啟 AirLyrics</string>
+    <string name="ui_lock_screen_service">Utagoe 鎖定畫面歌詞</string>
+    <string name="ui_lock_screen_service_description">在鎖定畫面上繪製歌詞卡片，並在通知面板開啟時將其隱藏。它無法讀取螢幕內容，也看不到您輸入的內容。</string>
+    <string name="ui_lock_screen_card_hint">請在已安裝的應用程式中開啟 Utagoe</string>
     <string name="ui_card_appear_long">唱到時出現</string>
     <string name="ui_hide_chinese_translations">移除中文翻譯</string>
     <string name="ui_card_lift">文字上浮</string>
@@ -676,7 +676,6 @@
     <string name="ui_tile_hide">移入垃圾桶</string>
     <string name="ui_tile_restore">放回%1$s</string>
     <string name="ui_tile_trash_empty">將設定磁貼拖到這裡，即可在主頁隱藏它。</string>
-    <string name="ui_always_on_display">螢幕關閉顯示</string>
     <string name="ui_archive">我的 GitHub 歌詞庫</string>
     <string name="ui_archive_hint">%1$s 中的歌曲會自動載入，並優先於其他所有來源和已儲存的歌詞。新歌詞幾分鐘內即可使用。</string>
     <string name="ui_archive_status">%1$d 首歌曲 · 檢查於 %2$s</string>
@@ -684,4 +683,8 @@
     <string name="ui_archive_update">立即更新</string>
     <string name="ui_archive_updating">正在更新…</string>
     <string name="ui_archive_failed">無法連線 GitHub</string>
+    <string name="search_match_percent">相符度 %1$d%%</string>
+    <string name="ui_edition_history">版本歷史</string>
+    <string name="ui_edition_version">%1$s %2$s，版本歷史</string>
+    <string name="ui_edition_credit">基於 AndSi-327 的 AirLyrics（MIT）</string>
 </resources>

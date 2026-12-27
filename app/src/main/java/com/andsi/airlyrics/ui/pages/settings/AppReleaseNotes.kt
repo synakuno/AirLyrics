@@ -39,11 +39,17 @@ internal fun formatGitHubReleaseNotes(markdown: String): String =
 
 internal fun Context.loadBundledReleaseNotes(): List<AppReleaseNotes> =
     listOf("changelog.txt", "changelog_current.txt")
-        .flatMap { name ->
-            try {
-                assets.open(name).bufferedReader().use { parseAppReleaseNotes(it.readText()) }
-            } catch (_: IOException) {
-                emptyList()
-            }
-        }
+        .flatMap(::readReleaseNotes)
         .distinctBy(AppReleaseNotes::version)
+
+/** The history of this edition, newest first. The first entry is the version installed. */
+internal fun Context.loadEditionReleaseNotes(): List<AppReleaseNotes> {
+    val spanish = resources.configuration.locales[0].language == "es"
+    return readReleaseNotes(if (spanish) "utagoe_changelog_es.txt" else "utagoe_changelog.txt")
+}
+
+private fun Context.readReleaseNotes(name: String): List<AppReleaseNotes> = try {
+    assets.open(name).bufferedReader().use { parseAppReleaseNotes(it.readText()) }
+} catch (_: IOException) {
+    emptyList()
+}

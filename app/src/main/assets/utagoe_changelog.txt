@@ -1,0 +1,68 @@
+v2.0.0 - 2026-12-27
+
+Added
+- The app is now called Utagoe ("singing voice") and has a new logo.
+- About shows the versions of AirLyrics and Utagoe, with the full history.
+- Your GitHub archive appears in the search by hand, with how well each song matches.
+- Lyrics picked by hand from your archive keep receiving the corrections you upload.
+
+Improved
+- The lock screen card hides while the notifications are open and comes back afterwards.
+
+Removed
+- Lyrics drawn over the Always On Display: they froze and covered the clock.
+
+
+v1.4.0 - 2026-12-27
+
+Added
+- Songs in your GitHub archive load by themselves, before every other source.
+- A button to check the archive for news right away.
+- Lyrics over the Always On Display, as a trial.
+
+Improved
+- QQ Music, KuGou and NetEase find more word-by-word songs, even when the details are spelt differently.
+- Saved line-by-line lyrics are replaced when a word-by-word version turns up.
+
+
+v1.3.0 - 2026-12-27
+
+Added
+- "Appear when sung": the lyrics come out little by little, like on the PC.
+- Letters that rise and glow on long notes, in the style of Apple Music.
+- A karaoke card on the lock screen.
+- Move, lock and reset the card from its quick settings.
+- Swipe up to tuck the card away and down to bring it back.
+- New source: AMLL TTML DB.
+
+Improved
+- The Floating tab is rebuilt around the card, with a preview.
+- Pausing and seeking work even if the player ignores the first order.
+
+Removed
+- The Chinese translations that were added on their own.
+
+
+v1.2.0 - 2026-12-27
+
+Added
+- Lyrics in the Now Bar and on the lock screen.
+
+
+v1.1.0 - 2026-12-27
+
+Added
+- A Samsung-style lyrics card instead of the floating text.
+- Duets on each side and backing vocals underneath, smaller.
+- Playback controls when the card is tapped.
+
+Fixed
+- Translations with a colon are no longer lost.
+
+
+v1.0.0 - 2026-12-26
+
+Added
+- Romaji under the Japanese lyrics of .ttml files.
+- Voices separated by side and color, with the name of each singer.
+- It installs next to the original AirLyrics.
