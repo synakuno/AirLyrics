@@ -85,43 +85,44 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 <details open>
 <summary><b>Full comparison</b></summary>
 
-| | AirLyrics 1.2.12 | AirLyrics+ 2.2.0 |
-| :--- | :---: | :---: |
-| **Display** | | |
-| Floating window with fonts, colors, rotation, blur, and presets | ✅ | ✅ |
-| Lyrics card with the album cover as background | — | ✅ |
-| Playback controls and seeking on the lyrics | — | ✅ |
-| Mini mode and swipe to put away | — | ✅ |
-| Hide when paused, or show only over chosen apps | ✅ | ✅ |
-| Hide during silences within the song | — | ✅ |
-| **Lock screen** | | |
-| Lyrics in the title of the system player | — | ✅ |
-| Lyrics in the Now Bar (Samsung) | — | ✅ |
-| Full karaoke card | — | ✅ |
-| **Karaoke** | | |
-| Word-by-word highlighting | ✅ | ✅ |
-| Spicy, Pop-in, and other animations in the floating window | ✅ | ✅ |
-| Words that appear as they are sung, rise, and glow on long notes in the card | — | ✅ |
-| Romaji from `.ttml` files | — | ✅ |
-| Side, color, and name for each singer | — | ✅ |
-| Second voice below, in a smaller size | — | ✅ |
-| **Lyrics** | | |
-| NetEase, Musixmatch, LRCLIB, and Unison | ✅ | ✅ |
-| Apple Music, with your subscription | ✅ | ✅ |
-| Word-synced search in NetEase, QQ Music, and KuGou | ✅ | ✅ |
-| Spicy Lyrics | ✅ | — |
-| AMLL TTML DB | — | ✅ |
-| GitHub archive with Spanish translations | — | ✅ |
-| Saved lyrics upgraded when a word-by-word version turns up | — | ✅ |
-| Remove Chinese translations | — | ✅ |
-| Import, edit, and export lyrics, one by one or in batches | ✅ | ✅ |
-| Timing offset for each song or player | ✅ | ✅ |
-| **General** | | |
-| Languages | 4 | 10 |
-| Updates from the app | ✅ | ✅ |
-| Ads, accounts of its own, or analytics | None | None |
-| Accessibility permission | Not used | Optional, for the lock screen card |
-| License | MIT | MIT |
+<table>
+<tr><th></th><th>AirLyrics 1.2.12</th><th>AirLyrics+ 2.2.0</th></tr>
+<tr><th colspan="3" align="left">🪟 Display</th></tr>
+<tr><td>Floating window with fonts, colors, rotation, blur, and presets</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Lyrics card with the album cover as background</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Playback controls and seeking on the lyrics</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Mini mode and swipe to put away</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Hide when paused, or show only over chosen apps</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Hide during silences within the song</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><th colspan="3" align="left">🔒 Lock screen</th></tr>
+<tr><td>Lyrics in the title of the system player</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Lyrics in the Now Bar (Samsung)</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Full karaoke card</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><th colspan="3" align="left">🎤 Karaoke</th></tr>
+<tr><td>Word-by-word highlighting</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Spicy, Pop-in, and other animations in the floating window</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Words that appear as they are sung, rise, and glow on long notes in the card</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Romaji from <code>.ttml</code> files</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Side, color, and name for each singer</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Second voice below, in a smaller size</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><th colspan="3" align="left">🔎 Lyrics</th></tr>
+<tr><td>NetEase, Musixmatch, LRCLIB, and Unison</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Apple Music, with your subscription</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Word-synced search in NetEase, QQ Music, and KuGou</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Spicy Lyrics</td><td align="center">✅</td><td align="center">—</td></tr>
+<tr><td>AMLL TTML DB</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>GitHub archive with Spanish translations</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Saved lyrics upgraded when a word-by-word version turns up</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Remove Chinese translations</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Import, edit, and export lyrics, one by one or in batches</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Timing offset for each song or player</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><th colspan="3" align="left">⚙️ General</th></tr>
+<tr><td>Languages</td><td align="center">4</td><td align="center">10</td></tr>
+<tr><td>Updates from the app</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Ads, accounts of its own, or analytics</td><td align="center">None</td><td align="center">None</td></tr>
+<tr><td>Accessibility permission</td><td align="center">Not used</td><td align="center">Optional, for the lock screen card</td></tr>
+<tr><td>License</td><td align="center">MIT</td><td align="center">MIT</td></tr>
+</table>
 
 </details>
 
@@ -365,43 +366,44 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 <details open>
 <summary><b>Comparación completa</b></summary>
 
-| | AirLyrics 1.2.12 | AirLyrics+ 2.2.0 |
-| :--- | :---: | :---: |
-| **Visualización** | | |
-| Ventana flotante con fuentes, colores, giro, desenfoque y preajustes | ✅ | ✅ |
-| Tarjeta de letra con la carátula de fondo | — | ✅ |
-| Controles de reproducción y avance sobre la letra | — | ✅ |
-| Modo mini y deslizar para recogerla | — | ✅ |
-| Ocultarse en pausa o mostrarse solo en las apps elegidas | ✅ | ✅ |
-| Ocultarse en los silencios de la canción | — | ✅ |
-| **Pantalla de bloqueo** | | |
-| Letra en el título del reproductor del sistema | — | ✅ |
-| Letra en la Now Bar (Samsung) | — | ✅ |
-| Tarjeta de karaoke completa | — | ✅ |
-| **Karaoke** | | |
-| Resaltado palabra por palabra | ✅ | ✅ |
-| Animaciones Spicy, Pop-in y otras en la ventana flotante | ✅ | ✅ |
-| Palabras que aparecen al cantarse, suben y brillan en las notas largas en la tarjeta | — | ✅ |
-| Romaji de los archivos `.ttml` | — | ✅ |
-| Lado, color y nombre para cada cantante | — | ✅ |
-| Segunda voz debajo, más pequeña | — | ✅ |
-| **Letras** | | |
-| NetEase, Musixmatch, LRCLIB y Unison | ✅ | ✅ |
-| Apple Music, con suscripción | ✅ | ✅ |
-| Búsqueda palabra por palabra en NetEase, QQ Music y KuGou | ✅ | ✅ |
-| Spicy Lyrics | ✅ | — |
-| AMLL TTML DB | — | ✅ |
-| Archivo de GitHub con traducciones al castellano | — | ✅ |
-| Mejora de letras guardadas cuando aparece una versión palabra por palabra | — | ✅ |
-| Quitar traducciones en chino | — | ✅ |
-| Importar, editar y exportar letras, de una en una o por lotes | ✅ | ✅ |
-| Desfase para cada canción o reproductor | ✅ | ✅ |
-| **General** | | |
-| Idiomas | 4 | 10 |
-| Actualizaciones desde la app | ✅ | ✅ |
-| Anuncios, cuentas propias o analíticas | Nada | Nada |
-| Permiso de accesibilidad | No se usa | Opcional, para la tarjeta de la pantalla de bloqueo |
-| Licencia | MIT | MIT |
+<table>
+<tr><th></th><th>AirLyrics 1.2.12</th><th>AirLyrics+ 2.2.0</th></tr>
+<tr><th colspan="3" align="left">🪟 Visualización</th></tr>
+<tr><td>Ventana flotante con fuentes, colores, giro, desenfoque y preajustes</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Tarjeta de letra con la carátula de fondo</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Controles de reproducción y avance sobre la letra</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Modo mini y deslizar para recogerla</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Ocultarse en pausa o mostrarse solo en las apps elegidas</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Ocultarse en los silencios de la canción</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><th colspan="3" align="left">🔒 Pantalla de bloqueo</th></tr>
+<tr><td>Letra en el título del reproductor del sistema</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Letra en la Now Bar (Samsung)</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Tarjeta de karaoke completa</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><th colspan="3" align="left">🎤 Karaoke</th></tr>
+<tr><td>Resaltado palabra por palabra</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Animaciones Spicy, Pop-in y otras en la ventana flotante</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Palabras que aparecen al cantarse, suben y brillan en las notas largas en la tarjeta</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Romaji de los archivos <code>.ttml</code></td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Lado, color y nombre para cada cantante</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Segunda voz debajo, más pequeña</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><th colspan="3" align="left">🔎 Letras</th></tr>
+<tr><td>NetEase, Musixmatch, LRCLIB y Unison</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Apple Music, con suscripción</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Búsqueda palabra por palabra en NetEase, QQ Music y KuGou</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Spicy Lyrics</td><td align="center">✅</td><td align="center">—</td></tr>
+<tr><td>AMLL TTML DB</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Archivo de GitHub con traducciones al castellano</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Mejora de letras guardadas cuando aparece una versión palabra por palabra</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Quitar traducciones en chino</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Importar, editar y exportar letras, de una en una o por lotes</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Desfase para cada canción o reproductor</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><th colspan="3" align="left">⚙️ General</th></tr>
+<tr><td>Idiomas</td><td align="center">4</td><td align="center">10</td></tr>
+<tr><td>Actualizaciones desde la app</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td>Anuncios, cuentas propias o analíticas</td><td align="center">Nada</td><td align="center">Nada</td></tr>
+<tr><td>Permiso de accesibilidad</td><td align="center">No se usa</td><td align="center">Opcional, para la tarjeta de la pantalla de bloqueo</td></tr>
+<tr><td>Licencia</td><td align="center">MIT</td><td align="center">MIT</td></tr>
+</table>
 
 </details>
 
