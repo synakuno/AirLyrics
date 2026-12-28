@@ -20,6 +20,7 @@ import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import com.andsi.airlyrics.lyrics.display.LyricsCardTimeline
 import com.andsi.airlyrics.media.PlaybackClock
+import com.andsi.airlyrics.settings.store.FloatingLyricsFontStore
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.concurrent.TimeUnit
@@ -71,14 +72,13 @@ class VideoClipsTest {
 
     private class Do(val at: Double, val what: Stage.() -> Unit)
 
-    private inner class Stage(name: String, lines: List<WordByWordLine>, private val fps: Int, private val labels: LyricsCardHost.Labels, options: LyricsCardOptions) : LyricsCardHost {
+    private inner class Stage(name: String, lines: List<WordByWordLine>, private val fps: Int, override val labels: LyricsCardHost.Labels, options: LyricsCardOptions) : LyricsCardHost {
         override val timeline = LyricsCardTimeline.of(emptyList(), lines)
         override var options = options
         override val title = "真夜中のオレンジ"
         override val artist = "Aoi & Ren"
         override val durationMs = 214_000L
         override var isPlaying = true
-        override val labels get() = this@Stage.labels
         var position = 0.0
         val shift = 22_000L
         var now = 100_000.0
@@ -232,7 +232,6 @@ class VideoClipsTest {
             Do(2.6) { tap(WIDTH / 2f, 118 * 3f) },
             Do(3.6) { tap(WIDTH / 2f, 118 * 3f) },
             Do(6.8) { chip(2) },
-            Do(8.0) { tap(WIDTH / 2f, 30 * 3f) },
             Do(11.4) { options = options.copy(mini = false) },
             Do(13.0) { swipe(-200f) },
             Do(15.0) { swipe(160f) },
@@ -256,7 +255,7 @@ class VideoClipsTest {
         val view = FloatingLyricsTextView(context).apply {
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             textSize = 25f
-            FloatingLyricsFontStore.applyTypeface(this, FloatingLyricsFontFamily.SYSTEM_DEFAULT, 7, null)
+            FloatingLyricsFontStore.applyTypeface(this, FloatingLyricsFontFamily.SYSTEM_DEFAULT, 700, null)
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_GRAVITY
             setTextColor(Color.WHITE)
