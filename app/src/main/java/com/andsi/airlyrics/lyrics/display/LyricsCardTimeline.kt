@@ -17,10 +17,10 @@ internal class CardLine(
     internal val voiceId: String? = null,
     internal val isGroup: Boolean = false,
     internal val isBackground: Boolean = false,
-    readRomaji: () -> List<WordByWordSegment> = { emptyList() },
+    readRomaji: () -> List<RomajiPiece> = { emptyList() },
 ) {
     /** The [romaji] with the time of the syllables it stands for. Empty if the line has no words with their time. */
-    val timedRomaji: List<WordByWordSegment> by lazy(LazyThreadSafetyMode.NONE, readRomaji)
+    val timedRomaji: List<RomajiPiece> by lazy(LazyThreadSafetyMode.NONE, readRomaji)
 
     /** Sung over another line, so it is shown below it and smaller. */
     var isSecondary = false

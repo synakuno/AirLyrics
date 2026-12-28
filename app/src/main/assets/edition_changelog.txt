@@ -10,6 +10,8 @@ Improved
 Fixed
 - Songs that already had saved lyrics timed word by word did not get the romaji, the translation, or the voices that were found later.
 - A translation into Chinese that is not shown is no longer listed as the translation of the song.
+- Words that a source times all at once have their romaji shared out, each over its own characters and in its own row.
+- Musixmatch did not recognize some songs because of how it writes the guest artists, a few seconds of difference, or the name of the album.
 
 
 v2.4.3 - 2026-12-28

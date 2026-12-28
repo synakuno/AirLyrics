@@ -81,7 +81,7 @@ internal object WordTimingUpgrade {
     }
 
     private fun attemptKey(song: SongIdentity, sources: List<LyricsSearchSource>, aids: ReadingAids?): String =
-        song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|") + aids?.let { "|${it.key}+7" }.orEmpty()
+        song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|") + aids?.let { "|${it.key}+8" }.orEmpty()
 
     /** True if the song has not been tried lately. Until all the sources answer, it counts as tried only for a while. */
     private fun isDue(context: Context, key: String): Boolean {

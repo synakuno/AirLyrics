@@ -534,15 +534,26 @@ fn title_similarity(query_title: &str, candidate_title: &str) -> f64 {
         .fold(0.0, f64::max)
 }
 
+/// Catalogues disagree on where the guests go: "A" with "(feat. B)" in the title is also "A feat. B" or "A & B".
+fn performers(value: &str) -> Vec<&str> {
+    static SEPARATOR: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    SEPARATOR
+        .get_or_init(|| {
+            regex::Regex::new(r"(?i)[;,、，&/()（）]|(?:^|\s)(?:feat\.?|ft\.?|featuring|x|×)\s")
+                .expect("valid regex")
+        })
+        .split(value)
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .collect()
+}
+
 fn compare_artists(left: &str, right: &str) -> Option<f64> {
     let full = compare_optional_text(left, right)?;
-    let text_score = left
-        .split([';', ',', '、', '，'])
-        .flat_map(|left| {
-            right
-                .split([';', ',', '、', '，'])
-                .map(move |right| name_similarity(left.trim(), right.trim()))
-        })
+    let guests = performers(right);
+    let text_score = performers(left)
+        .iter()
+        .flat_map(|left| guests.iter().map(move |right| name_similarity(left, right)))
         .fold(full, f64::max);
     // A catalogue-learned romanization of the same performer is a known identity, not a text
     // guess: "Jay Chou" and "周杰倫" are the same artist even though no character matches.

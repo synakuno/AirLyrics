@@ -32,7 +32,7 @@ class RomajiPartsTest {
         assertParts("i|ma |fu|ta|ri|ni |God |bless", "\u3044|\u307E|\u3075|\u305F|\u308A|\u306B |God |bless", "ima futarini God bless")
         assertParts("watashi |tsu|i|te|i|ku |yo", "\u79C1|\u3064|\u3044|\u3066|\u3044|\u304F|\u3088", "watashi tsuiteiku yo")
         assertParts("is|sho |ni |gak|kou |e", "\u4E00|\u7DD2|\u306B|\u5B66|\u6821|\u3078", "issho ni gakkou e")
-        assertParts("sei|shun |ko|n|pu|re|k|ku|su", "\u9752|\u6625|\u30B3|\u30F3|\u30D7|\u30EC|\u30C3|\u30AF|\u30B9", "seishun konpurekkusu")
+        assertParts("sei|shun |ko|n|pu|rek||ku|su", "\u9752|\u6625|\u30B3|\u30F3|\u30D7|\u30EC|\u30C3|\u30AF|\u30B9", "seishun konpurekkusu")
         assertParts("Hello |se|kai |ai|shi|te|ru", "Hello |\u4E16|\u754C |\u611B|\u3057|\u3066|\u308B", "Hello sekai aishiteru")
         assertParts("(ra|bu)", "(\u30E9|\u30D6)", "(rabu)")
         assertParts("neo|ui |i|reum|eul", "\uB108|\uC758 |\uC774|\uB984|\uC744", "neoui ireumeul")
@@ -43,9 +43,27 @@ class RomajiPartsTest {
     fun aPieceLastsAsLongAsTheSyllablesThatShareIt() {
         val shared = line("\u304B|\u30FC|\u306E", "ka no")
         assertEquals(
-            listOf(WordByWordSegment("ka ", 0L, 200L), WordByWordSegment("no", 200L, 300L)), shared.timedRomaji(),
+            listOf(RomajiPiece("ka ", 0L, 200L, from = 0), RomajiPiece("no", 200L, 300L, from = 2)), shared.timedRomaji(),
         )
-        assertEquals(emptyList<WordByWordSegment>(), shared.copy(segments = emptyList()).timedRomaji())
+        assertEquals(emptyList<RomajiPiece>(), shared.copy(segments = emptyList()).timedRomaji())
+    }
+
+    @Test
+    fun aSmallKanaIsReadWithTheOneBefore() {
+        assertParts("Ay |ki|zu|kya ||mo|u", "Ay |\u6C17|\u3065|\u304D|\u3083|\u3082|\u3046", "Ay kizukya mou")
+    }
+
+    @Test
+    fun wordsTimedTogetherGoOverTheirOwnCharacters() {
+        val long = line("\u3042\u306A\u305F\u306F\u3044\u307E\u3069\u3053\u3067 |\u8AB0\u3068\u3044\u308B\u306E\u3067\u3057\u3087\u3046\uFF1F", "anata wa ima doko de dare to iru no deshou?")
+        val pieces = long.timedRomaji()
+        assertEquals("anata |wa |ima |doko |de |dare |to |iru |no |deshou?", pieces.joinToString("|") { it.text })
+        assertEquals(listOf(0, 3, 4, 6, 8, 10, 11, 12, 14, 15), pieces.map { it.from })
+        assertEquals(pieces.map { it.startMs }.sorted(), pieces.map { it.startMs })
+        val (first, second) = pieces.last().let { it.splitAt(it.cuts.first()) }
+        assertEquals("de" to "shou?", first.text to second.text)
+        assertEquals(16, second.from)
+        assertEquals(first.endMs, second.startMs)
     }
 
     @Test

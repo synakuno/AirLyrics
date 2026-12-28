@@ -577,6 +577,10 @@ fn fallback_error(source: &'static str, error_type: &'static str, message: &str)
 
 fn classify_error(message: &str) -> &'static str {
     let lower = message.to_lowercase();
+    // What follows names the songs that came up, whose numbers and titles can look like any other error.
+    if lower.starts_with("musixmatch content not found") {
+        return "NotFound";
+    }
     if lower.contains("missingcredentials")
         || lower.contains("credential")
         || lower.contains("token expired")

@@ -20,8 +20,10 @@ import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import com.andsi.airlyrics.core.model.LyricsCardBackground
 import com.andsi.airlyrics.lyrics.display.CardLine
+import com.andsi.airlyrics.lyrics.display.RomajiPiece
 import com.andsi.airlyrics.lyrics.display.VoiceSide
 import java.text.BreakIterator
+import kotlin.math.abs
 import kotlin.math.ceil
 
 /** How the card shows its lines. */
@@ -124,8 +126,8 @@ internal class LyricsCardBlock(
             end += line.segments[index].text.length
             end.coerceIn(0, shown.length)
         }
-        val syllables = if (karaoke && !singleLine && options.showRomaji && line.romaji.isNotEmpty()) syllablesOf(shown) else emptyList()
-        val aligned = if (syllables.isEmpty()) null else fitReading(shown, syllables, wordSize, smallSize, alignment)
+        val pieces = if (karaoke && !singleLine && options.showRomaji && line.romaji.isNotEmpty()) line.timedRomaji else emptyList()
+        val aligned = if (pieces.isEmpty()) null else fitReading(shown, pieces, leadingBlanks, wordSize, smallSize, alignment)
         reading = aligned?.second
         words = aligned?.first ?: fitWords(shown, wordSize, alignment, singleLine)
         scrolls = singleLine && words.width > width
@@ -143,50 +145,73 @@ internal class LyricsCardBlock(
         glyphs = if (karaoke) glyphsOf(shown) else emptyList()
     }
 
-    private fun syllablesOf(shown: String): List<Syllable> {
-        var next = 0
-        val places = line.timedRomaji.map { part ->
-            val index = (next until line.segments.size).firstOrNull { line.segments[it].startMs == part.startMs } ?: return emptyList()
-            next = index + 1
-            val start = if (index == 0) 0 else segmentEnds[index - 1]
-            (start until segmentEnds[index]).firstOrNull { !shown[it].isWhitespace() } ?: return emptyList()
+    private fun syllablesOf(pieces: List<RomajiPiece>, shown: String, leadingBlanks: Int): List<Syllable> {
+        val places = pieces.map { piece ->
+            val start = (piece.from - leadingBlanks).coerceAtLeast(0)
+            (start until shown.length).firstOrNull { !shown[it].isWhitespace() } ?: return emptyList()
         }
-        return line.timedRomaji.mapIndexed { index, part ->
-            Syllable(
-                part.text.trim(), part.text.last().isWhitespace(), places[index], places.getOrElse(index + 1) { shown.length },
-                part.startMs, part.endMs,
-            )
+        return pieces.mapIndexed { index, piece ->
+            val to = places.getOrElse(index + 1) { shown.length }
+            if (to <= places[index]) return emptyList()
+            Syllable(piece.text.trim(), piece.text.last().isWhitespace(), places[index], to, piece.startMs, piece.endMs)
         }
+    }
+
+    /** Cuts a piece whose characters go on in the next row, so that each row has its own romaji. */
+    private fun cutAtRows(pieces: List<RomajiPiece>, syllables: List<Syllable>, layout: StaticLayout, leadingBlanks: Int): List<RomajiPiece>? {
+        var hasCut = false
+        val result = pieces.flatMapIndexed { index, piece ->
+            val row = layout.getLineForOffset(syllables[index].from)
+            val end = layout.getLineEnd(row)
+            val cut = if (syllables[index].to <= end) null
+            else piece.cuts.filter { it.from - leadingBlanks > syllables[index].from }.minByOrNull { abs(it.from - leadingBlanks - end) }
+            if (cut == null) listOf(piece) else piece.splitAt(cut).toList().also { hasCut = true }
+        }
+        return result.takeIf { hasCut }
     }
 
     /** The words with room for the romaji of each syllable. Null if some part of it does not fit in the card. */
     private fun fitReading(
-        text: String, syllables: List<Syllable>, size: Float, smallSize: Float, alignment: Layout.Alignment,
+        text: String, pieces: List<RomajiPiece>, leadingBlanks: Int, size: Float, smallSize: Float, alignment: Layout.Alignment,
     ): Pair<StaticLayout, Reading>? {
         var fitted: Pair<StaticLayout, Reading>? = null
         for (scale in floatArrayOf(1f, .86f, .76f)) {
-            val large = paint(size * scale, sungColor, bold = true)
-            val small = paint(smallSize * scale, sungColor, bold = false).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
-            val widths = FloatArray(syllables.size) { small.measureText(syllables[it].text) }
-            if (widths.any { it > width }) return null
-            val blank = small.measureText(" ")
-            val spaced = SpannableString(text)
-            syllables.forEachIndexed { index, syllable ->
-                val gap = if (index == syllables.lastIndex) 0f else if (syllable.endsWord) blank else .5f * unit
-                val lacking = widths[index] + gap - Layout.getDesiredWidth(text, syllable.from, syllable.to, large)
-                if (lacking > 0f) {
-                    val last = text.offsetByCodePoints(syllable.to, -1)
-                    spaced.setSpan(RoomSpan(lacking), last, syllable.to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
+            var cut = pieces
+            var attempt: Pair<StaticLayout, Reading>? = null
+            // Each cut frees some room, which can move the end of the row.
+            for (round in 0..MAX_ROW_CUTS) {
+                val syllables = syllablesOf(cut, text, leadingBlanks).ifEmpty { return null }
+                attempt = placeReading(text, syllables, size * scale, smallSize * scale, alignment) ?: break
+                cut = cutAtRows(cut, syllables, attempt.first, leadingBlanks) ?: break
             }
-            val rowHeight = small.fontMetrics.let { it.descent - it.ascent }
-            val layout = layout(spaced, large, alignment, spacing = rowHeight)
-            val lefts = FloatArray(syllables.size) { layout.getPrimaryHorizontal(syllables[it].from) }
-            if (!settle(layout, syllables, lefts, widths, .25f * unit)) continue
-            fitted = layout to Reading(syllables, small, lefts, widths)
-            if (layout.lineCount <= 2) break
+            fitted = attempt ?: continue
+            if (fitted.first.lineCount <= 2) break
         }
         return fitted
+    }
+
+    private fun placeReading(
+        text: String, syllables: List<Syllable>, size: Float, smallSize: Float, alignment: Layout.Alignment,
+    ): Pair<StaticLayout, Reading>? {
+        val large = paint(size, sungColor, bold = true)
+        val small = paint(smallSize, sungColor, bold = false).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+        val widths = FloatArray(syllables.size) { small.measureText(syllables[it].text) }
+        if (widths.any { it > width }) return null
+        val blank = small.measureText(" ")
+        val spaced = SpannableString(text)
+        syllables.forEachIndexed { index, syllable ->
+            val gap = if (index == syllables.lastIndex) 0f else if (syllable.endsWord) blank else .5f * unit
+            val lacking = widths[index] + gap - Layout.getDesiredWidth(text, syllable.from, syllable.to, large)
+            if (lacking > 0f) {
+                val last = text.offsetByCodePoints(syllable.to, -1)
+                spaced.setSpan(RoomSpan(lacking), last, syllable.to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        val rowHeight = small.fontMetrics.let { it.descent - it.ascent }
+        val layout = layout(spaced, large, alignment, spacing = rowHeight)
+        val lefts = FloatArray(syllables.size) { layout.getPrimaryHorizontal(syllables[it].from) }
+        if (!settle(layout, syllables, lefts, widths, .25f * unit)) return null
+        return layout to Reading(syllables, small, lefts, widths)
     }
 
     /**
@@ -436,6 +461,7 @@ internal class LyricsCardBlock(
     private companion object {
         const val UNSUNG_ALPHA = 92
         const val SMALL_EDGE = .65f
+        const val MAX_ROW_CUTS = 4
         const val MIN_CLIMB_MS = 380L
         const val MAX_CLIMB_MS = 900L
         const val REST_HEIGHT = 1.2f

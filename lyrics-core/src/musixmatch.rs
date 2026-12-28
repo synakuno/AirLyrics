@@ -271,6 +271,8 @@ struct CandidatePool {
     tracks: HashMap<u64, ScoredTrack>,
     /// Among good matches, those timed word by word go first.
     prefers_words: bool,
+    /// The songs that came up but did not seem to be the same one, to tell the user.
+    rejected: Vec<String>,
 }
 
 impl CandidatePool {
@@ -287,11 +289,20 @@ impl CandidatePool {
             album: &track.album_name,
             duration_ms: candidate_duration_ms,
         };
-        let Some(assessment) = crate::confidence::assess(query, candidate) else {
+        let Some(match_score) = crate::confidence::assess(query, candidate)
+            .map(|assessment| assessment.score)
+            .or_else(|| crate::confidence::assess_release(query, candidate))
+        else {
             stats.rejected_evidence = 1;
+            self.rejected.push(format!(
+                "{} · {} · {}:{:02}",
+                track.track_name,
+                track.artist_name,
+                track.track_length / 60,
+                track.track_length % 60
+            ));
             return stats;
         };
-        let match_score = assessment.score;
 
         let confident_early_match = is_confident_early_match(&match_score);
         let already_present = self.tracks.contains_key(&track.track_id);
@@ -787,6 +798,26 @@ async fn find_usable_lyrics_with_backend<B: MusixmatchBackend>(
         }
     }
 
+    // The flags of the catalogue are sometimes wrong: a song can be timed word by word and say that it is not.
+    if let Some(candidate) = selected.iter().find(|candidate| {
+        requests.richsync_left > 0
+            && candidate.confident_early_match
+            && !candidate.track.instrumental
+            && !requests.richsync_asked.contains(&candidate.track.track_id)
+    }) {
+        if budget.can_spend_reserving(MUSIXMATCH_MATCHER_REQUEST_RESERVE) {
+            budget.spend("track.richsync")?;
+            match fetch_richsync(backend, candidate.track.track_id).await {
+                Ok(mut found) => {
+                    found.track = Some(candidate.track.clone());
+                    return Ok(found);
+                }
+                Err(error) if error.blocks_further_requests() => return Err(error),
+                Err(error) => failures.defer(error),
+            }
+        }
+    }
+
     if let Some(subtitle) = fetch_lrc_with_matcher_fallback(
         backend,
         title,
@@ -820,9 +851,13 @@ async fn find_usable_lyrics_with_backend<B: MusixmatchBackend>(
         ),
     );
     let candidates = pool.describe();
+    let mut similar = pool.rejected.clone();
+    similar.dedup();
+    similar.truncate(2);
     Err(failures.into_final(format!(
-        "no usable synchronized lyrics; requestsUsed={}; candidates=[{candidates}]",
+        "no usable synchronized lyrics; requestsUsed={}; candidates=[{candidates}]; similar=<{}>",
         budget.used(),
+        similar.join(" | "),
     )))
 }
 
@@ -2172,6 +2207,51 @@ mod tests {
         let found = result.expect("words");
         assert_eq!(found.track.expect("track").track_id, 8);
         assert_eq!(found.word_by_word.len(), 1);
+    }
+
+    #[test]
+    fn the_same_song_is_accepted_however_the_catalogue_writes_it() {
+        let accepts = |wanted: MatchMetadata<'_>, title, artist, album, seconds| {
+            let mut pool = CandidatePool::default();
+            pool.add(
+                test_track(1, title, artist, album, seconds, true, 50),
+                wanted,
+            );
+            pool.len() == 1
+        };
+        let guests = query(
+            "Don't Tattle on Me (feat. Fandroid! & Caleb Hyles)",
+            "The Living Tombstone",
+            "Don't Tattle on Me (feat. Fandroid! & Caleb Hyles) - Single",
+            Some(145_000),
+        );
+        let title = "Don't Tattle on Me (feat. Fandroid! & Caleb Hyles)";
+        let artist = "The Living Tombstone feat. Caleb Hyles & Fandroid!";
+        assert!(accepts(guests, title, artist, "Don't Tattle on Me", 145));
+        assert!(!accepts(guests, title, "Somebody Else", "Covers", 145));
+
+        let youth = query("青春コンプレックス", "kessoku band", "", Some(203_000));
+        for (title, artist, album) in [
+            ("青春コンプレックス", "結束バンド", ""),
+            ("Seishun Complex", "kessoku band", ""),
+            ("Seisyun Complex", "Kessoku Band (結束バンド)", "Live"),
+        ] {
+            assert!(accepts(youth, title, artist, album, 207), "{title}");
+        }
+        assert!(!accepts(
+            youth,
+            "Seishun Complex (Live)",
+            "kessoku band",
+            "",
+            203
+        ));
+        assert!(!accepts(youth, "Seishun Complex", "kessoku band", "", 90));
+    }
+
+    #[test]
+    fn the_names_of_other_songs_do_not_change_the_error() {
+        let failure = LookupFailure::not_found("candidates=[id=4291]; similar=<Network>", "none");
+        assert_eq!(crate::classify_error(&failure.to_string()), "NotFound");
     }
 
     #[test]

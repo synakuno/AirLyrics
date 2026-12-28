@@ -131,7 +131,7 @@ internal fun Context.localizedLastSearch(): String {
         val error = answer.error
         val found = when {
             error != null && error.errorType != LyricsLookupErrorType.NotFound -> localizedLyricsLookupMessage(error)
-            !answer.hasLyrics -> getString(R.string.ui_source_no_lyrics)
+            !answer.hasLyrics -> getString(R.string.ui_source_no_lyrics) + answer.similar.let { if (it.isEmpty()) "" else " (\u2248 $it)" }
             else -> listOfNotNull(
                 if (answer.hasWords) R.string.ui_word_by_word else R.string.ui_plain,
                 R.string.ui_separate_voices.takeIf { answer.hasVoices },

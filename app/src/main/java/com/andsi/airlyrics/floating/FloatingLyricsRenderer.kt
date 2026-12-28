@@ -571,7 +571,7 @@ internal class FloatingLyricsRenderer(
         val settings = voiceSettingsProvider()
         if (!settings.showRomaji) return null
         val romaji = line.romajiFor(original) ?: return null
-        val timed = timedRomaji.getOrPut(line) { line.timedRomaji() }
+        val timed = timedRomaji.getOrPut(line) { line.timedRomaji().map { WordByWordSegment(it.text, it.startMs, it.endMs) } }
         val sung = if (timed.isEmpty()) romaji
         else wordByWordLineSpan(line, romaji, positionMs, timed, voiceHighlightColor(voiceStyleOf(line)))
         return smallRow(sung, settings.romajiSize.scale, color = null)

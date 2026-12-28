@@ -2,6 +2,7 @@ package com.andsi.airlyrics.lyrics
 
 import com.andsi.airlyrics.core.model.LyricsSearchSource
 import com.andsi.airlyrics.core.model.SongIdentity
+import java.util.concurrent.ConcurrentHashMap
 
 /** What each source answered the last time that better lyrics were looked for, so that nobody has to guess. */
 internal data class LyricsSearchReport(
@@ -23,13 +24,20 @@ internal data class LyricsSearchReport(
         val hasRomaji: Boolean = false,
         val hasTranslation: Boolean = false,
         val error: LyricsLookupException? = null,
+        /** The songs that came up without seeming to be the same one. */
+        val similar: String = "",
     )
 
     companion object {
         @Volatile var last: LyricsSearchReport? = null
 
+        /** Notes left by the providers about the last song that they did not find. */
+        val similar = ConcurrentHashMap<String, String>()
+
         fun answer(source: LyricsSearchSource, result: Result<LyricsProviderResult?>, language: String): Answer {
-            val lyrics = result.getOrNull() ?: return Answer(source, error = result.exceptionOrNull() as? LyricsLookupException)
+            val lyrics = result.getOrNull() ?: return Answer(
+                source, error = result.exceptionOrNull() as? LyricsLookupException, similar = similar[source.key].orEmpty(),
+            )
             return Answer(
                 source,
                 hasLyrics = true,

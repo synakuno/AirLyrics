@@ -194,6 +194,27 @@ pub(crate) fn assess(query: MatchMetadata<'_>, candidate: MatchMetadata<'_>) -> 
     })
 }
 
+/// For a catalogue that has many releases of each song: the same title by the same performer, although the running
+/// time differs a little or the album has the name of another version, is still the same lyrics.
+pub(crate) fn assess_release(
+    query: MatchMetadata<'_>,
+    candidate: MatchMetadata<'_>,
+) -> Option<MatchScore> {
+    const SAME_SONG_MS: u64 = 5_000;
+    let thresholds = Thresholds::from_env();
+    let without_album = |song| MatchMetadata { album: "", ..song };
+    let (query, candidate) = (without_album(query), without_album(candidate));
+    let found = evaluate_with(query, candidate, None, &thresholds);
+    let same_length =
+        duration_close(query.duration_ms, candidate.duration_ms, SAME_SONG_MS) == Some(true);
+    found.score.filter(|_| {
+        same_length
+            && !found.evidence.version_conflict
+            && found.evidence.title_similarity >= thresholds.accept_title
+            && found.evidence.artist_strong(&thresholds)
+    })
+}
+
 pub(crate) fn decide(
     score: Option<MatchScore>,
     evidence: &Evidence,
