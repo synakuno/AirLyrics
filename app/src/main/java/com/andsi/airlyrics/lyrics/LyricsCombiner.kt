@@ -30,7 +30,7 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
         val (lyrics, translationFrom) = lend(withRomaji, lenders, ::withTranslation)
         if (romajiFrom == null && translationFrom == null) return base
         val hasRomaji = base.wordByWordLines.any { it.romanizedText.isNotBlank() }
-        val hasTranslation = base.lyricLines().any { !it.translation.isNullOrBlank() }
+        val hasTranslation = base.isTranslatedFor(aids.language)
         return lyrics.copy(
             providerId = LyricsSources(
                 words = known.words,

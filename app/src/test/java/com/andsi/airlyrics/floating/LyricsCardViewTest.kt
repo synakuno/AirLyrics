@@ -14,6 +14,7 @@ import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import com.andsi.airlyrics.lyrics.display.LyricsCardTimeline
 import java.io.File
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -188,9 +189,9 @@ class LyricsCardViewTest {
             val block = LyricsCardBlock(line, narrow, DENSITY, Color.CYAN, host.options, singleLine = false)
             val places = block.romajiPlaces()
             assertEquals(line.timedRomaji.size, places.size)
-            assertTrue(places.all { (_, left, right) -> left >= 0f && right <= narrow })
-            places.zipWithNext().filter { (one, next) -> one.first == next.first }
-                .forEach { (one, next) -> assertTrue("${line.text} $places", one.third <= next.second + 1f) }
+            assertTrue("${line.text} $places", places.all { it.left >= 0f && it.right <= narrow + 1f && abs(it.left - it.wordLeft) < 5 * DENSITY })
+            places.zipWithNext().filter { (one, next) -> one.row == next.row }
+                .forEach { (one, next) -> assertTrue("${line.text} $places", one.right <= next.left + 1f) }
         }
         host.options = host.options.copy(karaoke = false)
         val still = LyricsCardBlock(host.timeline.lines.first(), narrow, DENSITY, Color.CYAN, host.options, singleLine = false)

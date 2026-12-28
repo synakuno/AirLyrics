@@ -51,8 +51,7 @@ class RomajiPartsTest {
     @Test
     fun thePiecesOfTheFileGoFirst_andAreSaved() {
         val ttml = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal" itunes:timing="Word">
-            <head><metadata><iTunesMetadata><transliterations><transliteration xml:lang="ja-Latn"><text for="L1"><span begin="1.0" end="2.0">asu</span>
-            <span begin="2.0" end="3.0">e</span></text></transliteration></transliterations></iTunesMetadata></metadata></head>
+            <head><metadata><iTunesMetadata><transliterations><transliteration xml:lang="ja-Latn"><text for="L1"><span begin="1.0" end="2.0">asu</span> <span begin="2.0" end="3.0">e</span></text></transliteration></transliterations></iTunesMetadata></metadata></head>
             <body><div><p begin="1.0" end="3.0" itunes:key="L1"><span begin="1.0" end="2.0">\u660E\u65E5</span><span begin="2.0" end="3.0">\u3078</span></p></div></body></tt>"""
             .replace("\\u660E\\u65E5", "\u660E\u65E5").replace("\\u3078", "\u3078")
         val document = (TtmlParser.parse(ttml, lenient = true) as TtmlParseResult.Success).document

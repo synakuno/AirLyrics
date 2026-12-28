@@ -4,7 +4,7 @@ import com.andsi.airlyrics.lyrics.providers.RomajiNative
 
 /** Romaji written by the phone for Japanese songs, when no source has it. Unusual readings can be wrong. */
 internal class AutomaticRomaji(private val romanize: (List<String>) -> List<String> = ::onThePhone) {
-    fun addTo(lyrics: LyricsProviderResult): LyricsProviderResult {
+    fun addTo(lyrics: LyricsProviderResult, language: String = ""): LyricsProviderResult {
         if (lyrics.isUntimed || lyrics.access != null || lyrics.unisonOrigin != null) return lyrics
         val lines = lyrics.wordByWordLines.ifEmpty { lyrics.timedLines() }
         // Without kana, the characters are those of a Chinese song.
@@ -13,7 +13,7 @@ internal class AutomaticRomaji(private val romanize: (List<String>) -> List<Stri
         val written = romanize(lines.map { it.text.replace('\n', ' ') })
         if (written.size != lines.size || written.all { it.isBlank() }) return lyrics
         val sources = LyricsSources.decode(lyrics.providerId)
-        val hasTranslation = lyrics.lyricLines().any { !it.translation.isNullOrBlank() }
+        val hasTranslation = lyrics.isTranslatedFor(language)
         return lyrics.copy(
             providerId = sources.copy(
                 romaji = ID, translation = sources.translation ?: sources.words.takeIf { hasTranslation },

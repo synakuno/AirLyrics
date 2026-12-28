@@ -28,7 +28,7 @@ internal data class LyricsSearchReport(
     companion object {
         @Volatile var last: LyricsSearchReport? = null
 
-        fun answer(source: LyricsSearchSource, result: Result<LyricsProviderResult?>): Answer {
+        fun answer(source: LyricsSearchSource, result: Result<LyricsProviderResult?>, language: String): Answer {
             val lyrics = result.getOrNull() ?: return Answer(source, error = result.exceptionOrNull() as? LyricsLookupException)
             return Answer(
                 source,
@@ -36,7 +36,7 @@ internal data class LyricsSearchReport(
                 hasWords = lyrics.precision == LyricsPrecision.WORD,
                 hasVoices = lyrics.wordByWordLines.haveVoices,
                 hasRomaji = lyrics.wordByWordLines.any { it.romanizedText.isNotBlank() },
-                hasTranslation = lyrics.lyricLines().any { !it.translation.isNullOrBlank() },
+                hasTranslation = lyrics.isTranslatedFor(language),
             )
         }
     }

@@ -3,6 +3,7 @@ package com.andsi.airlyrics.floating
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
+import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
@@ -11,7 +12,7 @@ import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.ForegroundColorSpan
-import android.text.style.MetricAffectingSpan
+import android.text.style.ReplacementSpan
 import android.text.style.StyleSpan
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
@@ -21,6 +22,7 @@ import com.andsi.airlyrics.core.model.LyricsCardBackground
 import com.andsi.airlyrics.lyrics.display.CardLine
 import com.andsi.airlyrics.lyrics.display.VoiceSide
 import java.text.BreakIterator
+import kotlin.math.ceil
 
 /** How the card shows its lines. */
 internal data class LyricsCardOptions(
@@ -161,7 +163,7 @@ internal class LyricsCardBlock(
     private fun fitReading(
         text: String, syllables: List<Syllable>, size: Float, smallSize: Float, alignment: Layout.Alignment,
     ): Pair<StaticLayout, Reading>? {
-        lateinit var fitted: Pair<StaticLayout, Reading>
+        var fitted: Pair<StaticLayout, Reading>? = null
         for (scale in floatArrayOf(1f, .86f, .76f)) {
             val large = paint(size * scale, sungColor, bold = true)
             val small = paint(smallSize * scale, sungColor, bold = false).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
@@ -174,27 +176,45 @@ internal class LyricsCardBlock(
                 val lacking = widths[index] + gap - Layout.getDesiredWidth(text, syllable.from, syllable.to, large)
                 if (lacking > 0f) {
                     val last = text.offsetByCodePoints(syllable.to, -1)
-                    spaced.setSpan(RoomSpan(lacking / large.textSize), last, syllable.to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    spaced.setSpan(RoomSpan(lacking), last, syllable.to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
             val rowHeight = small.fontMetrics.let { it.descent - it.ascent }
             val layout = layout(spaced, large, alignment, spacing = rowHeight)
-            val lefts = FloatArray(syllables.size) {
-                layout.getPrimaryHorizontal(syllables[it].from).coerceIn(0f, width - widths[it])
-            }
+            val lefts = FloatArray(syllables.size) { layout.getPrimaryHorizontal(syllables[it].from) }
+            if (!settle(layout, syllables, lefts, widths, .25f * unit)) continue
             fitted = layout to Reading(syllables, small, lefts, widths)
             if (layout.lineCount <= 2) break
         }
         return fitted
     }
 
+    /**
+     * Moves the pieces that would touch another one, or leave the card, as little as possible. False if there is no room.
+     */
+    private fun settle(layout: StaticLayout, syllables: List<Syllable>, lefts: FloatArray, widths: FloatArray, gap: Float): Boolean {
+        val rows = IntArray(syllables.size) { layout.getLineForOffset(syllables[it].from) }
+        for (index in lefts.indices.reversed()) {
+            val limit = if (index < lefts.lastIndex && rows[index] == rows[index + 1]) lefts[index + 1] - gap else width.toFloat()
+            lefts[index] = minOf(lefts[index], limit - widths[index])
+        }
+        for (index in lefts.indices) {
+            val limit = if (index > 0 && rows[index] == rows[index - 1]) lefts[index - 1] + widths[index - 1] + gap else 0f
+            lefts[index] = maxOf(lefts[index], limit)
+        }
+        return lefts.indices.all { lefts[it] + widths[it] <= width + 1f }
+    }
+
     /** Leaves room after a character, since its romaji is often wider. */
-    private class RoomSpan(private val room: Float) : MetricAffectingSpan() {
-        override fun updateMeasureState(paint: TextPaint) {
-            paint.letterSpacing = room
+    private class RoomSpan(private val room: Float) : ReplacementSpan() {
+        override fun getSize(paint: Paint, text: CharSequence, start: Int, end: Int, metrics: Paint.FontMetricsInt?): Int {
+            metrics?.let(paint::getFontMetricsInt)
+            return ceil(paint.measureText(text, start, end) + room).toInt()
         }
 
-        override fun updateDrawState(paint: TextPaint) = updateMeasureState(paint)
+        override fun draw(
+            canvas: Canvas, text: CharSequence, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint,
+        ) = canvas.drawText(text, start, end, x, y.toFloat(), paint)
     }
 
     private fun glyphsOf(shown: String): List<Glyph> = buildList {
@@ -264,10 +284,13 @@ internal class LyricsCardBlock(
             .setLineSpacing(spacing, 1.04f)
             .build()
 
-    /** Row, left and right side of each piece of romaji that goes over its syllables. */
-    internal fun romajiPlaces(): List<Triple<Int, Float, Float>> = reading?.let { reading ->
-        reading.syllables.indices.map { index ->
-            Triple(words.getLineForOffset(reading.syllables[index].from), reading.lefts[index], reading.lefts[index] + reading.widths[index])
+    internal data class RomajiPlace(val row: Int, val left: Float, val right: Float, val wordLeft: Float)
+
+    /** Where each piece of romaji goes, if they are over their syllables. */
+    internal fun romajiPlaces(): List<RomajiPlace> = reading?.let { reading ->
+        reading.syllables.mapIndexed { index, syllable ->
+            val left = reading.lefts[index]
+            RomajiPlace(words.getLineForOffset(syllable.from), left, left + reading.widths[index], leftOf(syllable.from))
         }
     }.orEmpty()
 

@@ -76,3 +76,9 @@ internal class ReadingAids(val language: String, val acceptsEnglish: Boolean = f
 /** The sung lines with their translation, without credits. */
 internal fun LyricsProviderResult.lyricLines(): List<LrcLine> =
     LrcParser.parseWithTranslation(lineLrc, translatedLrc).filter { !it.isMetadata && it.text.isNotBlank() }
+
+/** Chinese services translate everything into Chinese, which counts only for those who use the app in that language. */
+internal fun LyricsProviderResult.isTranslatedFor(language: String): Boolean {
+    val translations = lyricLines().mapNotNull { line -> line.translation?.takeIf { it.isNotBlank() } }
+    return translations.isNotEmpty() && (language == "zh" || !LanguageGuess.isIn(translations, "zh"))
+}

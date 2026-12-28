@@ -94,4 +94,15 @@ class ReadingAidsTest {
         assertTrue("Without the option only the timing counts", plain.improves(lyrics(japanese, spanish, words = false), null))
         assertFalse(translated.improves(plain, null))
     }
+
+    @Test
+    fun aTranslationIntoChineseCountsOnlyForThoseWhoReadIt() {
+        val song = LyricsProviderResult(
+            "kugou", "Kugou", "[00:01.00]\u541B\u306E\u540D\u524D / \u4F60\u7684\u540D\u5B57\n[00:03.00]\u591C\u306E\u6B4C / \u591C\u665A\u7684\u6B4C",
+        )
+        assertFalse(song.isTranslatedFor("es"))
+        assertTrue(song.isTranslatedFor("zh"))
+        val written = AutomaticRomaji { lines -> lines.map { "romaji" } }.addTo(song, "es")
+        assertEquals("kugou+lines+romaji:auto", written.providerId)
+    }
 }

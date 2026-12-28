@@ -12,8 +12,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private val CHINESE_SERVICES = setOf("netease", "kugou", "qq")
+
 internal fun Context.localizedLyricsProviderName(plainProviderIdOrName: String): String {
-    val sources = LyricsSources.decode(plainProviderIdOrName)
+    // Lyrics saved by older versions also name the translation into Chinese, which is not shown.
+    val sources = LyricsSources.decode(plainProviderIdOrName).let { found ->
+        if (found.translation in CHINESE_SERVICES && resources.configuration.locales[0].language != "zh") found.copy(translation = null) else found
+    }
     if (sources.isCombined) {
         return listOf(
             R.string.ui_lyrics to sources.words, R.string.ui_card_romaji to sources.romaji, R.string.ui_card_translation to sources.translation,

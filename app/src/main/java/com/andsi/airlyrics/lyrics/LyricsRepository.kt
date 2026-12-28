@@ -294,14 +294,14 @@ internal class LyricsRepositoryEngine(
         val english = mutableListOf<LyricsSearchReport.Answer>()
         val readable = best?.let {
             withEnglish(it, aids, sources, request.copy(wantWords = true), renamed) { source, answer ->
-                english += LyricsSearchReport.answer(source, answer)
+                english += LyricsSearchReport.answer(source, answer, aids.language)
             }
         }
-        val chosen = readable?.let { if (aids.lacksRomaji(it)) automaticRomaji.addTo(it) else it }
+        val chosen = readable?.let { if (aids.lacksRomaji(it)) automaticRomaji.addTo(it, aids.language) else it }
         onReport(
             LyricsSearchReport(
                 SongIdentity(request.title, request.artist, request.album, request.durationMs),
-                answers.map { (source, answer) -> LyricsSearchReport.answer(source, answer) }, chosen?.providerId,
+                answers.map { (source, answer) -> LyricsSearchReport.answer(source, answer, aids.language) }, chosen?.providerId,
                 english = english,
             ),
         )
