@@ -25,7 +25,7 @@ AirLyrics+ shows the lyrics of the song that is playing in a card above your oth
 
 > ⚠️ **Unofficial modification.** It is not made or endorsed by the author of AirLyrics, nor affiliated with BetterLyrics, Apple, Samsung, or any lyrics service. Please report problems with this edition [here](https://github.com/synakuno/AirLyrics-Plus/issues), not to the original project.
 
-**Contents:** [New in 2.5.0](#new) · [The two modes](#modes) · [AirLyrics or AirLyrics+?](#compare) · [Features](#features) · [Pictures](#pictures) · [Compatibility](#compatibility) · [Installation](#installation) · [Usage](#usage) · [`.ttml` lyrics](#ttml) · [Limitations](#limitations) · [Privacy](#privacy) · [Building](#building) · [Credits](#credits)
+**Contents:** [New in 2.5.0](#new) · [The two modes](#modes) · [AirLyrics or AirLyrics+?](#compare) · [Features](#features) · [Pictures](#pictures) · [Compatibility](#compatibility) · [Installation](#installation) · [Usage](#usage) · [`.ttml` lyrics](#ttml) · [Limitations](#limitations) · [Privacy](#privacy) · [Bugs and suggestions](#bugs) · [Building](#building) · [Credits](#credits)
 
 <a name="new"></a>
 
@@ -93,7 +93,7 @@ The floating window of the original AirLyrics, with **everything it already had*
 - **Romaji** below the line, in three sizes, that lights up as it is sung.
 - **Voices:** each singer has a color, a side, and a name, and what everyone sings goes in the center.
 - **Lock screen:** lyrics in the system player and the Samsung Now Bar, or in the full karaoke card.
-- **More lyrics:** AMLL TTML DB and the GitHub archive, and saved lyrics that move up to word by word when such a version appears.
+- **More lyrics:** AMLL TTML DB, lrc.red, Better Lyrics, LiriQo, and the GitHub archive, and saved lyrics that move up to word by word when such a version appears.
 - **No unwanted translations:** the Chinese ones that some sources add on their own are removed.
 - **Quick switch** to the card, with a button at the top of its page.
 
@@ -353,7 +353,9 @@ Other formats are explained in the [lyrics format guide](docs/LYRICS_FORMAT.md).
 
 ### 🔐 Privacy
 
-No server, accounts, ads, or analytics. The app only contacts the lyrics services that are turned on, plus GitHub for updates, fonts, and the archive. The accessibility permission is optional and does not read the text on your screen. Details in the [Privacy Policy](PRIVACY.md).
+No server, accounts, ads, or analytics. The app only contacts the lyrics services that are turned on, the iTunes catalog and QQ Music to recognize songs under other titles, and GitHub for updates, fonts, and the archive. The accessibility permission is optional and does not read the text on your screen. Details in the [Privacy Policy](PRIVACY.md).
+
+<a name="bugs"></a>
 
 ### 🐛 Bugs and suggestions
 
@@ -412,7 +414,7 @@ AirLyrics+ muestra la letra de la canción que suena en una tarjeta por encima d
 
 > ⚠️ **Modificación no oficial.** No la ha hecho ni la respalda el autor de AirLyrics, y no está afiliada a BetterLyrics, Apple, Samsung ni a ningún servicio de letras. Los problemas de esta edición se avisan [aquí](https://github.com/synakuno/AirLyrics-Plus/issues), no en el proyecto original.
 
-**Contenido:** [Novedades](#novedades) · [Los dos modos](#modos) · [¿AirLyrics o AirLyrics+?](#comparar) · [Funciones](#funciones) · [Imágenes](#imagenes) · [Compatibilidad](#compatibilidad) · [Instalación](#instalacion) · [Uso](#uso) · [Letras `.ttml`](#letras-ttml) · [Limitaciones](#limitaciones) · [Privacidad](#privacidad) · [Compilar](#compilar) · [Créditos](#creditos)
+**Contenido:** [Novedades](#novedades) · [Los dos modos](#modos) · [¿AirLyrics o AirLyrics+?](#comparar) · [Funciones](#funciones) · [Imágenes](#imagenes) · [Compatibilidad](#compatibilidad) · [Instalación](#instalacion) · [Uso](#uso) · [Letras `.ttml`](#letras-ttml) · [Limitaciones](#limitaciones) · [Privacidad](#privacidad) · [Fallos y sugerencias](#fallos) · [Compilar](#compilar) · [Créditos](#creditos)
 
 <a name="novedades"></a>
 
@@ -480,7 +482,7 @@ La ventana flotante del AirLyrics original, con **todo lo que ya tenía**: fuent
 - **Romaji** debajo de la línea, en tres tamaños, que se ilumina a medida que se canta.
 - **Voces:** cada cantante tiene su color, su lado y su nombre, y lo que cantan todos va en el centro.
 - **Pantalla de bloqueo:** la letra en el reproductor del sistema y la Now Bar de Samsung, o en la tarjeta de karaoke completa.
-- **Más letras:** AMLL TTML DB y el archivo de GitHub, y letras guardadas que pasan a palabra por palabra cuando aparece una versión así.
+- **Más letras:** AMLL TTML DB, lrc.red, Better Lyrics, LiriQo y el archivo de GitHub, y letras guardadas que pasan a palabra por palabra cuando aparece una versión así.
 - **Sin traducciones no deseadas:** se quitan las que algunas fuentes añaden en chino por su cuenta.
 - **Cambio rápido** a la tarjeta, con un botón arriba de su página.
 
@@ -740,7 +742,9 @@ Los demás formatos se explican en la [guía de formatos](docs/LYRICS_FORMAT.md)
 
 ### 🔐 Privacidad
 
-Sin servidor, cuentas, publicidad ni analíticas. La app solo contacta con las fuentes de letras activadas y con GitHub para las actualizaciones, las fuentes tipográficas y el archivo. El permiso de accesibilidad es opcional y no lee el texto de la pantalla. Más detalles en la [política de privacidad](PRIVACY.es.md).
+Sin servidor, cuentas, publicidad ni analíticas. La app solo contacta con las fuentes de letras activadas, con el catálogo de iTunes y QQ Music para reconocer canciones con otros títulos, y con GitHub para las actualizaciones, las fuentes tipográficas y el archivo. El permiso de accesibilidad es opcional y no lee el texto de la pantalla. Más detalles en la [política de privacidad](PRIVACY.es.md).
+
+<a name="fallos"></a>
 
 ### 🐛 Fallos y sugerencias
 
