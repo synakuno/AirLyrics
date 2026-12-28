@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.lyrics.LyricsLookupErrorType
 import com.andsi.airlyrics.lyrics.LyricsLookupException
-import com.andsi.airlyrics.lyrics.providers.LiriQoProvider
 import com.andsi.airlyrics.lyrics.storage.LyricsStorage
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -13,7 +12,7 @@ import java.util.Locale
 
 internal fun Context.localizedLyricsProviderName(plainProviderIdOrName: String): String {
     // LiriQo gathers lyrics from other services, which are named after it.
-    val upstream = plainProviderIdOrName.trim().substringAfter("${LiriQoProvider.ID}:", "")
+    val upstream = plainProviderIdOrName.trim().substringAfter("liriqo:", "")
     if (upstream.isNotBlank()) return "${getString(R.string.provider_liriqo)} · $upstream"
     val providerRes = when (plainProviderIdOrName.trim().lowercase(Locale.ROOT)) {
         "local", "local lyrics" -> R.string.provider_local_plain_lyrics
