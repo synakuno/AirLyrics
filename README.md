@@ -310,13 +310,20 @@ New versions can be installed from **Settings > About**. Every release is signed
 | Turn on romaji, translation, or voices | **Floating > Lyrics display** |
 | Move the card | **Floating > Position**, or tap the card and choose **Move** |
 | Choose lyrics sources and their order | **Settings > Lyrics** |
-| Put together romaji and translation from several sources | **Settings > Lyrics**, in the search strategy |
+| Go back to the recommended order of the sources | **Settings > Lyrics > ⚙️ > Use the recommended order** |
+| Put together romaji and translation from several sources | **Settings > Lyrics > ⚙️ > Prefer romaji and a translation into my language** |
+| Accept the English translation if there is no other | The switch that appears below the one before |
+| Know what each source answered for the song | **Settings > Lyrics > ⚙️ > Latest search** |
+| Sign in to Apple Music | **Settings > Lyrics > Apple Music account** |
+| Turn the GitHub lyrics archive on or off | **Settings > Lyrics > GitHub lyrics archive** |
+| Remove Chinese translations | **Floating > Lyrics display** |
+| Choose what the lock screen shows | **Floating > Lock screen** |
 | Look for other lyrics for a song | **Settings > Lyrics > Search lyrics** |
 | Import a file | **Settings > Lyrics > Import lyrics for current song** |
 | Fix lyrics that are early or late | **Floating > Lyrics offset** |
 | See what is new or update | **Settings > About**, on the version number |
 
-With the floating window, romaji and voices are in **Floating > Word-by-word lyrics**.
+The ⚙️ is the one next to **Lyrics sources**. With the floating window, romaji and voices are in **Floating > Word-by-word lyrics**, translation and Chinese translations in **Floating > Content**, and the lock screen in **Floating > Display control**.
 
 <a name="ttml"></a>
 
@@ -690,13 +697,20 @@ Las versiones nuevas se pueden instalar desde **Ajustes > Acerca de**. Todas van
 | Activar romaji, traducción o voces | **Flotante > Visualización de letras** |
 | Mover la tarjeta | **Flotante > Posición**, o tocar la tarjeta y elegir **Mover** |
 | Elegir las fuentes de letras y su orden | **Ajustes > Letras** |
-| Juntar romaji y traducción de varias fuentes | **Ajustes > Letras**, en la estrategia de búsqueda |
+| Volver al orden recomendado de las fuentes | **Ajustes > Letras > ⚙️ > Usar el orden recomendado** |
+| Juntar romaji y traducción de varias fuentes | **Ajustes > Letras > ⚙️ > Preferir romaji y traducción a mi idioma** |
+| Aceptar la traducción al inglés si no hay otra | El interruptor que aparece debajo del anterior |
+| Saber qué ha respondido cada fuente para la canción | **Ajustes > Letras > ⚙️ > Última búsqueda** |
+| Iniciar sesión en Apple Music | **Ajustes > Letras > Cuenta de Apple Music** |
+| Encender o apagar el archivo de letras de GitHub | **Ajustes > Letras > Archivo de letras de GitHub** |
+| Quitar las traducciones en chino | **Flotante > Visualización de letras** |
+| Elegir qué se ve en la pantalla de bloqueo | **Flotante > Pantalla de bloqueo** |
 | Buscar otra letra para una canción | **Ajustes > Letras > Buscar letras** |
 | Importar un archivo | **Ajustes > Letras > Importar letras para la canción actual** |
 | Corregir una letra adelantada o atrasada | **Flotante > Desfase de letras** |
 | Ver las novedades o actualizar | **Ajustes > Acerca de**, en el número de versión |
 
-Con la ventana flotante, el romaji y las voces están en **Flotante > Letras palabra por palabra**.
+La ⚙️ es la que está junto a **Fuentes de letras**. Con la ventana flotante, el romaji y las voces están en **Flotante > Letras palabra por palabra**, la traducción y las traducciones en chino en **Flotante > Contenido**, y la pantalla de bloqueo en **Flotante > Control de visualización**.
 
 <a name="letras-ttml"></a>
 
