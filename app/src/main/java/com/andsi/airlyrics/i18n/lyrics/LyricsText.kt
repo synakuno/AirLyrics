@@ -11,6 +11,9 @@ import java.util.Date
 import java.util.Locale
 
 internal fun Context.localizedLyricsProviderName(plainProviderIdOrName: String): String {
+    if ('+' in plainProviderIdOrName) {
+        return plainProviderIdOrName.split('+').joinToString(" + ") { localizedLyricsProviderName(it) }
+    }
     // LiriQo gathers lyrics from other services, which are named after it.
     val upstream = plainProviderIdOrName.trim().substringAfter("liriqo:", "")
     if (upstream.isNotBlank()) return "${getString(R.string.provider_liriqo)} · $upstream"

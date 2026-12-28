@@ -1,0 +1,158 @@
+package com.andsi.airlyrics.lyrics
+
+import com.andsi.airlyrics.lyrics.parser.LrcLine
+import com.andsi.airlyrics.lyrics.parser.LrcParser
+import java.text.Normalizer
+import java.util.Locale
+import kotlin.math.abs
+
+/**
+ * Completes one version of a song with what others know about it: the words and their timing always come from one of
+ * them, and the romaji and the translation can be lent by others. Lines are paired by what they say, so a version
+ * with another timing also helps, and one that says something else is left out.
+ */
+internal class LyricsCombiner(private val aids: ReadingAids) {
+    class Choice(val lyrics: LyricsProviderResult, val score: Int)
+
+    /** The most readable version that can be made. In a tie the first one found wins. Null if there is none to start from. */
+    fun best(found: List<LyricsProviderResult>, onlyWords: Boolean): Choice? {
+        var best: Choice? = null
+        for (base in found) {
+            if (onlyWords && base.precision != LyricsPrecision.WORD) continue
+            val lyrics = complete(base, found)
+            val isComplete = !onlyWords || lyrics.wordByWordLines.none { it.isLineOnly && !it.isBackground }
+            val score = aids.score(lyrics) * 2 + if (isComplete) 1 else 0
+            if (score > (best?.score ?: -1)) best = Choice(lyrics, score)
+            if (score == PERFECT) break
+        }
+        return best
+    }
+
+    /** [base] with the romaji and the translation it lacks, as far as the [others] have them. */
+    fun complete(base: LyricsProviderResult, others: List<LyricsProviderResult>): LyricsProviderResult {
+        if (!base.canBeShared()) return base
+        var lyrics = base
+        val lenders = others.filter { it !== base && it.canBeShared() }
+        for (addTo in listOf(::withRomaji, ::withTranslation)) {
+            var best = lyrics
+            for (lender in lenders) {
+                if (aids.score(best) == ReadingAids.BEST) break
+                val richer = addTo(lyrics, lender) ?: continue
+                if (aids.score(richer) > aids.score(best)) best = richer.copy(providerId = "${lyrics.providerId}$SEPARATOR${lender.providerId}")
+            }
+            lyrics = best
+        }
+        return lyrics
+    }
+
+    /** Some lyrics have conditions of their own, such as an expiry date or an attribution that goes with them. */
+    private fun LyricsProviderResult.canBeShared() = !isUntimed && access == null && unisonOrigin == null
+
+    private fun withRomaji(base: LyricsProviderResult, lender: LyricsProviderResult): LyricsProviderResult? {
+        val wanted = base.wordByWordLines.filter { !it.isBackground && LanguageGuess.needsRomanization(it.text) }
+        val known = Lines(lender.wordByWordLines.filter { it.text.isNotBlank() }.map { Line(it.startMs, it.text, it.romanizedText) })
+        val pairing = known.pair(wanted.map { Line(it.startMs, it.text) }) ?: return null
+        return base.copy(
+            wordByWordLines = base.wordByWordLines.map { line ->
+                if (line.romanizedText.isNotBlank() || !LanguageGuess.needsRomanization(line.text)) return@map line
+                line.copy(romanizedText = pairing.valueFor(Line(line.startMs, line.text)).orEmpty())
+            },
+        )
+    }
+
+    private fun withTranslation(base: LyricsProviderResult, lender: LyricsProviderResult): LyricsProviderResult? {
+        val lines = base.lyricLines()
+        val backing = lender.wordByWordLines.filter { it.isBackground && it.text.isNotBlank() }
+        val known = Lines(
+            lender.lyricLines().map { Line(it.timeMs, it.text, it.translation.orEmpty()) } +
+                backing.map { Line(it.startMs, it.text, it.translatedText) },
+        )
+        val pairing = known.pair(lines.map { Line(it.timeMs, it.text) }) ?: return null
+        return base.copy(
+            // One language at a time: what the lender does not translate stays without a translation.
+            lineLrc = lines.joinToString("\n") { line ->
+                val translation = pairing.valueFor(Line(line.timeMs, line.text))
+                val tag = "%02d:%02d.%02d".format(Locale.ROOT, line.timeMs / 60_000, line.timeMs / 1_000 % 60, line.timeMs % 1_000 / 10)
+                "[$tag]${line.text}${translation?.let { " / $it" }.orEmpty()}"
+            },
+            translatedLrc = null,
+            wordByWordLines = base.wordByWordLines.map { line ->
+                line.copy(translatedText = pairing.valueFor(Line(line.startMs, line.text)).orEmpty(), translatedSegments = emptyList())
+            },
+        )
+    }
+
+    private fun LyricsProviderResult.lyricLines(): List<LrcLine> =
+        LrcParser.parseWithTranslation(lineLrc, translatedLrc).filter { !it.isMetadata && it.text.isNotBlank() }
+
+    private class Line(val timeMs: Long, text: String, val value: String = "") {
+        val key = Normalizer.normalize(text, Normalizer.Form.NFKC).lowercase(Locale.ROOT).filter(Char::isLetterOrDigit)
+    }
+
+    /** The lines of a lender with what they carry, which can be nothing. */
+    private class Lines(lines: List<Line>) {
+        private val lines = lines.filter { it.key.isNotEmpty() }
+        private val byText = this.lines.groupBy { it.key }
+
+        /** Null unless nearly every line of the song is also here, and at least half of them bring something. */
+        fun pair(wanted: List<Line>): Pairing? {
+            val asked = wanted.filter { it.key.isNotEmpty() }
+            if (asked.isEmpty() || lines.none { it.value.isNotBlank() }) return null
+            val shifts = asked.mapNotNull { line -> byText[line.key]?.singleOrNull()?.let { it.timeMs - line.timeMs } }.sorted()
+            val pairing = Pairing(shifts.getOrNull(shifts.size / 2))
+            val answers = asked.map(pairing::find)
+            val isSameSong = answers.count { it != null } * 5 >= asked.size * 4
+            return pairing.takeIf { isSameSong && answers.count { !it.isNullOrBlank() } * 2 >= asked.size }
+        }
+
+        inner class Pairing(private val shiftMs: Long?) {
+            fun valueFor(line: Line): String? = find(line)?.takeIf { it.isNotBlank() }
+
+            /** Null if the line is not here, and empty if it is but carries nothing. */
+            fun find(line: Line): String? {
+                if (line.key.isEmpty()) return null
+                val same = byText[line.key] ?: return joined(line) ?: similar(line)
+                return (same.filter { it.value.isNotBlank() }.minByOrNull { distance(it, line) } ?: same.first()).value.trim()
+            }
+
+            /** Versions often cut a long line in two or three. */
+            private fun joined(line: Line): String? = lines.indices.firstNotNullOfOrNull { start ->
+                if (!line.key.startsWith(lines[start].key)) return@firstNotNullOfOrNull null
+                (2..MAX_PIECES).firstNotNullOfOrNull { size ->
+                    lines.subList(start, minOf(start + size, lines.size))
+                        .takeIf { pieces -> pieces.size == size && pieces.joinToString("") { it.key } == line.key }
+                }?.let { pieces -> if (pieces.any { it.value.isBlank() }) "" else pieces.joinToString(" ") { it.value.trim() } }
+            }
+
+            /** The same line written a little differently, sung at the same moment. */
+            private fun similar(line: Line): String? {
+                if (shiftMs == null) return null
+                return lines.filter { distance(it, line) <= SAME_MOMENT_MS }
+                    .map { it to likeness(it.key, line.key) }
+                    .filter { it.second >= MIN_LIKENESS }
+                    .maxByOrNull { it.second }?.first?.value?.trim()
+            }
+
+            private fun distance(known: Line, line: Line): Long = abs(known.timeMs - line.timeMs - (shiftMs ?: 0L))
+        }
+
+        /** Share of letter pairs in common, from 0 to 1. */
+        private fun likeness(first: String, second: String): Double {
+            val left = first.zipWithNext().toMutableList()
+            val right = second.zipWithNext()
+            if (left.isEmpty() || right.isEmpty()) return 0.0
+            val total = left.size + right.size
+            return right.count { left.remove(it) } * 2.0 / total
+        }
+    }
+
+    companion object {
+        const val PERFECT = ReadingAids.BEST * 2 + 1
+
+        /** Between the sources of lyrics put together, the first of which has the words. */
+        const val SEPARATOR = "+"
+        private const val MAX_PIECES = 3
+        private const val SAME_MOMENT_MS = 1_500L
+        private const val MIN_LIKENESS = .7
+    }
+}

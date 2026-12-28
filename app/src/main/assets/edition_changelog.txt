@@ -2,7 +2,7 @@ v2.3.0 - 2026-12-28
 
 Added
 - Three more lyrics sources: lrc.red, Better Lyrics, and LiriQo. They start off and are turned on in the lyrics sources.
-- An option to prefer lyrics with romaji and a translation into the language of the app, in the search strategy.
+- An option to prefer lyrics with romaji and a translation into the language of the app, in the search strategy. If no source has everything, the words of one are put together with the romaji and the translation of others.
 
 Improved
 - Apple Music brings the translation into the language of the app, with romaji and separate voices.

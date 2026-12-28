@@ -53,7 +53,7 @@ internal object WordTimingUpgrade {
         val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         val key = song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|") +
-            aids?.let { "|${it.language}" }.orEmpty()
+            aids?.let { "|${it.language}+" }.orEmpty()
         if (now - preferences.getLong(key, 0L) in 0 until RETRY_AFTER_MS) return false
         preferences.edit {
             if (preferences.all.size >= MAX_REMEMBERED) clear()

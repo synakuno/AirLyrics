@@ -2,7 +2,7 @@ v2.3.0 - 2026-12-28
 
 Añadido
 - Tres fuentes de letras más: lrc.red, Better Lyrics y LiriQo. Empiezan apagadas y se activan en las fuentes de letras.
-- Opción para preferir letras con romaji y traducción al idioma de la app, en la estrategia de búsqueda.
+- Opción para preferir letras con romaji y traducción al idioma de la app, en la estrategia de búsqueda. Si ninguna fuente lo tiene todo, se junta la letra de una con el romaji y la traducción de otras.
 
 Mejorado
 - Apple Music trae la traducción al idioma de la app, con romaji y voces separadas.

@@ -232,8 +232,7 @@ internal class LyricsRepositoryEngine(
         prefetched: Map<LyricsSearchSource, Result<LyricsProviderResult?>>,
         aids: ReadingAids?,
     ): LyricsProviderResult? {
-        var best: LyricsProviderResult? = null
-        var bestScore = -1
+        val found = mutableListOf<LyricsProviderResult>()
         var lookupError: Throwable? = null
         var textFallback: LyricsProviderResult? = null
         for ((index, source) in sources.withIndex()) {
@@ -244,17 +243,13 @@ internal class LyricsRepositoryEngine(
             }
             val result = attempt.getOrNull() ?: continue
             if (!result.isUntimed) {
-                val score = aids?.score(result) ?: return result
-                if (score == ReadingAids.BEST) return result
-                if (score > bestScore) {
-                    best = result
-                    bestScore = score
-                }
+                if (aids == null || aids.score(result) == ReadingAids.BEST) return result
+                found += result
                 continue
             }
             if (textFallback == null) textFallback = result
         }
-        (best ?: textFallback)?.let { return it }
+        (aids?.let { LyricsCombiner(it).best(found, onlyWords = false)?.lyrics } ?: textFallback)?.let { return it }
         lookupError?.let { throw it }
         return null
     }
@@ -268,24 +263,25 @@ internal class LyricsRepositoryEngine(
         val wordBudget = if (patient) patientWordLookupBudget else wordLookupStartBudget
         val start = if (limitUpgradeTime) timeSource.markNow() else null
         var hasTimedLyrics = false
-        var best: LyricsProviderResult? = null
-        var bestScore = -1
+        val found = mutableListOf<LyricsProviderResult>()
+        var mixed: LyricsProviderResult? = null
         for (source in sources) {
             if (hasTimedLyrics && start != null && start.elapsedNow() >= wordBudget) break
             val result = lookup(source) ?: continue
             if (result.isUntimed || !result.hasUsableLyrics()) continue
             hasTimedLyrics = true
-            if (result.precision != LyricsPrecision.WORD) continue
-            val isComplete = result.wordByWordLines.none { it.isLineOnly && !it.isBackground }
-            val readable = aids?.score(result) ?: ReadingAids.BEST
-            if (isComplete && readable == ReadingAids.BEST) return result
-            val score = readable * 2 + if (isComplete) 1 else 0
-            if (score > bestScore) {
-                best = result
-                bestScore = score
+            if (aids != null) {
+                // Lyrics that only time whole lines can still lend their translation.
+                found += result
+                val choice = LyricsCombiner(aids).best(found, onlyWords = true)
+                if (choice?.score == LyricsCombiner.PERFECT) return choice.lyrics
+                continue
             }
+            if (result.precision != LyricsPrecision.WORD) continue
+            if (result.wordByWordLines.none { it.isLineOnly && !it.isBackground }) return result
+            if (mixed == null) mixed = result
         }
-        return best
+        return if (aids == null) mixed else LyricsCombiner(aids).best(found, onlyWords = true)?.lyrics
     }
 
     private fun fetchProvider(
