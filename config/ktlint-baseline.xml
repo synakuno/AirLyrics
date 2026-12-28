@@ -599,10 +599,10 @@
         <error line="135" column="38" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/lyrics/providers/AppleLyricsProviderTest.kt">
-        <error line="90" column="34" source="standard:wrapping" />
-        <error line="100" column="34" source="standard:wrapping" />
-        <error line="110" column="43" source="standard:wrapping" />
-        <error line="123" column="24" source="standard:wrapping" />
+        <error line="91" column="34" source="standard:wrapping" />
+        <error line="101" column="34" source="standard:wrapping" />
+        <error line="111" column="43" source="standard:wrapping" />
+        <error line="124" column="24" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/lyrics/search/ManualLyricsSearchTest.kt">
         <error line="180" column="24" source="standard:wrapping" />
