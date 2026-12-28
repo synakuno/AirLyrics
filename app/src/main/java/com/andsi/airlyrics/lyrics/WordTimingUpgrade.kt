@@ -7,6 +7,7 @@ import com.andsi.airlyrics.core.model.LyricsSearchSource
 import com.andsi.airlyrics.core.model.LyricsSettings
 import com.andsi.airlyrics.core.model.SongIdentity
 import com.andsi.airlyrics.core.prefs.AppLanguage
+import com.andsi.airlyrics.lyrics.storage.LyricsStorage
 import java.util.concurrent.CancellationException
 import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.ThreadPoolExecutor
@@ -36,11 +37,12 @@ internal object WordTimingUpgrade {
         settings: LyricsSettings,
         song: SongIdentity,
         spotifyTrackId: String?,
-        shown: LyricsProviderResult,
+        found: LyricsProviderResult,
     ) {
-        if (!settings.autoSearchOnline || !settings.autoSaveLocal || !shown.canBeUpgraded()) return
+        if (!settings.autoSearchOnline || !settings.autoSaveLocal || !found.canBeUpgraded()) return
         val options = settings.effectiveSearchOptions
         val aids = if (options.preferReadingAids) ReadingAids(AppLanguage.code(context), options.acceptEnglishTranslation) else null
+        val shown = if (aids == null) found else found.withStoredSource(context, song)
         val lacksWords = settings.wordByWordLyricsEnabled && shown.precision == LyricsPrecision.LINE
         if (!lacksWords && (aids == null || aids.score(shown) == ReadingAids.BEST)) return
         val key = attemptKey(song, settings.lyricsSearchSources, aids)
@@ -49,6 +51,12 @@ internal object WordTimingUpgrade {
             val isAnswered = runCatching { upgrade(context, providers, settings, song, spotifyTrackId, shown, aids) }.getOrDefault(false)
             if (isAnswered) remember(context, key, RETRY_AFTER_MS)
         }
+    }
+
+    /** Saved lyrics come from the phone, and what the phone wrote in them can still be improved. */
+    private fun LyricsProviderResult.withStoredSource(context: Context, song: SongIdentity): LyricsProviderResult {
+        val stored = LyricsStorage.readLyricsTextInfo(context, song.title, song.artist, song.durationMs)?.providerId
+        return if (stored.isNullOrBlank()) this else copy(providerId = stored)
     }
 
     internal fun LyricsProviderResult.canBeUpgraded(): Boolean =
@@ -64,7 +72,7 @@ internal object WordTimingUpgrade {
     }
 
     private fun attemptKey(song: SongIdentity, sources: List<LyricsSearchSource>, aids: ReadingAids?): String =
-        song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|") + aids?.let { "|${it.key}+3" }.orEmpty()
+        song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|") + aids?.let { "|${it.key}+4" }.orEmpty()
 
     /** True if the song has not been tried lately. Until all the sources answer, it counts as tried only for a while. */
     private fun isDue(context: Context, key: String): Boolean {

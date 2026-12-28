@@ -16,6 +16,11 @@ internal class ReadingAids(val language: String, val acceptsEnglish: Boolean = f
         return romajiScore(result, lines.map { it.text }) + translationScore(lines)
     }
 
+    fun lacksRomaji(result: LyricsProviderResult): Boolean {
+        val texts = result.lyricLines().map { it.text }
+        return texts.isNotEmpty() && !LanguageGuess.isIn(texts, language) && romajiScore(result, texts) == 0
+    }
+
     /** True if asking for the English translation can still add something. */
     fun wantsEnglish(result: LyricsProviderResult): Boolean {
         val lines = result.lyricLines()
@@ -27,7 +32,9 @@ internal class ReadingAids(val language: String, val acceptsEnglish: Boolean = f
     private fun romajiScore(result: LyricsProviderResult, texts: List<String>): Int {
         if (texts.count(LanguageGuess::needsRomanization) * 4 < texts.size) return FULL
         val foreign = result.wordByWordLines.filter { !it.isBackground && LanguageGuess.needsRomanization(it.text) }
-        return if (foreign.isNotEmpty() && foreign.count { it.romanizedText.isNotBlank() } * 2 >= foreign.size) FULL else 0
+        if (foreign.isEmpty() || foreign.count { it.romanizedText.isNotBlank() } * 2 < foreign.size) return 0
+        // One written by people is still worth looking for.
+        return if (LyricsSources.decode(result.providerId).romaji == AutomaticRomaji.ID) HALF else FULL
     }
 
     private fun translationScore(lines: List<LrcLine>): Int {

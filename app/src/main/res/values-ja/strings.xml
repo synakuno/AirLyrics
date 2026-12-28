@@ -47,6 +47,7 @@
     <string name="ui_auto_hide_when_lyrics_unavailable">使える歌詞が見つからないとき</string>
     <string name="ui_auto_save">自動保存</string>
     <string name="ui_prefer_reading_aids">ローマ字と自分の言語の翻訳を優先</string>
+    <string name="provider_automatic">自動</string>
     <string name="ui_accept_english_translation">自分の言語の翻訳がなければ英語の翻訳を使う</string>
     <string name="ui_recommended_source_order">おすすめの順番にする</string>
     <string name="ui_available">利用可能</string>

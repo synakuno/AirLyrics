@@ -47,6 +47,7 @@
     <string name="ui_auto_hide_when_lyrics_unavailable">Когда подходящий текст не найден</string>
     <string name="ui_auto_save">Автосохранение</string>
     <string name="ui_prefer_reading_aids">Предпочитать ромадзи и перевод на мой язык</string>
+    <string name="provider_automatic">Автоматически</string>
     <string name="ui_accept_english_translation">Если перевода на мой язык нет, использовать английский</string>
     <string name="ui_recommended_source_order">Использовать рекомендуемый порядок</string>
     <string name="ui_available">Доступно</string>

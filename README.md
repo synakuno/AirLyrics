@@ -339,6 +339,7 @@ You need JDK 17, the Android SDK, NDK `26.3.11579264`, Rust with the `aarch64-li
 | :--- | :--- | :---: |
 | [Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper), by ChouChiu, based on Lyricify-Lyrics-Helper by XY Wang and WXRIW | Reading QQ Music lyrics | Apache-2.0 |
 | [OpenCC](https://github.com/BYVoid/OpenCC) | Simplified and Traditional Chinese | Apache-2.0 |
+| [IPADIC](https://taku910.github.io/mecab/) | Reading Japanese for the automatic romaji | NAIST |
 | [Motion Prompt](https://showheyohtaki.github.io/motion-prompt/), by Shohei Ohtaki | Animations in AirLyrics | MIT |
 | [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) and [Swei Gothic](https://github.com/max32002/swei-gothic) | Optional fonts | OFL-1.1 |
 | [waylyrics](https://github.com/waylyrics/waylyrics) | Acknowledged by AirLyrics | — |
@@ -668,6 +669,7 @@ Hacen falta JDK 17, el SDK de Android, NDK `26.3.11579264`, Rust con el destino 
 | :--- | :--- | :---: |
 | [Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper), de ChouChiu, basado en Lyricify-Lyrics-Helper de XY Wang y WXRIW | Leer las letras de QQ Music | Apache-2.0 |
 | [OpenCC](https://github.com/BYVoid/OpenCC) | Chino simplificado y tradicional | Apache-2.0 |
+| [IPADIC](https://taku910.github.io/mecab/) | Leer el japonés para el romaji automático | NAIST |
 | [Motion Prompt](https://showheyohtaki.github.io/motion-prompt/), de Shohei Ohtaki | Animaciones de AirLyrics | MIT |
 | [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) y [Swei Gothic](https://github.com/max32002/swei-gothic) | Fuentes tipográficas opcionales | OFL-1.1 |
 | [waylyrics](https://github.com/waylyrics/waylyrics) | Reconocido por AirLyrics | — |

@@ -48,6 +48,7 @@
     <string name="ui_auto_hide_when_lyrics_unavailable">未找到可用歌词时</string>
     <string name="ui_auto_save">自动保存</string>
     <string name="ui_prefer_reading_aids">优先选择带罗马音和我的语言翻译的歌词</string>
+    <string name="provider_automatic">自动</string>
     <string name="ui_accept_english_translation">没有我的语言的翻译时使用英文翻译</string>
     <string name="ui_recommended_source_order">使用推荐顺序</string>
     <string name="ui_available">可选择</string>

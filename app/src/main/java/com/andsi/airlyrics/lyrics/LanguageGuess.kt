@@ -23,7 +23,7 @@ internal object LanguageGuess {
         val texts = lines.filter { line -> line.any(Char::isLetter) }
         if (texts.isEmpty()) return false
         val matching = when (language) {
-            "ja" -> texts.count { it.hasKana() }
+            "ja" -> texts.count(::hasKana)
             "ko" -> texts.count { text -> text.any { it.script() == Character.UnicodeScript.HANGUL } }
             "ru" -> texts.count { text -> text.any { it.script() == Character.UnicodeScript.CYRILLIC } }
             "zh" -> texts.count { it.isChinese() }
@@ -55,8 +55,8 @@ internal object LanguageGuess {
         return letters.count { it.script() == Character.UnicodeScript.LATIN } * 2 > letters.length
     }
 
-    private fun String.hasKana(): Boolean =
-        any { it.script() == Character.UnicodeScript.HIRAGANA || it.script() == Character.UnicodeScript.KATAKANA }
+    fun hasKana(text: String): Boolean =
+        text.any { it.script() == Character.UnicodeScript.HIRAGANA || it.script() == Character.UnicodeScript.KATAKANA }
 
     private fun Char.script(): Character.UnicodeScript = Character.UnicodeScript.of(code)
 }

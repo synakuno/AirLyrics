@@ -266,6 +266,23 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNati
         .unwrap_or(std::ptr::null_mut())
 }
 
+/// Romaji for each line of the text. Lines without Japanese come back empty.
+#[no_mangle]
+pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_RomajiNative_romanize(
+    mut env: JNIEnv,
+    _this: JObject,
+    text: JString,
+) -> jstring {
+    let text = jstring_to_string(&mut env, text);
+    let result = std::panic::catch_unwind(|| {
+        romaji::romanize(&text.split('\n').collect::<Vec<_>>()).join("\n")
+    })
+    .unwrap_or_default();
+    env.new_string(result)
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
+}
+
 #[no_mangle]
 pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNative_requestManualJson(
     mut env: JNIEnv,
@@ -1712,6 +1729,7 @@ mod netease_tests {
     }
 }
 
+mod romaji;
 #[cfg(test)]
 mod test_http;
 

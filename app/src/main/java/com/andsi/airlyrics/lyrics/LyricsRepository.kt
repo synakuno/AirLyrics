@@ -153,6 +153,7 @@ internal class LyricsRepositoryEngine(
     private val patient: Boolean = false,
     private val together: Int = SOURCES_AT_ONCE,
     private val onUnanswered: () -> Unit = {},
+    private val automaticRomaji: AutomaticRomaji = AutomaticRomaji(),
 ) {
     fun lookupLyricsForPlayback(
         context: Context,
@@ -262,7 +263,8 @@ internal class LyricsRepositoryEngine(
             if (choice?.score == LyricsCombiner.PERFECT) return choice.lyrics
         }
         val best = combiner.best(found, onlyWords = true) ?: combiner.best(found, onlyWords = false) ?: return null
-        return withEnglish(best.lyrics, aids, sources, request.copy(wantWords = true))
+        val readable = withEnglish(best.lyrics, aids, sources, request.copy(wantWords = true))
+        return if (aids.lacksRomaji(readable)) automaticRomaji.addTo(readable) else readable
     }
 
     /** What each one finds, in the same order. */

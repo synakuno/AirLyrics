@@ -36,6 +36,7 @@ internal fun Context.localizedLyricsProviderName(plainProviderIdOrName: String):
         "betterlyrics" -> R.string.provider_better_lyrics
         "liriqo" -> R.string.provider_liriqo
         "github-archive" -> R.string.provider_archive
+        "auto" -> R.string.provider_automatic
         else -> null
     }
     return providerRes?.let { getString(it) }
@@ -76,7 +77,8 @@ internal fun Context.localizedLocalLyricsType(item: LyricsStorage.LocalLyricsIte
 @StringRes
 internal fun localLyricsTypeRes(item: LyricsStorage.LocalLyricsItem): Int = when {
     item.isUntimed -> R.string.ui_untimed_lyrics
-    item.hasWordByWordLyrics -> R.string.ui_word_by_word
+    // Lyrics that time whole lines also save them there to carry the romaji.
+    item.hasWordByWordLyrics && !LyricsSources.decode(item.providerId).isByLine -> R.string.ui_word_by_word
     item.hasLyricsText -> R.string.ui_plain
     else -> R.string.ui_unknown_type
 }
