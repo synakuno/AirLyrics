@@ -16,16 +16,14 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
 
     /** The most readable version that can be made. In a tie the first one found wins. Null if there is none to start from. */
     fun best(found: List<LyricsProviderResult>, onlyWords: Boolean): Choice? {
-        var best: Choice? = null
-        for (base in found) {
-            if (onlyWords && base.precision != LyricsPrecision.WORD) continue
-            val lyrics = complete(base, found)
+        val bases = found.filter { !onlyWords || it.precision == LyricsPrecision.WORD }
+        fun choice(lyrics: LyricsProviderResult): Choice {
             val isComplete = !onlyWords || lyrics.wordByWordLines.none { it.isLineOnly && !it.isBackground }
-            val score = aids.score(lyrics) * 2 + if (isComplete) 1 else 0
-            if (score > (best?.score ?: -1)) best = Choice(lyrics, score)
-            if (score == PERFECT) break
+            return Choice(lyrics, aids.score(lyrics) * 2 + if (isComplete) 1 else 0)
         }
-        return best
+        // One that has everything on its own needs no help.
+        bases.map(::choice).firstOrNull { it.score == PERFECT }?.let { return it }
+        return bases.map { choice(complete(it, found)) }.maxByOrNull { it.score }
     }
 
     /** [base] with the romaji and the translation it lacks, as far as the [others] have them. */
