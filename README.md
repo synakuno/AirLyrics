@@ -151,9 +151,10 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 - ✨ Lyrics card with playback controls
 - ✨ Lock screen and Samsung Now Bar
 - ✨ Duets, backing vocals, and singer names
-- ✨ Romaji
+- ✨ Romaji by syllables, automatic if there is none
 - ✨ An improved classic mode
-- ✨ AMLL TTML DB and a GitHub lyrics archive
+- ✨ Five more places to find lyrics
+- ✨ Lyrics, romaji, and translation from several sources put together
 - ✨ 10 languages
 
 </td>
@@ -201,6 +202,8 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 <tr><td>GitHub archive with Spanish translations</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Saved lyrics upgraded when a word-by-word version turns up</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Lyrics, romaji, and translation from different sources put together</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Search by the sound of the name and by its English name</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>English translation when there is none in your language</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Remove Chinese translations</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Import, edit, and export lyrics, one by one or in batches</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Timing offset for each song or player</td><td align="center">✅</td><td align="center">✅</td></tr>
@@ -528,9 +531,10 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 - ✨ Tarjeta de letra con controles
 - ✨ Pantalla de bloqueo y Now Bar de Samsung
 - ✨ Dúos, coros y nombre de cada cantante
-- ✨ Romaji
+- ✨ Romaji por sílabas, automático si no lo hay
 - ✨ Modo clásico mejorado
-- ✨ AMLL TTML DB y un archivo de letras en GitHub
+- ✨ Cinco sitios más donde encontrar letras
+- ✨ Letra, romaji y traducción de varias fuentes en una sola
 - ✨ 10 idiomas
 
 </td>
@@ -578,6 +582,8 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 <tr><td>Archivo de GitHub con traducciones al castellano</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Mejora de letras guardadas cuando aparece una versión palabra por palabra</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Letra, romaji y traducción de distintas fuentes en una sola</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Búsqueda por cómo suena el nombre y por su nombre en inglés</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Traducción en inglés cuando no la hay en el idioma propio</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Quitar traducciones en chino</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Importar, editar y exportar letras, de una en una o por lotes</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Desfase para cada canción o reproductor</td><td align="center">✅</td><td align="center">✅</td></tr>
