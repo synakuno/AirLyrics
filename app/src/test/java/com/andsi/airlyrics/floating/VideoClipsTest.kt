@@ -242,8 +242,8 @@ class VideoClipsTest {
     fun classic() {
         for (code in listOf("en", "es")) {
             language(code)
-            clip("classic-a-$code", 11.0, listOf(city(.02, .55), wait(3.9), back(6.9, .6)), Look(Color.rgb(255, 160, 60), WordByWordAnimationMode.SPICY, bubble = true))
-            clip("classic-b-$code", 10.0, listOf(night(.02, .55, 1.0), lights(3.4, .45), hold(7.0, 1.8)), Look(Color.rgb(255, 110, 160), WordByWordAnimationMode.SCALE_POP_IN, bubble = false))
+            clip("classic-a-$code", 11.0, listOf(city(.0, .55), wait(3.9), back(6.9, .6)), Look(Color.rgb(255, 160, 60), WordByWordAnimationMode.SPICY, bubble = true))
+            clip("classic-b-$code", 10.0, listOf(night(.0, .55, 1.0), lights(3.4, .45), hold(7.0, 1.8)), Look(Color.rgb(255, 110, 160), WordByWordAnimationMode.SCALE_POP_IN, bubble = false))
         }
     }
 
@@ -254,7 +254,7 @@ class VideoClipsTest {
         val everyone = context.getString(R.string.ui_voice_everyone)
         val view = FloatingLyricsTextView(context).apply {
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            textSize = 21f
+            textSize = 19f
             FloatingLyricsFontStore.applyTypeface(this, FloatingLyricsFontFamily.SYSTEM_DEFAULT, 700, null)
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_GRAVITY
@@ -263,7 +263,7 @@ class VideoClipsTest {
             setPadding(18 * 3, 12 * 3, 18 * 3, 12 * 3)
             if (look.bubble) background = GradientDrawable().apply {
                 cornerRadius = 22f * 3
-                setColor(Color.argb(150, 20, 18, 34))
+                setColor(Color.argb(205, 38, 28, 74))
             }
         }
         val clock = PlaybackClock { android.os.SystemClock.uptimeMillis() }
@@ -272,7 +272,7 @@ class VideoClipsTest {
             textViewProvider = { view },
             playbackClock = clock,
             contentModeProvider = { LyricsContentDisplayMode.ORIGINAL_WITH_TRANSLATION },
-            lineModeProvider = { LyricsLineDisplayMode.CURRENT_AND_NEXT },
+            lineModeProvider = { if (look.bubble) LyricsLineDisplayMode.CURRENT_AND_NEXT else LyricsLineDisplayMode.CURRENT_ONLY },
             switchAnimationModeProvider = { LyricsSwitchAnimationMode.FADE },
             wordByWordLyricsEnabledProvider = { true },
             wordByWordHighlightColorProvider = { look.color },
