@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="docs/plus/logo.png" width="150" alt="AirLyrics+ logo" />
-
-# AirLyrics+
+<img src="docs/plus/banner.png" width="900" alt="AirLyrics+. Your music's lyrics, above any app. La letra de tu música, encima de cualquier app." />
 
 **Karaoke lyrics floating on your Android phone, for whatever is playing.**  
 *Letras en karaoke flotando en el móvil, para lo que esté sonando.*
@@ -13,8 +11,6 @@
 ![License](https://img.shields.io/badge/License-MIT-0969da?style=flat-square)
 
 [🇬🇧 English](#english) · [🇪🇸 Español](#espanol) · [⬇️ Download / Descargar](https://github.com/synakuno/AirLyrics-Plus/releases/latest)
-
-<img src="docs/plus/duet.png" width="560" alt="Card with two voices singing at the same time" />
 
 <sub>The songs, lyrics, and artists in the pictures are entirely fictional. · Las canciones, letras y artistas de las imágenes son ficticios.</sub>
 
@@ -29,7 +25,44 @@ AirLyrics+ shows the lyrics of the song that is playing in a card above your oth
 
 > ⚠️ **Unofficial modification.** It is not made or endorsed by the author of AirLyrics, nor affiliated with BetterLyrics, Apple, Samsung, or any lyrics service. Please report problems with this edition [here](https://github.com/synakuno/AirLyrics-Plus/issues), not to the original project.
 
-**Contents:** [The two modes](#modes) · [AirLyrics or AirLyrics+?](#compare) · [Features](#features) · [Pictures](#pictures) · [Compatibility](#compatibility) · [Installation](#installation) · [Usage](#usage) · [`.ttml` lyrics](#ttml) · [Limitations](#limitations) · [Privacy](#privacy) · [Building](#building) · [Credits](#credits)
+**Contents:** [New in 2.5.0](#new) · [The two modes](#modes) · [AirLyrics or AirLyrics+?](#compare) · [Features](#features) · [Pictures](#pictures) · [Compatibility](#compatibility) · [Installation](#installation) · [Usage](#usage) · [`.ttml` lyrics](#ttml) · [Limitations](#limitations) · [Privacy](#privacy) · [Building](#building) · [Credits](#credits)
+
+<a name="new"></a>
+
+### 🆕 New in 2.5.0
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**🈂️ Romaji by syllables**<br />
+Each one goes over the characters it stands for, and appears and lights up as it is sung. Japanese songs without romaji get it on the phone.
+
+</td>
+<td width="50%" valign="top">
+
+**🧩 The best of each source**<br />
+The words of one, with the romaji and the translation of others, in the same lyrics.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**🌐 Translation into your language**<br />
+Also from Apple Music. If nobody has it, a switch accepts the English one.
+
+</td>
+<td valign="top">
+
+**🎯 More songs found**<br />
+By how their name sounds and by their English name, with three more sources to look in.
+
+</td>
+</tr>
+</table>
+
+Everything that has changed is in the [notes of the release](https://github.com/synakuno/AirLyrics-Plus/releases/latest).
 
 <a name="modes"></a>
 
@@ -57,7 +90,7 @@ The mode that comes from Lyric Island. Words appear as they are sung, the second
 
 The floating window of the original AirLyrics, with **everything it already had**: fonts, colors, background, rotation, blur, presets, and the Spicy, Pop-in, and other animations. The GIF shows two of its many possible styles. AirLyrics+ improves it with:
 
-- **Romaji** below the line, in three sizes.
+- **Romaji** below the line, in three sizes, that lights up as it is sung.
 - **Voices:** each singer has a color, a side, and a name, and what everyone sings goes in the center.
 - **Lock screen:** lyrics in the system player and the Samsung Now Bar, or in the full karaoke card.
 - **More lyrics:** AMLL TTML DB and the GitHub archive, and saved lyrics that move up to word by word when such a version appears.
@@ -242,7 +275,7 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 
 - **Android 8.0 or later** on a phone with a **64-bit ARM processor**, of any brand.
 - It works with music apps that tell Android what is playing, which is most of them.
-- So far it has only been tested on a Samsung Galaxy S26 Ultra. If something fails on yours, tell us the model and the Android version.
+- It has only been tested on a small group of phones. If something fails on yours, tell us the model and the Android version.
 - The Now Bar is exclusive to Samsung. On other phones, that mode shows the lyrics in the normal player.
 
 <a name="installation"></a>
@@ -351,6 +384,7 @@ You need JDK 17, the Android SDK, NDK `26.3.11579264`, Rust with the `aarch64-li
 | [IPADIC](https://taku910.github.io/mecab/) | Reading Japanese for the automatic romaji | NAIST |
 | [Motion Prompt](https://showheyohtaki.github.io/motion-prompt/), by Shohei Ohtaki | Animations in AirLyrics | MIT |
 | [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) and [Swei Gothic](https://github.com/max32002/swei-gothic) | Optional fonts | OFL-1.1 |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | The name in the cover of this page | OFL-1.1 |
 | [waylyrics](https://github.com/waylyrics/waylyrics) | Acknowledged by AirLyrics | — |
 
 **Lyrics:** [LRCLIB](https://lrclib.net), lrc.red, Better Lyrics, LiriQo, [AMLL TTML DB](https://github.com/amll-dev/amll-ttml-db), [Unison](https://unison.betterlyrics.org), Musixmatch, NetEase Cloud Music, QQ Music, KuGou, and Apple Music. Thank you to everyone who syncs and shares lyrics.
@@ -368,7 +402,44 @@ AirLyrics+ muestra la letra de la canción que suena en una tarjeta por encima d
 
 > ⚠️ **Modificación no oficial.** No la ha hecho ni la respalda el autor de AirLyrics, y no está afiliada a BetterLyrics, Apple, Samsung ni a ningún servicio de letras. Los problemas de esta edición se avisan [aquí](https://github.com/synakuno/AirLyrics-Plus/issues), no en el proyecto original.
 
-**Contenido:** [Los dos modos](#modos) · [¿AirLyrics o AirLyrics+?](#comparar) · [Funciones](#funciones) · [Imágenes](#imagenes) · [Compatibilidad](#compatibilidad) · [Instalación](#instalacion) · [Uso](#uso) · [Letras `.ttml`](#letras-ttml) · [Limitaciones](#limitaciones) · [Privacidad](#privacidad) · [Compilar](#compilar) · [Créditos](#creditos)
+**Contenido:** [Novedades](#novedades) · [Los dos modos](#modos) · [¿AirLyrics o AirLyrics+?](#comparar) · [Funciones](#funciones) · [Imágenes](#imagenes) · [Compatibilidad](#compatibilidad) · [Instalación](#instalacion) · [Uso](#uso) · [Letras `.ttml`](#letras-ttml) · [Limitaciones](#limitaciones) · [Privacidad](#privacidad) · [Compilar](#compilar) · [Créditos](#creditos)
+
+<a name="novedades"></a>
+
+### 🆕 Novedades de la 2.5.0
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**🈂️ Romaji por sílabas**<br />
+Cada una va sobre los caracteres que le tocan, y aparece y se ilumina a medida que se canta. Las canciones japonesas sin romaji lo reciben en el móvil.
+
+</td>
+<td width="50%" valign="top">
+
+**🧩 Lo mejor de cada fuente**<br />
+La letra de una, con el romaji y la traducción de otras, todo junto.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**🌐 Traducción al idioma propio**<br />
+También desde Apple Music. Si nadie la tiene, un interruptor acepta la inglesa.
+
+</td>
+<td valign="top">
+
+**🎯 Más canciones encontradas**<br />
+Por cómo suena su nombre y por su nombre en inglés, con tres fuentes más donde buscar.
+
+</td>
+</tr>
+</table>
+
+Todos los cambios están en las [notas de la versión](https://github.com/synakuno/AirLyrics-Plus/releases/latest).
 
 <a name="modos"></a>
 
@@ -396,7 +467,7 @@ El modo que viene de Lyric Island. Las palabras aparecen según se cantan, la se
 
 La ventana flotante del AirLyrics original, con **todo lo que ya tenía**: fuentes, colores, fondo, giro, desenfoque, preajustes y las animaciones Spicy, Pop-in y demás. El GIF enseña dos de los muchos estilos posibles. AirLyrics+ la mejora con:
 
-- **Romaji** debajo de la línea, en tres tamaños.
+- **Romaji** debajo de la línea, en tres tamaños, que se ilumina a medida que se canta.
 - **Voces:** cada cantante tiene su color, su lado y su nombre, y lo que cantan todos va en el centro.
 - **Pantalla de bloqueo:** la letra en el reproductor del sistema y la Now Bar de Samsung, o en la tarjeta de karaoke completa.
 - **Más letras:** AMLL TTML DB y el archivo de GitHub, y letras guardadas que pasan a palabra por palabra cuando aparece una versión así.
@@ -581,7 +652,7 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 
 - **Android 8.0 o superior** en un móvil con **procesador ARM de 64 bits**, de cualquier marca.
 - Funciona con las apps de música que le dicen a Android qué está sonando, que son la mayoría.
-- Por ahora solo se ha probado en un Samsung Galaxy S26 Ultra. Si algo falla en otro móvil, conviene avisar con el modelo y la versión de Android.
+- Solo se ha probado en un grupo reducido de equipos. Si algo falla en otro móvil, conviene avisar con el modelo y la versión de Android.
 - La Now Bar es exclusiva de Samsung. En otros móviles, ese modo muestra la letra en el reproductor normal.
 
 <a name="instalacion"></a>
@@ -690,6 +761,7 @@ Hacen falta JDK 17, el SDK de Android, NDK `26.3.11579264`, Rust con el destino 
 | [IPADIC](https://taku910.github.io/mecab/) | Leer el japonés para el romaji automático | NAIST |
 | [Motion Prompt](https://showheyohtaki.github.io/motion-prompt/), de Shohei Ohtaki | Animaciones de AirLyrics | MIT |
 | [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) y [Swei Gothic](https://github.com/max32002/swei-gothic) | Fuentes tipográficas opcionales | OFL-1.1 |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | El nombre en la portada de esta página | OFL-1.1 |
 | [waylyrics](https://github.com/waylyrics/waylyrics) | Reconocido por AirLyrics | — |
 
 **Letras:** [LRCLIB](https://lrclib.net), lrc.red, Better Lyrics, LiriQo, [AMLL TTML DB](https://github.com/amll-dev/amll-ttml-db), [Unison](https://unison.betterlyrics.org), Musixmatch, NetEase Cloud Music, QQ Music, KuGou y Apple Music. Gracias a todas las personas que sincronizan y comparten letras.
