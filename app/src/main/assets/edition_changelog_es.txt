@@ -1,4 +1,4 @@
-v2.5.0 - 2026-12-28
+v2.5.0 - 2026-12-29
 
 Añadido
 - El romaji va separado por sílabas, cada una sobre los caracteres que se leen así, y aparece y se ilumina a la vez que ellos.

@@ -137,7 +137,7 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 <summary><b>Full comparison</b></summary>
 
 <table>
-<tr><th></th><th>AirLyrics 1.2.12</th><th>AirLyrics+ 2.2.0</th></tr>
+<tr><th></th><th>AirLyrics 1.2.12</th><th>AirLyrics+ 2.5.0</th></tr>
 <tr><th colspan="3" align="left">🪟 Display</th></tr>
 <tr><td>Floating window with fonts, colors, rotation, blur, and presets</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Lyrics card with the album cover as background</td><td align="center">—</td><td align="center">✅</td></tr>
@@ -153,6 +153,8 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 <tr><td>Word-by-word highlighting</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Spicy, Pop-in, and other animations in the floating window</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Words that appear as they are sung, rise, and glow on long notes in the card</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Romaji by syllables, that lights up as it is sung</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Automatic romaji for Japanese songs without it</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Romaji from <code>.ttml</code> files, in both modes</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Side, color, and name for each singer, in both modes</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Second voice below, in a smaller size, in the card</td><td align="center">—</td><td align="center">✅</td></tr>
@@ -162,8 +164,10 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 <tr><td>Word-synced search in NetEase, QQ Music, and KuGou</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Spicy Lyrics</td><td align="center">✅</td><td align="center">—</td></tr>
 <tr><td>AMLL TTML DB</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>lrc.red, Better Lyrics, and LiriQo</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>GitHub archive with Spanish translations</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Saved lyrics upgraded when a word-by-word version turns up</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Lyrics, romaji, and translation from different sources put together</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Remove Chinese translations</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Import, edit, and export lyrics, one by one or in batches</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Timing offset for each song or player</td><td align="center">✅</td><td align="center">✅</td></tr>
@@ -190,7 +194,9 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 - When two voices overlap, the second one appears below, in a smaller size.
 
 **🌐 Romaji and translation**
-- Shown next to the original lyrics, when the lyrics include them.
+- The romaji goes over the characters it stands for in the card, and lights up as it is sung.
+- If no source has the romaji of a Japanese song, the app writes it on the phone.
+- An option prefers lyrics with romaji and a translation into the language of the app, and puts together what each source has. Another one accepts the English translation when there is no other.
 - Translations into Chinese that some sources add on their own are removed. You can keep them with a switch.
 
 **🎛️ The card**
@@ -203,7 +209,7 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 - **Card:** the full karaoke, which steps aside while the notifications are open. It needs the accessibility permission.
 
 **🔎 Lyrics from many places**
-- LRCLIB, Musixmatch, NetEase, QQ Music, KuGou, AMLL TTML DB, Unison, and Apple Music with your subscription.
+- LRCLIB, Musixmatch, NetEase, QQ Music, KuGou, AMLL TTML DB, Unison, and Apple Music with your subscription. lrc.red, Better Lyrics, and LiriQo are there too, and start off.
 - Automatic search in the order you choose, or by hand with a preview.
 - Your own `.lrc`, `.ttml`, and `.txt` files.
 
@@ -268,6 +274,7 @@ New versions can be installed from **Settings > About**. Every release is signed
 | Turn on romaji, translation, or voices | **Floating > Lyrics display** |
 | Move the card | **Floating > Position**, or tap the card and choose **Move** |
 | Choose lyrics sources and their order | **Settings > Lyrics** |
+| Put together romaji and translation from several sources | **Settings > Lyrics**, in the search strategy |
 | Look for other lyrics for a song | **Settings > Lyrics > Search lyrics** |
 | Import a file | **Settings > Lyrics > Import lyrics for current song** |
 | Fix lyrics that are early or late | **Floating > Lyrics offset** |
@@ -291,7 +298,9 @@ Other formats are explained in the [lyrics format guide](docs/LYRICS_FORMAT.md).
 
 ### ⚠️ Known limitations
 
-- Voices, romaji, and translation depend on the lyrics. The app does not generate them.
+- Voices and translation depend on the lyrics. The app does not generate them.
+- Automatic romaji can misread a character, since many have several readings.
+- The first time a song plays, the full lyrics can take around half a minute to come together.
 - Several sources do not offer an official service for apps like this one, so they may change or stop working.
 - The Always On Display shows no card, because Android does not let other apps keep drawing there.
 - Some banking apps complain when any accessibility service is on. The permission is only needed for the lock screen card.
@@ -344,7 +353,7 @@ You need JDK 17, the Android SDK, NDK `26.3.11579264`, Rust with the `aarch64-li
 | [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) and [Swei Gothic](https://github.com/max32002/swei-gothic) | Optional fonts | OFL-1.1 |
 | [waylyrics](https://github.com/waylyrics/waylyrics) | Acknowledged by AirLyrics | — |
 
-**Lyrics:** [LRCLIB](https://lrclib.net), [AMLL TTML DB](https://github.com/amll-dev/amll-ttml-db), [Unison](https://unison.betterlyrics.org), Musixmatch, NetEase Cloud Music, QQ Music, KuGou, and Apple Music. Thank you to everyone who syncs and shares lyrics.
+**Lyrics:** [LRCLIB](https://lrclib.net), lrc.red, Better Lyrics, LiriQo, [AMLL TTML DB](https://github.com/amll-dev/amll-ttml-db), [Unison](https://unison.betterlyrics.org), Musixmatch, NetEase Cloud Music, QQ Music, KuGou, and Apple Music. Thank you to everyone who syncs and shares lyrics.
 
 ### 📄 License
 
@@ -467,7 +476,7 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 <summary><b>Comparación completa</b></summary>
 
 <table>
-<tr><th></th><th>AirLyrics 1.2.12</th><th>AirLyrics+ 2.2.0</th></tr>
+<tr><th></th><th>AirLyrics 1.2.12</th><th>AirLyrics+ 2.5.0</th></tr>
 <tr><th colspan="3" align="left">🪟 Visualización</th></tr>
 <tr><td>Ventana flotante con fuentes, colores, giro, desenfoque y preajustes</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Tarjeta de letra con la carátula de fondo</td><td align="center">—</td><td align="center">✅</td></tr>
@@ -483,6 +492,8 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 <tr><td>Resaltado palabra por palabra</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Animaciones Spicy, Pop-in y otras en la ventana flotante</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Palabras que aparecen al cantarse, suben y brillan en las notas largas en la tarjeta</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Romaji por sílabas, que se ilumina al cantarse</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Romaji automático para canciones japonesas que no lo tienen</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Romaji de los archivos <code>.ttml</code>, en los dos modos</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Lado, color y nombre para cada cantante, en los dos modos</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Segunda voz debajo, más pequeña, en la tarjeta</td><td align="center">—</td><td align="center">✅</td></tr>
@@ -492,8 +503,10 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 <tr><td>Búsqueda palabra por palabra en NetEase, QQ Music y KuGou</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Spicy Lyrics</td><td align="center">✅</td><td align="center">—</td></tr>
 <tr><td>AMLL TTML DB</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>lrc.red, Better Lyrics y LiriQo</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Archivo de GitHub con traducciones al castellano</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Mejora de letras guardadas cuando aparece una versión palabra por palabra</td><td align="center">—</td><td align="center">✅</td></tr>
+<tr><td>Letra, romaji y traducción de distintas fuentes en una sola</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Quitar traducciones en chino</td><td align="center">—</td><td align="center">✅</td></tr>
 <tr><td>Importar, editar y exportar letras, de una en una o por lotes</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td>Desfase para cada canción o reproductor</td><td align="center">✅</td><td align="center">✅</td></tr>
@@ -520,7 +533,9 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 - Cuando dos voces se solapan, la segunda sale debajo, más pequeña.
 
 **🌐 Romaji y traducción**
-- Junto a la letra original, cuando la letra los incluye.
+- En la tarjeta, el romaji va sobre los caracteres que le tocan y se ilumina a medida que se canta.
+- Si ninguna fuente tiene el romaji de una canción japonesa, la app lo escribe en el móvil.
+- Una opción prefiere las letras con romaji y traducción al idioma de la app, y junta lo que tiene cada fuente. Otra acepta la traducción al inglés cuando no hay más.
 - Las traducciones al chino que algunas fuentes añaden por su cuenta se quitan. Se pueden conservar con un interruptor.
 
 **🎛️ La tarjeta**
@@ -533,7 +548,7 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 - **Tarjeta:** el karaoke completo, que se aparta mientras las notificaciones están abiertas. Necesita el permiso de accesibilidad.
 
 **🔎 Letras de muchos sitios**
-- LRCLIB, Musixmatch, NetEase, QQ Music, KuGou, AMLL TTML DB, Unison y Apple Music con suscripción.
+- LRCLIB, Musixmatch, NetEase, QQ Music, KuGou, AMLL TTML DB, Unison y Apple Music con suscripción. También están lrc.red, Better Lyrics y LiriQo, que empiezan apagadas.
 - Búsqueda automática en el orden elegido, o a mano con vista previa.
 - Archivos propios `.lrc`, `.ttml` y `.txt`.
 
@@ -598,6 +613,7 @@ Las versiones nuevas se pueden instalar desde **Ajustes > Acerca de**. Todas van
 | Activar romaji, traducción o voces | **Flotante > Visualización de letras** |
 | Mover la tarjeta | **Flotante > Posición**, o tocar la tarjeta y elegir **Mover** |
 | Elegir las fuentes de letras y su orden | **Ajustes > Letras** |
+| Juntar romaji y traducción de varias fuentes | **Ajustes > Letras**, en la estrategia de búsqueda |
 | Buscar otra letra para una canción | **Ajustes > Letras > Buscar letras** |
 | Importar un archivo | **Ajustes > Letras > Importar letras para la canción actual** |
 | Corregir una letra adelantada o atrasada | **Flotante > Desfase de letras** |
@@ -621,7 +637,9 @@ Los demás formatos se explican en la [guía de formatos](docs/LYRICS_FORMAT.md)
 
 ### ⚠️ Limitaciones conocidas
 
-- Las voces, el romaji y la traducción dependen de la letra. La app no los genera.
+- Las voces y la traducción dependen de la letra. La app no las genera.
+- El romaji automático puede equivocarse en algún carácter, ya que muchos tienen varias lecturas.
+- La primera vez que suena una canción, la letra completa puede tardar alrededor de medio minuto en juntarse.
 - Varias fuentes no ofrecen un servicio oficial para apps como esta, así que pueden cambiar o dejar de funcionar.
 - En el Always On Display no sale la tarjeta, porque Android no deja que otras apps sigan dibujando ahí.
 - Algunas apps de bancos se quejan si hay cualquier servicio de accesibilidad activo. Ese permiso solo hace falta para la tarjeta de la pantalla de bloqueo.
@@ -674,7 +692,7 @@ Hacen falta JDK 17, el SDK de Android, NDK `26.3.11579264`, Rust con el destino 
 | [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) y [Swei Gothic](https://github.com/max32002/swei-gothic) | Fuentes tipográficas opcionales | OFL-1.1 |
 | [waylyrics](https://github.com/waylyrics/waylyrics) | Reconocido por AirLyrics | — |
 
-**Letras:** [LRCLIB](https://lrclib.net), [AMLL TTML DB](https://github.com/amll-dev/amll-ttml-db), [Unison](https://unison.betterlyrics.org), Musixmatch, NetEase Cloud Music, QQ Music, KuGou y Apple Music. Gracias a todas las personas que sincronizan y comparten letras.
+**Letras:** [LRCLIB](https://lrclib.net), lrc.red, Better Lyrics, LiriQo, [AMLL TTML DB](https://github.com/amll-dev/amll-ttml-db), [Unison](https://unison.betterlyrics.org), Musixmatch, NetEase Cloud Music, QQ Music, KuGou y Apple Music. Gracias a todas las personas que sincronizan y comparten letras.
 
 ### 📄 Licencia
 

@@ -1,4 +1,4 @@
-v2.5.0 - 2026-12-28
+v2.5.0 - 2026-12-29
 
 Added
 - The romaji is split by syllables, each one over the characters that are read that way, and it appears and lights up along with them.
