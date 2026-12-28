@@ -182,6 +182,22 @@ class LyricsCardViewTest {
     }
 
     @Test
+    fun romajiGoesOverItsSyllables_withoutTouchingTheNextOne() {
+        val narrow = 300 * 3
+        for (line in host.timeline.lines.filter { it.romaji.isNotEmpty() }) {
+            val block = LyricsCardBlock(line, narrow, DENSITY, Color.CYAN, host.options, singleLine = false)
+            val places = block.romajiPlaces()
+            assertEquals(line.timedRomaji.size, places.size)
+            assertTrue(places.all { (_, left, right) -> left >= 0f && right <= narrow })
+            places.zipWithNext().filter { (one, next) -> one.first == next.first }
+                .forEach { (one, next) -> assertTrue("${line.text} $places", one.third <= next.second + 1f) }
+        }
+        host.options = host.options.copy(karaoke = false)
+        val still = LyricsCardBlock(host.timeline.lines.first(), narrow, DENSITY, Color.CYAN, host.options, singleLine = false)
+        assertTrue(still.romajiPlaces().isEmpty())
+    }
+
+    @Test
     fun mini_keepsOneLine() {
         host.options = host.options.copy(mini = true)
         play(from = 29_600, to = 32_300)

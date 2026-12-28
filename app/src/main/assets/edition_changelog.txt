@@ -1,21 +1,47 @@
 v2.5.0 - 2026-12-28
 
 Added
+- The romaji is split by syllables, each one over the characters that are read that way, and it appears and lights up along with them.
 - Among lyrics timed word by word, those that tell the voices apart go first: singers, choruses, and backing voices. The romaji and the translation of other sources are then added to them.
-- Japanese songs without romaji in any source get one written on the phone, as a last resort.
+
+Improved
+- The classic mode and the Now Bar also show the romaji as it is sung.
+
+Fixed
+- Songs that already had saved lyrics timed word by word did not get the romaji, the translation, or the voices that were found later.
+
+
+v2.4.3 - 2026-12-28
+
+Added
 - Latest search, in the search strategy, tells what each source answered for the song.
+
+Fixed
+- The English translation of Apple Music is asked for with the names that each country uses, in the other releases of the song, and under the title it is known by.
+
+
+v2.4.2 - 2026-12-28
 
 Improved
 - Songs are found by how their name sounds, so "Seishun Complex" and "青春コンプレックス" are the same one in every source.
 - Every source is asked, a few at a time, and those that fail get another chance soon.
 - If a source knows the song by another name, the others are asked for it too.
 - Musixmatch looks for the release that is timed word by word before settling for whole lines.
+
+Fixed
+- The last sources of the list could be left without being asked.
+
+
+v2.4.1 - 2026-12-28
+
+Added
+- Japanese songs without romaji in any source get one written on the phone, as a last resort.
+
+Improved
 - Lines that two sources cut in different places are paired with their translation.
 
 Fixed
 - Choruses that are repeated keep the Musixmatch translation every time and not only the first.
-- The last sources of the list could be left without being asked.
-- The English translation of Apple Music is asked for with the names that each country uses, in the other releases of the song, and under the title it is known by.
 
 
 v2.4.0 - 2026-12-28

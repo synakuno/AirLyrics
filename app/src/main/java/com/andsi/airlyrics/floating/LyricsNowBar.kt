@@ -98,7 +98,7 @@ internal class LyricsNowBar(
         return when {
             options.translationOnly && line.translation.isNotEmpty() -> NowBarText(line.translation, host.title)
             options.showTranslation && line.translation.isNotEmpty() -> NowBarText(sungText(line), line.translation)
-            options.showRomaji && line.romaji.isNotEmpty() -> NowBarText(sungText(line), line.romaji)
+            options.showRomaji && line.romaji.isNotEmpty() -> NowBarText(sungText(line), sungRomaji(line))
             else -> NowBarText(sungText(line), host.title)
         }
     }
@@ -109,6 +109,13 @@ internal class LyricsNowBar(
         val position = host.lyricsPositionMs()
         val sung = line.segments.indexOfLast { it.startMs <= position }.coerceAtLeast(0)
         return line.segments.take(sung + 1).joinToString("") { it.text }.trim().ifEmpty { line.text }
+    }
+
+    private fun sungRomaji(line: CardLine): String {
+        if (!host.options.karaoke || !host.options.appearWhenSung || line.timedRomaji.isEmpty()) return line.romaji
+        val position = host.lyricsPositionMs()
+        val sung = line.timedRomaji.indexOfLast { it.startMs <= position }.coerceAtLeast(0)
+        return line.timedRomaji.take(sung + 1).joinToString("") { it.text }.trim()
     }
 
     private fun updateSession(text: NowBarText, picture: Bitmap?, playing: Boolean, now: Long, changed: Boolean) {

@@ -284,6 +284,10 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
             }
         }
 
+        if (name == "span" && transliterationTrackDepth > 0 && backgroundDepth == 0) {
+            attributes.attributeValue("begin")?.let(::parseTime)?.let { startMs -> currentHeadText?.times?.add(startMs to 0) }
+        }
+
         if (
             name == "span" &&
             currentLine != null &&
@@ -434,6 +438,7 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
             line.copy(
                 translations = effectiveTranslations,
                 romanization = line.romanization.ifBlank { normalizeDisplayText(headRomanization?.text ?: "") }.takeIf { it != line.text }.orEmpty(),
+                romanizationTimes = headRomanization?.times?.takeIf { line.romanization.isBlank() }.orEmpty(),
                 background = line.background?.let { background ->
                     background.copy(
                         translations = (background.translations + headBackgrounds).distinct().filter { it != background.text },
@@ -486,6 +491,10 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
             rubyTextDepth == 0
         ) {
             (if (backgroundDepth > 0) currentHeadText?.background else currentHeadText?.text)?.append(text)
+            currentHeadText?.times?.takeIf { backgroundDepth == 0 && it.isNotEmpty() }?.let { times ->
+                val (startMs, letters) = times.last()
+                times[times.lastIndex] = startMs to letters + text.count(Char::isLetterOrDigit)
+            }
         }
     }
 
@@ -706,6 +715,8 @@ private data class MutableHeadTranslation(
     val key: String?,
     val text: StringBuilder = StringBuilder(),
     val background: StringBuilder = StringBuilder(),
+    /** Start of each timed piece of the text, with its number of letters. */
+    val times: MutableList<Pair<Long, Int>> = mutableListOf(),
 )
 
 private data class TimedRange(val startMs: Long, val endMs: Long)

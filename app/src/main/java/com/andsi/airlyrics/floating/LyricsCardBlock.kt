@@ -11,6 +11,7 @@ import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.ForegroundColorSpan
+import android.text.style.MetricAffectingSpan
 import android.text.style.StyleSpan
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
@@ -66,6 +67,9 @@ internal class LyricsCardBlock(
     private val rise = (if (options.appearWhenSung) 4f else 1.1f) * unit
     private val glyphs: List<Glyph>
 
+    /** The romaji over the syllables it stands for. Null if it goes in a row of its own, all at once. */
+    private val reading: Reading?
+
     /** One character with the time and place it is sung at. */
     private class Glyph(
         val from: Int,
@@ -77,6 +81,13 @@ internal class LyricsCardBlock(
         val segment: Int,
         val segmentMiddle: Float,
     )
+
+    /** One syllable or more of the romaji, over the characters from [from] to [to]. */
+    private class Syllable(val text: String, val endsWord: Boolean, val from: Int, val to: Int, val startMs: Long, val endMs: Long)
+
+    private class Reading(val syllables: List<Syllable>, val paint: TextPaint, val lefts: FloatArray, val widths: FloatArray) {
+        val height = paint.fontMetrics.let { it.descent - it.ascent }
+    }
 
     /** The end of each timed segment, counted in characters of the shown text. */
     private val segmentEnds: IntArray
@@ -102,19 +113,7 @@ internal class LyricsCardBlock(
             secondary -> 16f
             else -> 21.5f
         }
-        words = fitWords(shown, wordSize, alignment, singleLine)
-        scrolls = singleLine && words.width > width
-
         val smallSize = scale * if (secondary) 12f else 13.5f
-        val name = voice?.takeIf { options.showVoiceNames && line.opensVoice }
-            ?.let { if (it.isEveryone) options.everyoneLabel else it.name }.orEmpty().trim()
-        val romaji = line.romaji.takeIf { options.showRomaji && !options.translationOnly }.orEmpty()
-        above = if (singleLine) null else smallRow(name, romaji, voiceColor ?: accent, smallSize, alignment)
-        below = line.translation.takeIf { !singleLine && options.showTranslation && !options.translationOnly && it.isNotEmpty() }
-            ?.let { layout(it, paint(smallSize, SMALL_COLOR, bold = false), alignment) }
-        wordsTop = above?.let { it.height + unit }?.toFloat() ?: 0f
-        belowTop = wordsTop + words.height + 1.5f * unit
-        height = below?.let { belowTop + it.height } ?: (wordsTop + words.height)
 
         // Segments keep the spaces of the file while the shown text is trimmed.
         val leadingBlanks = line.segments.joinToString("") { it.text }.let { it.length - it.trimStart().length }
@@ -123,7 +122,79 @@ internal class LyricsCardBlock(
             end += line.segments[index].text.length
             end.coerceIn(0, shown.length)
         }
+        val syllables = if (karaoke && !singleLine && options.showRomaji && line.romaji.isNotEmpty()) syllablesOf(shown) else emptyList()
+        val aligned = if (syllables.isEmpty()) null else fitReading(shown, syllables, wordSize, smallSize, alignment)
+        reading = aligned?.second
+        words = aligned?.first ?: fitWords(shown, wordSize, alignment, singleLine)
+        scrolls = singleLine && words.width > width
+
+        val name = voice?.takeIf { options.showVoiceNames && line.opensVoice }
+            ?.let { if (it.isEveryone) options.everyoneLabel else it.name }.orEmpty().trim()
+        val romaji = line.romaji.takeIf { reading == null && options.showRomaji && !options.translationOnly }.orEmpty()
+        above = if (singleLine) null else smallRow(name, romaji, voiceColor ?: accent, smallSize, alignment)
+        below = line.translation.takeIf { !singleLine && options.showTranslation && !options.translationOnly && it.isNotEmpty() }
+            ?.let { layout(it, paint(smallSize, SMALL_COLOR, bold = false), alignment) }
+        wordsTop = (above?.let { it.height + unit } ?: 0f) + (reading?.height ?: 0f)
+        belowTop = wordsTop + words.height + 1.5f * unit
+        height = below?.let { belowTop + it.height } ?: (wordsTop + words.height)
+
         glyphs = if (karaoke) glyphsOf(shown) else emptyList()
+    }
+
+    private fun syllablesOf(shown: String): List<Syllable> {
+        var next = 0
+        val places = line.timedRomaji.map { part ->
+            val index = (next until line.segments.size).firstOrNull { line.segments[it].startMs == part.startMs } ?: return emptyList()
+            next = index + 1
+            val start = if (index == 0) 0 else segmentEnds[index - 1]
+            (start until segmentEnds[index]).firstOrNull { !shown[it].isWhitespace() } ?: return emptyList()
+        }
+        return line.timedRomaji.mapIndexed { index, part ->
+            Syllable(
+                part.text.trim(), part.text.last().isWhitespace(), places[index], places.getOrElse(index + 1) { shown.length },
+                part.startMs, part.endMs,
+            )
+        }
+    }
+
+    /** The words with room for the romaji of each syllable. Null if some part of it does not fit in the card. */
+    private fun fitReading(
+        text: String, syllables: List<Syllable>, size: Float, smallSize: Float, alignment: Layout.Alignment,
+    ): Pair<StaticLayout, Reading>? {
+        lateinit var fitted: Pair<StaticLayout, Reading>
+        for (scale in floatArrayOf(1f, .86f, .76f)) {
+            val large = paint(size * scale, sungColor, bold = true)
+            val small = paint(smallSize * scale, sungColor, bold = false).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+            val widths = FloatArray(syllables.size) { small.measureText(syllables[it].text) }
+            if (widths.any { it > width }) return null
+            val blank = small.measureText(" ")
+            val spaced = SpannableString(text)
+            syllables.forEachIndexed { index, syllable ->
+                val gap = if (index == syllables.lastIndex) 0f else if (syllable.endsWord) blank else .5f * unit
+                val lacking = widths[index] + gap - Layout.getDesiredWidth(text, syllable.from, syllable.to, large)
+                if (lacking > 0f) {
+                    val last = text.offsetByCodePoints(syllable.to, -1)
+                    spaced.setSpan(RoomSpan(lacking / large.textSize), last, syllable.to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
+            val rowHeight = small.fontMetrics.let { it.descent - it.ascent }
+            val layout = layout(spaced, large, alignment, spacing = rowHeight)
+            val lefts = FloatArray(syllables.size) {
+                layout.getPrimaryHorizontal(syllables[it].from).coerceIn(0f, width - widths[it])
+            }
+            fitted = layout to Reading(syllables, small, lefts, widths)
+            if (layout.lineCount <= 2) break
+        }
+        return fitted
+    }
+
+    /** Leaves room after a character, since its romaji is often wider. */
+    private class RoomSpan(private val room: Float) : MetricAffectingSpan() {
+        override fun updateMeasureState(paint: TextPaint) {
+            paint.letterSpacing = room
+        }
+
+        override fun updateDrawState(paint: TextPaint) = updateMeasureState(paint)
     }
 
     private fun glyphsOf(shown: String): List<Glyph> = buildList {
@@ -186,12 +257,19 @@ internal class LyricsCardBlock(
         typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
     }
 
-    private fun layout(text: CharSequence, paint: TextPaint, alignment: Layout.Alignment, width: Int = this.width) =
+    private fun layout(text: CharSequence, paint: TextPaint, alignment: Layout.Alignment, width: Int = this.width, spacing: Float = 0f) =
         StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(alignment)
             .setIncludePad(false)
-            .setLineSpacing(0f, 1.04f)
+            .setLineSpacing(spacing, 1.04f)
             .build()
+
+    /** Row, left and right side of each piece of romaji that goes over its syllables. */
+    internal fun romajiPlaces(): List<Triple<Int, Float, Float>> = reading?.let { reading ->
+        reading.syllables.indices.map { index ->
+            Triple(words.getLineForOffset(reading.syllables[index].from), reading.lefts[index], reading.lefts[index] + reading.widths[index])
+        }
+    }.orEmpty()
 
     /** Characters already sung at [positionMs], with the fraction of the one being sung. */
     internal fun sungCharacters(positionMs: Long): Float {
@@ -224,7 +302,10 @@ internal class LyricsCardBlock(
         if (alpha <= 0f) return
         val layer = if (alpha < 1f) canvas.saveLayerAlpha(-bleed, -bleed, width + bleed, height + bleed, (alpha * 255).toInt()) else -1
         above?.draw(canvas)
-        canvas.withTranslation(0f, wordsTop) { drawWords(this, positionMs) }
+        canvas.withTranslation(0f, wordsTop) {
+            drawWords(this, positionMs)
+            reading?.let { drawReading(this, it, positionMs) }
+        }
         below?.let { canvas.withTranslation(0f, belowTop) { it.draw(this) } }
         if (layer >= 0) canvas.restoreToCount(layer)
     }
@@ -288,6 +369,30 @@ internal class LyricsCardBlock(
         paint.color = sungColor
     }
 
+    /** The romaji moves and lights up like the words, at the same time as the syllables it stands for. */
+    private fun drawReading(canvas: Canvas, reading: Reading, positionMs: Long) {
+        val paint = reading.paint
+        val soft = softEdge * SMALL_EDGE
+        reading.syllables.forEachIndexed { index, syllable ->
+            if (positionMs <= syllable.startMs && Color.alpha(unsungColor) == 0) return@forEachIndexed
+            val left = reading.lefts[index]
+            val width = reading.widths[index]
+            val length = (syllable.endMs - syllable.startMs).coerceAtLeast(1L)
+            val sung = ((positionMs - syllable.startMs).toFloat() / length).coerceIn(0f, 1f)
+            val climb = smooth((positionMs - syllable.startMs).toFloat() / length.coerceIn(MIN_CLIMB_MS, MAX_CLIMB_MS))
+            val drop = if (lifts) rise * SMALL_EDGE * (1 - climb) else 0f
+            paint.color = if (sung <= 0f) unsungColor else sungColor
+            if (sung > 0f && sung < 1f) {
+                val center = left - soft + sung * (width + 2 * soft)
+                paint.color = Color.WHITE
+                paint.shader = LinearGradient(center - soft, 0f, center + soft, 0f, sungColor, unsungColor, Shader.TileMode.CLAMP)
+            }
+            val bottom = words.getLineTop(words.getLineForOffset(syllable.from)) - paint.fontMetrics.descent
+            canvas.drawText(syllable.text, left, bottom + drop, paint)
+            paint.shader = null
+        }
+    }
+
     /** Where the light is in one row; it comes in from before the first character and leaves past the last one. */
     private fun lightCenter(row: Int, sung: Float): Float {
         val left = words.getLineLeft(row)
@@ -307,6 +412,7 @@ internal class LyricsCardBlock(
 
     private companion object {
         const val UNSUNG_ALPHA = 92
+        const val SMALL_EDGE = .65f
         const val MIN_CLIMB_MS = 380L
         const val MAX_CLIMB_MS = 900L
         const val REST_HEIGHT = 1.2f

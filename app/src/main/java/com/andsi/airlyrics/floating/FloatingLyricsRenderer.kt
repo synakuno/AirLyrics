@@ -28,6 +28,7 @@ import com.andsi.airlyrics.lyrics.display.VoiceStyle
 import com.andsi.airlyrics.lyrics.display.conversionSegments
 import com.andsi.airlyrics.lyrics.display.mapDisplaySegments
 import com.andsi.airlyrics.lyrics.display.romajiFor
+import com.andsi.airlyrics.lyrics.display.timedRomaji
 import com.andsi.airlyrics.lyrics.display.withoutChineseTranslations
 import com.andsi.airlyrics.lyrics.parser.LrcLine
 import com.andsi.airlyrics.core.text.ChineseText
@@ -43,6 +44,7 @@ import com.andsi.airlyrics.core.model.WordByWordAnimationMode
 import com.andsi.airlyrics.core.model.LyricsGlowStyle
 import com.andsi.airlyrics.design.tokens.AirUiTokens
 import com.andsi.airlyrics.media.PlaybackClock
+import java.util.IdentityHashMap
 import kotlin.math.roundToInt
 
 internal enum class ParsedLyricsAvailability {
@@ -129,6 +131,7 @@ internal class FloatingLyricsRenderer(
         val hideUnsungWords: Boolean,
         val mode: WordByWordAnimationMode,
     )
+    private val timedRomaji = IdentityHashMap<WordByWordLine, List<WordByWordSegment>>()
     private val wordAnimationTextCache = object : LinkedHashMap<WordAnimationCacheKey, CharSequence>(8, .75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<WordAnimationCacheKey, CharSequence>?) = size > 8
     }
@@ -168,6 +171,7 @@ internal class FloatingLyricsRenderer(
     }
 
     fun clear() {
+        timedRomaji.clear()
         wordAnimationTextCache.clear()
         (textViewProvider() as? FloatingLyricsTextView)?.updateSpicyPlayback(null, playing = false)
         setLyricsAccess(null)
@@ -483,7 +487,7 @@ internal class FloatingLyricsRenderer(
                         wordByWordLine, part, positionMs, wordByWordLine.translatedSegments, highlight,
                     )
                 }
-                if (isCurrent && !isTranslation && voicedLine != null) romajiRow(voicedLine, part)?.let { rows += it }
+                if (isCurrent && !isTranslation && voicedLine != null) romajiRow(voicedLine, part, positionMs)?.let { rows += it }
             }
             if (rows.isNotEmpty()) renderedLines += voiceBlock(rows, voice)
         }
@@ -562,13 +566,18 @@ internal class FloatingLyricsRenderer(
         return if (name.isEmpty()) null else smallRow(name, VOICE_NAME_SCALE, voiceHighlightColor(voice))
     }
 
-    private fun romajiRow(line: WordByWordLine, original: String): CharSequence? {
+    /** It lights up, or appears, along with the syllables it stands for. */
+    private fun romajiRow(line: WordByWordLine, original: String, positionMs: Long): CharSequence? {
         val settings = voiceSettingsProvider()
         if (!settings.showRomaji) return null
-        return line.romajiFor(original)?.let { smallRow(it, settings.romajiSize.scale, color = null) }
+        val romaji = line.romajiFor(original) ?: return null
+        val timed = timedRomaji.getOrPut(line) { line.timedRomaji() }
+        val sung = if (timed.isEmpty()) romaji
+        else wordByWordLineSpan(line, romaji, positionMs, timed, voiceHighlightColor(voiceStyleOf(line)))
+        return smallRow(sung, settings.romajiSize.scale, color = null)
     }
 
-    private fun smallRow(text: String, scale: Float, color: Int?): CharSequence = SpannableString(text).apply {
+    private fun smallRow(text: CharSequence, scale: Float, color: Int?): CharSequence = SpannableString(text).apply {
         setSpan(RelativeSizeSpan(scale), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         if (color != null) setSpan(ForegroundColorSpan(color), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
@@ -609,7 +618,7 @@ internal class FloatingLyricsRenderer(
                             wordByWordLineSpan(
                                 wordByWordLine, original, positionMs, highlightColor = voiceHighlightColor(voice),
                             ),
-                            romajiRow(wordByWordLine, original),
+                            romajiRow(wordByWordLine, original, positionMs),
                         )
                     } else listOf(original),
                     voice,

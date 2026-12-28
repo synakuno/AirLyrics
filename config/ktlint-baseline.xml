@@ -169,14 +169,14 @@
         <error line="12" column="16" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/floating/FloatingLyricsRenderer.kt">
-        <error line="50" column="10" source="standard:trailing-comma-on-declaration-site" />
-        <error line="432" column="19" source="standard:wrapping" />
-        <error line="652" column="94" source="standard:wrapping" />
-        <error line="654" column="43" source="standard:wrapping" />
-        <error line="655" column="54" source="standard:wrapping" />
-        <error line="655" column="55" source="standard:wrapping" />
-        <error line="657" column="68" source="standard:wrapping" />
-        <error line="812" column="68" source="standard:wrapping" />
+        <error line="52" column="10" source="standard:trailing-comma-on-declaration-site" />
+        <error line="436" column="19" source="standard:wrapping" />
+        <error line="661" column="94" source="standard:wrapping" />
+        <error line="663" column="43" source="standard:wrapping" />
+        <error line="664" column="54" source="standard:wrapping" />
+        <error line="664" column="55" source="standard:wrapping" />
+        <error line="666" column="68" source="standard:wrapping" />
+        <error line="821" column="68" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/floating/FloatingLyricsService.kt">
         <error line="297" column="65" source="standard:wrapping" />
@@ -278,10 +278,10 @@
         <error line="83" column="62" source="standard:wrapping" />
         <error line="105" column="70" source="standard:wrapping" />
         <error line="119" column="23" source="standard:wrapping" />
-        <error line="151" column="45" source="standard:wrapping" />
+        <error line="152" column="45" source="standard:wrapping" />
         <error line="152" column="100" source="standard:wrapping" />
         <error line="152" column="101" source="standard:wrapping" />
-        <error line="221" column="33" source="standard:wrapping" />
+        <error line="222" column="33" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/lyrics/storage/SpicyLyricsCache.kt">
         <error line="170" column="17" source="standard:wrapping" />
@@ -290,8 +290,8 @@
         <error line="78" column="33" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/lyrics/storage/WordByWordLyricsJsonCodec.kt">
-        <error line="46" column="30" source="standard:wrapping" />
-        <error line="100" column="38" source="standard:wrapping" />
+        <error line="47" column="30" source="standard:wrapping" />
+        <error line="102" column="38" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/media/MediaRules.kt">
         <error line="12" column="44" source="standard:trailing-comma-on-declaration-site" />
@@ -616,7 +616,7 @@
         <error line="105" column="69" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/lyrics/storage/AppleWordByWordPersistenceTest.kt">
-        <error line="87" column="25" source="standard:wrapping" />
+        <error line="91" column="25" source="standard:wrapping" />
     </file>
     <file name="app/src/test/java/com/andsi/airlyrics/lyrics/storage/LyricsStorageCrossFormatLifecycleTest.kt">
         <error line="181" column="32" source="standard:wrapping" />
