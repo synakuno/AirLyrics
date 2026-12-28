@@ -194,6 +194,9 @@ pub(crate) fn assess(query: MatchMetadata<'_>, candidate: MatchMetadata<'_>) -> 
     })
 }
 
+const TRANSLATED_TITLE_SCORE: f64 = 0.80;
+const TRANSLATED_TOTAL_SCORE: f64 = 0.75;
+
 /// For a catalogue that has many releases of each song: the same title by the same performer, although the running
 /// time differs a little or the album has the name of another version, is still the same lyrics.
 pub(crate) fn assess_release(
@@ -207,11 +210,24 @@ pub(crate) fn assess_release(
     let found = evaluate_with(query, candidate, None, &thresholds);
     let same_length =
         duration_close(query.duration_ms, candidate.duration_ms, SAME_SONG_MS) == Some(true);
-    found.score.filter(|_| {
-        same_length
-            && !found.evidence.version_conflict
-            && found.evidence.title_similarity >= thresholds.accept_title
-            && found.evidence.artist_strong(&thresholds)
+    let mut score = found.score.filter(|_| {
+        same_length && !found.evidence.version_conflict && found.evidence.artist_strong(&thresholds)
+    })?;
+    if found.evidence.title_similarity >= thresholds.accept_title {
+        return Some(score);
+    }
+    // The catalogue looked for the title and answers with its translation, such as "Youth Complex". Nothing in the
+    // words can prove it, so the performer and the exact running time have to, and any closer title goes before.
+    let translated = found.evidence.cross_script
+        && duration_close(
+            query.duration_ms,
+            candidate.duration_ms,
+            thresholds.duration_tolerance_ms,
+        ) == Some(true);
+    translated.then(|| {
+        score.title_similarity = score.title_similarity.max(TRANSLATED_TITLE_SCORE);
+        score.total = score.total.min(TRANSLATED_TOTAL_SCORE);
+        score
     })
 }
 

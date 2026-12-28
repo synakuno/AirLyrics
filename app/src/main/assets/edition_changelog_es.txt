@@ -11,7 +11,7 @@ Arreglado
 - Las canciones que ya tenían guardada una letra palabra a palabra no recibían después el romaji, la traducción ni las voces que se encontraban.
 - Una traducción al chino que no se muestra ya no aparece como traducción de la canción.
 - Las palabras que una fuente marca de golpe llevan el romaji repartido, cada una sobre sus caracteres y en su fila.
-- Musixmatch no reconocía algunas canciones por cómo escribe a los artistas invitados, por unos segundos de diferencia o por el nombre del álbum.
+- Musixmatch no reconocía algunas canciones por cómo escribe a los artistas invitados, por unos segundos de diferencia, por el nombre del álbum o por tener el título traducido al inglés.
 
 
 v2.4.3 - 2026-12-28
