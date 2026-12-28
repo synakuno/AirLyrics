@@ -19,6 +19,7 @@ import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import com.andsi.airlyrics.core.model.LyricsCardBackground
+import com.andsi.airlyrics.lyrics.WordByWordSegment
 import com.andsi.airlyrics.lyrics.display.CardLine
 import com.andsi.airlyrics.lyrics.display.RomajiPiece
 import com.andsi.airlyrics.lyrics.display.VoiceSide
@@ -388,7 +389,7 @@ internal class LyricsCardBlock(
             val climbMs = (segment.endMs - glyph.startMs).coerceIn(MIN_CLIMB_MS, MAX_CLIMB_MS)
             val climb = smooth((positionMs - glyph.startMs).toFloat() / climbMs)
             val drop = if (lifts) rise - (rise + REST_HEIGHT * unit) * climb else 0f
-            val held = if (glows && segment.endMs - segment.startMs >= HELD_MS) hold(positionMs, segment.startMs, segment.endMs) else 0f
+            val held = if (glows && segment.isHeld()) hold(positionMs, segment.startMs, segment.endMs) else 0f
 
             paint.color = if (dark) unsungColor else sungColor
             if (!lit && !dark) {
@@ -415,6 +416,12 @@ internal class LyricsCardBlock(
             paint.clearShadowLayer()
         }
         paint.color = sungColor
+    }
+
+    /** A long syllable or word. Several words timed at once take as long without any of them being held. */
+    private fun WordByWordSegment.isHeld(): Boolean {
+        val word = text.trim()
+        return endMs - startMs >= HELD_MS && word.none(Char::isWhitespace) && word.count { it.isLetter() && it.code >= FIRST_ASIAN_LETTER } <= 3
     }
 
     /** The romaji moves and lights up like the words, at the same time as the syllables it stands for. */
@@ -466,6 +473,7 @@ internal class LyricsCardBlock(
         const val MAX_CLIMB_MS = 900L
         const val REST_HEIGHT = 1.2f
         const val HELD_MS = 1_000L
+        const val FIRST_ASIAN_LETTER = 0x1100
         const val HELD_SCALE = .06f
         const val HELD_FADE_MS = 600f
 

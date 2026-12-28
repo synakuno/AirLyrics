@@ -2239,9 +2239,10 @@ mod tests {
             assert!(accepts(youth, title, artist, album, 207), "{title}");
         }
         // Its title translated, and not only written in other letters.
-        assert!(accepts(youth, "Youth Complex", "Kessoku Band", "", 204));
-        assert!(!accepts(youth, "Youth Complex", "Kessoku Band", "", 215));
-        assert!(!accepts(youth, "Youth Complex", "Somebody Else", "", 203));
+        let band = query("あのバンド", "kessoku band", "", Some(213_000));
+        assert!(accepts(band, "That Band", "Kessoku Band", "", 214));
+        assert!(!accepts(band, "That Band", "Kessoku Band", "", 218));
+        assert!(!accepts(band, "That Band", "Somebody Else", "", 213));
         let english = query("Youth Complex", "kessoku band", "", Some(203_000));
         assert!(!accepts(english, "That Band", "kessoku band", "", 203));
         assert!(!accepts(
