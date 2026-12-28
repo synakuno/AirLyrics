@@ -6,6 +6,7 @@ import kotlin.math.abs
 /** Tells whether what a service found is the song that was asked for. */
 internal object SongMatch {
     private const val SOUND = .7
+    private const val MIN_LIKENESS = .9
     private const val EXACT_TITLE = .6
     private const val PLAIN_TITLE = .45
     private const val ARTIST = .3
@@ -22,7 +23,7 @@ internal object SongMatch {
         wanted: SongIdentity,
         titles: List<String>,
         artists: List<String>,
-        soundsLike: (String, String) -> Boolean = RomajiNative::soundsLike,
+        soundsLike: (String, String) -> Boolean = ::soundsLike,
     ): Double? {
         fun matches(name: String, others: List<String>) =
             others.any { it.key() == name.key() || (it.isNotBlank() && soundsLike(name, it)) }
@@ -32,6 +33,13 @@ internal object SongMatch {
             !matches(wanted.artist, artists) || !matches(title, titles.map(::withoutNotes)) -> null
             else -> SOUND
         }
+    }
+
+    /** Without the native library, names only match by their letters. */
+    private fun soundsLike(left: String, right: String): Boolean = try {
+        RomajiNative.likeness(left, right) >= MIN_LIKENESS
+    } catch (_: LinkageError) {
+        false
     }
 
     /** Songs need the title and also the artist or the album, since the title alone is often shared. Null if they differ. */
