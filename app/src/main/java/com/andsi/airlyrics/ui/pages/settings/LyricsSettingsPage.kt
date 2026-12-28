@@ -153,11 +153,15 @@ internal fun createLyricsSourceOrderCard(
         }
         val header = LyricsSettingsHeader(activity, R.string.ui_plain_lyrics_source, R.string.ui_source_settings_hint, configure)
         addView(header)
-        configure.setOnClickListener {
-            header.closeHint()
-            popup.show(it)
-        }
         lateinit var refreshSourceOptions: (Boolean) -> Unit
+        configure.setOnClickListener { view ->
+            header.closeHint()
+            popup.show(view) {
+                selectedSources = settings.lyricsSourceOptions.filter { it in selectedSources }
+                uiActions.setLyricsSources(selectedSources)
+                refreshSourceOptions(true)
+            }
+        }
         val sourceButtons = settings.lyricsSourceOptions.associateWith { source ->
             LyricsSourceOptionButton(
                 host = activity,

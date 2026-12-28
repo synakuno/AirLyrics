@@ -146,10 +146,11 @@ internal object ManualLyricsSelectionStore {
         result: LyricsProviderResult,
         manual: Boolean,
         saveLyricsText: Boolean,
+        replaceWords: Boolean = false,
     ): CommitResult = LyricsStorage.withStorageLock {
         val cacheKey = result.access?.cacheKey
-        if (!manual && cacheKey == null && (!saveLyricsText ||
-                LyricsStorage.hasWordByWordLyrics(context, song.title, song.artist, song.durationMs))) {
+        val keepsWords = !replaceWords && LyricsStorage.hasWordByWordLyrics(context, song.title, song.artist, song.durationMs)
+        if (!manual && cacheKey == null && (!saveLyricsText || keepsWords)) {
             return@withStorageLock CommitResult(result, saved = false)
         }
         val pending = result.pendingSpicyLyrics

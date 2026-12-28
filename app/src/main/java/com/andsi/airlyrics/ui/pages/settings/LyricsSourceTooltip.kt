@@ -26,6 +26,7 @@ import com.andsi.airlyrics.design.tokens.AirUiTokens
 import com.andsi.airlyrics.design.tokens.EntranceMotion
 import com.andsi.airlyrics.i18n.localizedLyricsSourceTitle
 import com.andsi.airlyrics.ui.components.ExpandableSection
+import com.andsi.airlyrics.ui.components.actionButton
 import com.andsi.airlyrics.ui.components.bigText
 import com.andsi.airlyrics.ui.components.panelChoiceRow
 import com.andsi.airlyrics.ui.components.panelSwitch
@@ -36,7 +37,7 @@ import com.andsi.airlyrics.ui.theme.colorStroke
 internal class LyricsSourcePopup(private val host: MainUiHost) {
     private var popup: PopupWindow? = null
 
-    fun show(anchor: View, source: LyricsSearchSource? = null) = with(host) {
+    fun show(anchor: View, source: LyricsSearchSource? = null, onRecommendedOrder: () -> Unit = {}) = with(host) {
         popup?.apply {
             exitTransition = null
             dismiss()
@@ -58,6 +59,31 @@ internal class LyricsSourcePopup(private val host: MainUiHost) {
                 addView(
                     panelSwitch(host, getString(R.string.ui_auto_save), settings.autoSaveLocal) {
                         uiActions.toggleLyricsAutoSave()
+                    },
+                )
+                val english = ExpandableSection(
+                    panelSwitch(host, getString(R.string.ui_accept_english_translation), settings.searchOptions.acceptEnglishTranslation) {
+                        uiActions.setSearchOptions(lyricsSettingsState().searchOptions.copy(acceptEnglishTranslation = it))
+                    },
+                    initiallyExpanded = settings.searchOptions.preferReadingAids,
+                )
+                addView(
+                    panelSwitch(host, getString(R.string.ui_prefer_reading_aids), settings.searchOptions.preferReadingAids) {
+                        uiActions.setSearchOptions(lyricsSettingsState().searchOptions.copy(preferReadingAids = it))
+                        english.setExpanded(it)
+                    },
+                )
+                if (resources.configuration.locales[0].language != "en") addView(english)
+                addView(
+                    actionButton(host, getString(R.string.ui_recommended_source_order)) {
+                        onRecommendedOrder()
+                        popup?.dismiss()
+                    },
+                )
+                addView(
+                    actionButton(host, getString(R.string.ui_last_search)) {
+                        popup?.dismiss()
+                        uiActions.showLastSearch()
                     },
                 )
             } else {

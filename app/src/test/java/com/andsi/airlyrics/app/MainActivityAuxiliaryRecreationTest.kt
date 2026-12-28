@@ -471,6 +471,10 @@ class MainActivityAuxiliaryRecreationTest {
 
     private fun selectRelease(list: ListView, version: String) {
         val position = (0 until list.count).first { (list.adapter.getItem(it) as AppReleaseNotes).version == version }
+        if (position !in list.firstVisiblePosition..list.lastVisiblePosition) {
+            list.setSelection(position)
+            ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
+        }
         val row = requireNotNull(list.getChildAt(position - list.firstVisiblePosition))
         assertTrue(list.performItemClick(row, position, list.adapter.getItemId(position)))
     }

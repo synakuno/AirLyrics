@@ -47,6 +47,15 @@
     <string name="ui_auto_hide_when_paused">暫停播放時</string>
     <string name="ui_auto_hide_when_lyrics_unavailable">未找到可用歌詞時</string>
     <string name="ui_auto_save">自動儲存</string>
+    <string name="ui_prefer_reading_aids">優先選擇帶羅馬音和我的語言翻譯的歌詞</string>
+    <string name="provider_automatic">自動</string>
+    <string name="ui_accept_english_translation">沒有我的語言的翻譯時使用英文翻譯</string>
+    <string name="ui_recommended_source_order">使用推薦順序</string>
+    <string name="ui_last_search">最近一次搜尋</string>
+    <string name="ui_last_search_none">還沒有搜尋過。請開啟優先羅馬音和翻譯的選項，播放一首歌並等待半分鐘。</string>
+    <string name="ui_last_search_protected">這首歌的歌詞由你選擇、匯入或編輯，因此不會被取代。</string>
+    <string name="ui_source_no_lyrics">沒有歌詞</string>
+    <string name="ui_last_search_kept">歌曲已有的歌詞同樣好或更好。</string>
     <string name="ui_available">可選擇</string>
     <string name="ui_available_local_word_by_word_lyrics">可用 · 本機逐字歌詞</string>
     <string name="ui_back_to_edit">返回編輯</string>

@@ -26,6 +26,10 @@ data class LyricsSearchOptions(
     val useSpotifyId: Boolean = true,
     val translation: MusixmatchTranslation = MusixmatchTranslation.APP,
     val wordSources: List<WordLyricsSource> = listOf(WordLyricsSource.NETEASE),
+    /** Romaji and a translation into the language of the app count more than the order of the sources. */
+    val preferReadingAids: Boolean = false,
+    /** With [preferReadingAids], an English translation when no source has one into the language of the app. */
+    val acceptEnglishTranslation: Boolean = false,
 )
 
 enum class WordLyricsSource(val key: String) {
@@ -75,13 +79,21 @@ enum class LyricsSearchSource(val key: String) {
     APPLE("apple"),
     UNISON("unison"),
     AMLL("amll"),
+    LRC_RED("lrcred"),
+    BETTER_LYRICS("betterlyrics"),
+    LIRIQO("liriqo"),
 
     /** The user's own archive. It has its own switch, so it takes part only in the search by hand. */
     ARCHIVE("github-archive"),
     ;
 
     companion object {
-        val onlineSources: List<LyricsSearchSource> = listOf(NETEASE, MUSIXMATCH, LRCLIB, SPICY, APPLE, UNISON, AMLL)
+        /** In the recommended order: first what is made with most care, and at the end what only times whole lines. */
+        val onlineSources: List<LyricsSearchSource> =
+            listOf(APPLE, AMLL, BETTER_LYRICS, LRC_RED, UNISON, LIRIQO, MUSIXMATCH, NETEASE, LRCLIB, SPICY)
+
+        /** Added after people had chosen their sources, so they stay out until somebody turns them on. */
+        val offAtFirst: List<LyricsSearchSource> = listOf(LRC_RED, BETTER_LYRICS, LIRIQO)
         val manualSources: List<LyricsSearchSource> = listOf(ARCHIVE) + onlineSources
 
         fun fromKeyOrNull(key: String?): LyricsSearchSource? {

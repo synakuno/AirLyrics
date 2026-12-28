@@ -14,6 +14,7 @@ import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import com.andsi.airlyrics.lyrics.display.LyricsCardTimeline
 import java.io.File
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -179,6 +180,29 @@ class LyricsCardViewTest {
         host.options = host.options.copy(appearWhenSung = false)
         play(from = 19_600, to = 21_500)
         shot("8-en-gris")
+    }
+
+    @Test
+    fun romajiGoesOverItsSyllables_withoutTouchingTheNextOne() {
+        val narrow = 300 * 3
+        for (line in host.timeline.lines.filter { it.romaji.isNotEmpty() }) {
+            val block = LyricsCardBlock(line, narrow, DENSITY, Color.CYAN, host.options, singleLine = false)
+            val places = block.romajiPlaces()
+            assertTrue(places.size >= line.timedRomaji.size)
+            assertTrue("${line.text} $places", places.all { it.left >= 0f && it.right <= narrow + 1f && abs(it.left - it.wordLeft) < 5 * DENSITY })
+            places.zipWithNext().filter { (one, next) -> one.row == next.row }
+                .forEach { (one, next) -> assertTrue("${line.text} $places", one.right <= next.left + 1f) }
+        }
+        // A single stretch of time that takes two rows: each of them has its own romaji.
+        val words = "\u3042\u306A\u305F\u306F\u3044\u307E\u3069\u3053\u3067\u8AB0\u3068\u3044\u308B\u306E\u3067\u3057\u3087\u3046"
+        val long = WordByWordLine(0, 5_000, words, listOf(WordByWordSegment(words, 0, 5_000)), romanizedText = "anata wa ima doko de dare to iru no deshou")
+        val rows = LyricsCardBlock(LyricsCardTimeline.of(emptyList(), listOf(long)).lines.single(), narrow, DENSITY, Color.CYAN, host.options, singleLine = false)
+            .romajiPlaces()
+        assertTrue("$rows", rows.map { it.row }.distinct().size >= 2)
+        assertTrue("$rows", rows.filter { it.row > 0 }.any { it.left < 5 * DENSITY })
+        host.options = host.options.copy(karaoke = false)
+        val still = LyricsCardBlock(host.timeline.lines.first(), narrow, DENSITY, Color.CYAN, host.options, singleLine = false)
+        assertTrue(still.romajiPlaces().isEmpty())
     }
 
     @Test

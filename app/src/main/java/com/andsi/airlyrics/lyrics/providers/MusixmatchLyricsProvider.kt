@@ -8,6 +8,7 @@ import com.andsi.airlyrics.lyrics.LyricsLookupErrorType
 import com.andsi.airlyrics.lyrics.LyricsProviderResult
 import com.andsi.airlyrics.lyrics.LyricsProvider
 import com.andsi.airlyrics.lyrics.LyricsLookupRequest
+import com.andsi.airlyrics.lyrics.LyricsSearchReport
 import com.andsi.airlyrics.lyrics.WordByWordLine
 import java.util.Locale
 
@@ -29,6 +30,9 @@ object MusixmatchLyricsProvider : LyricsProvider {
     override val id: String = "musixmatch"
     override val name: String = "Musixmatch"
     override val supportsWordTiming = true
+    private val similarSongs = Regex("""similar=<([^>]+)>""")
+    private const val TRANSLATION_UNAVAILABLE = "TranslationUnavailable"
+    override val translatesOnRequest = true
 
     override fun fetch(request: LyricsLookupRequest): Result<LyricsProviderResult?> {
         return fetchBestLyrics(
@@ -36,7 +40,10 @@ object MusixmatchLyricsProvider : LyricsProvider {
             artist = request.artist,
             album = request.album,
             durationMs = request.durationMs,
-            translationLanguageCode = request.translationLanguageCode ?: translationLanguageCode(request.context),
+            translationLanguageCode = when {
+                request.englishTranslation && request.translationLanguageCode != "" -> "en"
+                else -> request.translationLanguageCode ?: translationLanguageCode(request.context)
+            },
             cancellationToken = request.cancellationToken,
             wantWords = request.wantWords,
         ).map { result ->
@@ -86,6 +93,7 @@ object MusixmatchLyricsProvider : LyricsProvider {
                 )
             }
             cancellationToken?.throwIfCancellationRequested()
+            LyricsSearchReport.similar[id] = similarSongs.find(jsonText)?.groupValues?.get(1).orEmpty()
 
             mapNativeLyricsResultJson(
                 jsonText = jsonText,
@@ -189,6 +197,7 @@ object MusixmatchLyricsProvider : LyricsProvider {
                 matchedArtist = it.artist,
                 matchedAlbum = it.album,
                 matchedDurationMs = it.durationMs,
+                translationPending = it.errorType == TRANSLATION_UNAVAILABLE,
             )
         }
     }

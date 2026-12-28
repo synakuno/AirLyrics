@@ -351,6 +351,7 @@ struct Candidate {
     duration_ms: u64,
 }
 
+#[cfg(test)]
 fn select_candidate(
     candidates: &[Candidate],
     title: &str,
@@ -358,6 +359,19 @@ fn select_candidate(
     album: &str,
     duration_ms: u64,
 ) -> Option<usize> {
+    reliable_candidates(candidates, title, artist, album, duration_ms)
+        .first()
+        .copied()
+}
+
+/// The releases that are surely this recording, best first.
+fn reliable_candidates(
+    candidates: &[Candidate],
+    title: &str,
+    artist: &str,
+    album: &str,
+    duration_ms: u64,
+) -> Vec<usize> {
     let query = MatchMetadata {
         title,
         artist,
@@ -389,7 +403,7 @@ fn select_candidate(
             .unwrap_or(std::cmp::Ordering::Equal)
             .then_with(|| left.1.cmp(&right.1))
     });
-    scored.first().map(|entry| entry.0)
+    scored.into_iter().map(|entry| entry.0).collect()
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -401,6 +415,7 @@ pub(crate) fn fetch(
     media_user_token: &str,
     developer_token: &str,
     storefront: &str,
+    language: &str,
     lookup_id: jni::sys::jlong,
 ) -> Value {
     let result = (|| -> Result<Value, String> {
@@ -425,6 +440,7 @@ pub(crate) fn fetch(
                             media_user_token,
                             developer_token,
                             storefront,
+                            language,
                             lookup_id,
                             API,
                         ),
@@ -465,24 +481,59 @@ async fn resolve(
     media_user_token: &str,
     developer_token: &str,
     storefront: &str,
+    language: &str,
     lookup_id: jni::sys::jlong,
     api: &str,
 ) -> Result<Value, String> {
-    let client = AppleClient::new(media_user_token, developer_token, storefront, api)?;
+    let client = AppleClient::new(media_user_token, developer_token, storefront, language, api)?;
     let candidates = client.search(title, artist, album, 10, lookup_id).await?;
-    let Some(index) = select_candidate(&candidates, title, artist, album, duration_ms) else {
+    let releases = reliable_candidates(&candidates, title, artist, album, duration_ms);
+    let Some((&first, others)) = releases.split_first() else {
         return Ok(failure("NotFound", "Apple catalogue has no reliable match"));
     };
-    client
-        .lyrics(&candidates[index], album, lookup_id, false)
-        .await
+    let mut result = client
+        .lyrics(&candidates[first], album, lookup_id, false)
+        .await?;
+    if !client.language.starts_with("en") {
+        let names = client
+            .other_names(&candidates, &releases, title, artist)
+            .await;
+        if !names.is_empty() {
+            result["other_names"] = json!(names);
+        }
+    }
+    // A single and an album have their own lyrics, and sometimes only one of them is translated. This is worth the
+    // extra questions in English, the language that Apple translates into most.
+    let lacks_translation = result["ttml"]
+        .as_str()
+        .is_some_and(|ttml| !client.has_translation(ttml));
+    if lacks_translation && client.language.starts_with("en") {
+        for &other in others.iter().take(MAX_OTHER_RELEASES) {
+            crate::check_lookup_cancelled(lookup_id)?;
+            let candidate = &candidates[other];
+            if let Some(ttml) = client.localized(candidate).await {
+                let (mut translated, _) = parse_native(&ttml);
+                if translated["ok"] == true && client.has_translation(&ttml) {
+                    describe(&mut translated, candidate, album);
+                    translated["ttml"] = json!(ttml);
+                    return Ok(translated);
+                }
+            }
+        }
+    }
+    Ok(result)
 }
+
+const MAX_OTHER_RELEASES: usize = 2;
+const MAX_NAMED_RELEASES: usize = 5;
+const OTHER_NAMES_TIMEOUT: Duration = Duration::from_secs(4);
 
 struct AppleClient<'a> {
     client: reqwest::Client,
     user: &'a str,
     developer: &'a str,
     storefront: &'a str,
+    language: &'a str,
     api: &'a str,
 }
 
@@ -497,6 +548,7 @@ impl<'a> AppleClient<'a> {
         user: &'a str,
         developer: &'a str,
         storefront: &'a str,
+        language: &'a str,
         api: &'a str,
     ) -> Result<Self, String> {
         let storefront = if storefront.trim().is_empty() {
@@ -532,6 +584,7 @@ impl<'a> AppleClient<'a> {
             user,
             developer,
             storefront,
+            language,
             api,
         })
     }
@@ -543,6 +596,85 @@ impl<'a> AppleClient<'a> {
             .header("Origin", "https://music.apple.com")
             .header("User-Agent", UA)
             .header("Accept", "application/json")
+    }
+
+    /// How else the song is called: Apple has the same recording as "青春コンプレックス" in the album and as
+    /// "seisyun complex" elsewhere, and other catalogues only know one of them. Never fails, since it is only a help.
+    async fn other_names(
+        &self,
+        candidates: &[Candidate],
+        releases: &[usize],
+        title: &str,
+        artist: &str,
+    ) -> Vec<(String, String)> {
+        let releases: Vec<&Candidate> = releases
+            .iter()
+            .take(MAX_NAMED_RELEASES)
+            .map(|&index| &candidates[index])
+            .collect();
+        let mut names: Vec<(String, String)> = Vec::new();
+        let mut add = |name: &str, performer: &str| {
+            let same =
+                |left: &str, right: &str| left.trim().to_lowercase() == right.trim().to_lowercase();
+            let is_known = same(name, title) && same(performer, artist)
+                || names
+                    .iter()
+                    .any(|known| same(&known.0, name) && same(&known.1, performer));
+            if !is_known {
+                names.push((name.to_string(), performer.to_string()));
+            }
+        };
+        let is_foreign = crate::matching::has_cjk(title)
+            || releases
+                .iter()
+                .any(|release| crate::matching::has_cjk(&release.title));
+        if is_foreign {
+            let ids: Vec<&str> = releases.iter().map(|release| release.id.as_str()).collect();
+            let ask = async {
+                for tag in ["en-GB", "en-US"] {
+                    let found = self.names_in(&ids.join(","), tag).await.unwrap_or_default();
+                    if !found.is_empty() {
+                        return found;
+                    }
+                }
+                Vec::new()
+            };
+            for (name, performer) in tokio::time::timeout(OTHER_NAMES_TIMEOUT, ask)
+                .await
+                .unwrap_or_default()
+            {
+                add(&name, &performer);
+            }
+        }
+        for release in releases {
+            add(&release.title, &release.artist);
+        }
+        names
+    }
+
+    async fn names_in(&self, ids: &str, tag: &str) -> Option<Vec<(String, String)>> {
+        let url = format!("{}/v1/catalog/{}/songs", self.api, self.storefront);
+        let response = self
+            .headers(self.client.get(url))
+            .query(&[("ids", ids), ("l", tag)])
+            .send()
+            .await
+            .ok()?;
+        check_status(&response).ok()?;
+        let body: Value = response.json().await.ok()?;
+        let songs = body.get("data")?.as_array()?;
+        Some(
+            songs
+                .iter()
+                .filter_map(|song| {
+                    let attributes = song.get("attributes")?;
+                    Some((
+                        attributes.get("name")?.as_str()?.to_string(),
+                        attributes.get("artistName")?.as_str()?.to_string(),
+                    ))
+                })
+                .collect(),
+        )
     }
 
     async fn search(
@@ -605,6 +737,68 @@ impl<'a> AppleClient<'a> {
         Ok(candidates)
     }
 
+    fn song_url(&self, candidate: &Candidate) -> String {
+        format!(
+            "{}/v1/catalog/{}/songs/{}",
+            self.api, self.storefront, candidate.id
+        )
+    }
+
+    /// The languages to ask for, best first. Each shop has its own names for them: English is "en-GB" in Spain.
+    fn languages(&self) -> impl Iterator<Item = &str> {
+        self.language.split(',').filter(|tag| !tag.is_empty())
+    }
+
+    fn has_translation(&self, ttml: &str) -> bool {
+        self.languages().any(|tag| translates_into(ttml, tag))
+    }
+
+    /// The whole document, with the first of the languages that Apple has. None when there is no language to ask for or
+    /// Apple does not answer; the general request follows.
+    async fn localized(&self, candidate: &Candidate) -> Option<String> {
+        let song_url = self.song_url(candidate);
+        for kind in ["syllable-lyrics", "lyrics"] {
+            let mut untranslated = None;
+            for tag in self.languages() {
+                let Some(ttml) = self.localized_ttml(&song_url, kind, tag).await else {
+                    continue;
+                };
+                if parse_native(&ttml).0["ok"] != true {
+                    continue;
+                }
+                if translates_into(&ttml, tag) {
+                    return Some(ttml);
+                }
+                untranslated.get_or_insert(ttml);
+            }
+            if untranslated.is_some() {
+                return untranslated;
+            }
+        }
+        None
+    }
+
+    async fn localized_ttml(&self, song_url: &str, kind: &str, tag: &str) -> Option<String> {
+        let response = self
+            .headers(self.client.get(format!("{song_url}/{kind}")))
+            .query(&[
+                ("l[lyrics]", tag),
+                ("l[script]", "en-Latn"),
+                ("extend", "ttmlLocalizations"),
+            ])
+            .send()
+            .await
+            .ok()?;
+        check_status(&response).ok()?;
+        let body: Value = response.json().await.ok()?;
+        let attributes = body.pointer("/data/0/attributes")?;
+        attributes
+            .get("ttmlLocalizations")
+            .or_else(|| attributes.get("ttml"))
+            .and_then(Value::as_str)
+            .map(str::to_string)
+    }
+
     async fn lyrics(
         &self,
         candidate: &Candidate,
@@ -616,10 +810,16 @@ impl<'a> AppleClient<'a> {
             return Err("ParseError".into());
         }
         crate::check_lookup_cancelled(lookup_id)?;
-        let song_url = format!(
-            "{}/v1/catalog/{}/songs/{}",
-            self.api, self.storefront, candidate.id
-        );
+        let song_url = self.song_url(candidate);
+        // The languages that Apple's own player asks for: translation, singers, and romanization
+        // come in the same document, which is handed over whole.
+        if let Some(ttml) = self.localized(candidate).await {
+            let (mut result, _) = parse_native(&ttml);
+            describe(&mut result, candidate, album);
+            result["ttml"] = json!(ttml);
+            return Ok(result);
+        }
+        crate::check_lookup_cancelled(lookup_id)?;
         let response = self
             .headers(self.client.get(&song_url))
             .query(&[
@@ -687,18 +887,41 @@ impl<'a> AppleClient<'a> {
             ));
         }
         if result["ok"] == true {
-            for (key, value) in [
-                ("id", json!(candidate.id)),
-                ("title", json!(candidate.title)),
-                ("artist", json!(candidate.artist)),
-                ("album", json!(candidate.album)),
-                ("duration_ms", json!(candidate.duration_ms)),
-                ("album_query", json!(album)),
-            ] {
-                result[key] = value;
+            describe(&mut result, candidate, album);
+            // The general request always brings the Chinese translation, of no use in other languages.
+            if !self.language.is_empty() {
+                result["translated_lrc"] = Value::Null;
+                for line in result["word_by_word"].as_array_mut().into_iter().flatten() {
+                    line["translated_text"] = Value::Null;
+                }
             }
         }
         Ok(result)
+    }
+}
+
+/// True if the document has a translation into the language of the tag, whatever the country.
+fn translates_into(ttml: &str, tag: &str) -> bool {
+    let language = tag.split('-').next().unwrap_or(tag);
+    static TRACK: OnceLock<Regex> = OnceLock::new();
+    TRACK
+        .get_or_init(|| {
+            Regex::new(r#"<translation\s[^>]*xml:lang="([A-Za-z]+)"#).expect("valid regex")
+        })
+        .captures_iter(ttml)
+        .any(|track| track[1].eq_ignore_ascii_case(language))
+}
+
+fn describe(result: &mut Value, candidate: &Candidate, album: &str) {
+    for (key, value) in [
+        ("id", json!(candidate.id)),
+        ("title", json!(candidate.title)),
+        ("artist", json!(candidate.artist)),
+        ("album", json!(candidate.album)),
+        ("duration_ms", json!(candidate.duration_ms)),
+        ("album_query", json!(album)),
+    ] {
+        result[key] = value;
     }
 }
 
@@ -717,6 +940,7 @@ pub(crate) fn manual(
     user: &str,
     developer: &str,
     storefront: &str,
+    language: &str,
     lookup_id: i64,
 ) -> Value {
     let result = (|| -> Result<Value, String> {
@@ -739,7 +963,9 @@ pub(crate) fn manual(
                 async {
                     tokio::time::timeout(
                         Duration::from_secs(20),
-                        manual_request(&request, user, developer, storefront, lookup_id, API),
+                        manual_request(
+                            &request, user, developer, storefront, language, lookup_id, API,
+                        ),
                     )
                     .await
                     .map_err(|_| "NetworkError".to_string())?
@@ -757,10 +983,11 @@ async fn manual_request(
     user: &str,
     developer: &str,
     storefront: &str,
+    language: &str,
     lookup_id: i64,
     api: &str,
 ) -> Result<Value, String> {
-    let client = AppleClient::new(user, developer, storefront, api)?;
+    let client = AppleClient::new(user, developer, storefront, language, api)?;
     let track = &request.track;
     if request.operation == "search" {
         let candidates = client
@@ -901,6 +1128,7 @@ mod tests {
             "user",
             "developer",
             "tr",
+            "",
             0,
             &server.url,
         )
@@ -931,6 +1159,7 @@ mod tests {
             "user",
             "developer",
             "hk",
+            "",
             0,
             &server.url,
         )
@@ -973,6 +1202,7 @@ mod tests {
             "user",
             "developer",
             "hk",
+            "",
             0,
             &server.url,
         )
@@ -997,6 +1227,7 @@ mod tests {
             "user",
             "developer",
             "us",
+            "",
             0,
             &server.url,
         )
@@ -1034,6 +1265,7 @@ mod tests {
                 "user",
                 "developer",
                 "us",
+                "",
                 0,
                 &server.url,
             )
@@ -1071,6 +1303,7 @@ mod tests {
                     "user",
                     "developer",
                     "us",
+                    "",
                     0,
                     &server.url,
                 )
@@ -1085,7 +1318,7 @@ mod tests {
     fn manual_validation_and_cancellation_do_not_require_network() {
         let raw = json!({"provider":"apple","operation":"search","track":{"id":"","title":"Song","artist":"Artist","album":"","duration_ms":0}}).to_string();
         assert_eq!(
-            manual(&raw, "", "developer", "us", 0)["error_type"],
+            manual(&raw, "", "developer", "us", "", 0)["error_type"],
             "NeedCredential"
         );
         assert_eq!(
@@ -1094,13 +1327,17 @@ mod tests {
                 "user",
                 "developer",
                 "us",
+                "",
                 0
             )["error_type"],
             "ParseError"
         );
         let lookup = 849182;
         crate::cancel_lookup(lookup);
-        assert_eq!(manual(&raw, "user", "developer", "us", lookup)["ok"], false);
+        assert_eq!(
+            manual(&raw, "user", "developer", "us", "", lookup)["ok"],
+            false
+        );
         crate::clear_lookup(lookup);
     }
 
@@ -1141,6 +1378,7 @@ mod tests {
                     "user",
                     "developer",
                     "us",
+                    "",
                     0,
                     &server.url,
                 )
@@ -1298,6 +1536,7 @@ mod tests {
             &media,
             &developer,
             "tr",
+            "",
             0,
         );
         assert_eq!(value["ok"], true, "{value}");
@@ -1393,5 +1632,140 @@ mod tests {
             duration_ms: 202_501,
         }];
         assert!(select_candidate(&candidates, "晴天", "周杰伦", "", 200_000).is_none());
+    }
+
+    #[tokio::test]
+    async fn asks_for_the_language_of_the_app_and_falls_back_without_it() {
+        let lyrics = json!({"data":[{"id":"42","attributes":{"ttmlLocalizations":SAMPLE}}]});
+        let server = crate::test_http::Server::new(vec![http_json(lyrics)]);
+        let result = manual_request(
+            &manual_input("fetch"),
+            "user",
+            "developer",
+            "es",
+            "es-ES",
+            0,
+            &server.url,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["ttml"], SAMPLE);
+        assert_eq!(result["id"], "42");
+        let requests = server.requests();
+        assert!(requests[0].starts_with("GET /v1/catalog/es/songs/42/syllable-lyrics?"));
+        assert!(requests[0].contains("lyrics%5D=es-ES") && requests[0].contains("en-Latn"));
+        server.finish();
+
+        let server = crate::test_http::Server::new(vec![
+            "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            http_json(details("42", Some(SAMPLE))),
+        ]);
+        let result = manual_request(
+            &manual_input("fetch"),
+            "user",
+            "developer",
+            "es",
+            "es-ES",
+            0,
+            &server.url,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["ok"], true);
+        assert!(result.get("ttml").is_none());
+        assert!(result["translated_lrc"].is_null());
+        assert_eq!(server.requests().len(), 3);
+        server.finish();
+    }
+
+    fn translated(language: &str) -> String {
+        SAMPLE.replace("zh-Hans", language)
+    }
+
+    fn document(ttml: &str) -> &'static str {
+        http_json(json!({"data":[{"id":"1","attributes":{"ttmlLocalizations":ttml}}]}))
+    }
+
+    #[tokio::test]
+    async fn english_is_looked_for_under_every_name_and_in_other_releases() {
+        assert!(translates_into(&translated("en-US"), "en-GB"));
+        assert!(!translates_into(&translated("zh-Hans"), "en-GB"));
+        let song = |id: &str| json!({"id":id,"attributes":{"name":"Song","artistName":"Artist","albumName":"Album","durationInMillis":200_000}});
+        let found = http_json(json!({"results":{"songs":{"data":[song("1"), song("2")]}}}));
+        let resolve_english = |url: String| async move {
+            resolve(
+                "Song",
+                "Artist",
+                "Album",
+                200_000,
+                "user",
+                "developer",
+                "es",
+                "en-GB,en-US",
+                0,
+                &url,
+            )
+            .await
+            .unwrap()
+        };
+
+        // The shop knows English by the second name.
+        let server = crate::test_http::Server::new(vec![
+            found,
+            "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            document(Box::leak(translated("en-US").into_boxed_str())),
+        ]);
+        let result = resolve_english(server.url.clone()).await;
+        assert_eq!(result["id"], "1");
+        assert_eq!(result["ttml"], translated("en-US"));
+        server.finish();
+
+        // Only the other release is translated.
+        let server = crate::test_http::Server::new(vec![
+            found,
+            document(SAMPLE),
+            document(SAMPLE),
+            document(Box::leak(translated("en-GB").into_boxed_str())),
+        ]);
+        let result = resolve_english(server.url.clone()).await;
+        assert_eq!(result["id"], "2");
+        assert_eq!(server.requests().len(), 4);
+        server.finish();
+    }
+
+    #[tokio::test]
+    async fn the_name_in_english_comes_with_the_lyrics() {
+        let song = |id: &str, name: &str| json!({"id":id,"attributes":{"name":name,"artistName":"kessoku band","albumName":"","durationInMillis":203_000}});
+        let server = crate::test_http::Server::new(vec![
+            http_json(json!({"results":{"songs":{"data":[song("1", "青春コンプレックス")]}}})),
+            document(SAMPLE),
+            http_json(json!({"data":[song("1", "seisyun complex")]})),
+        ]);
+        let result = resolve(
+            "青春コンプレックス",
+            "kessoku band",
+            "",
+            203_000,
+            "user",
+            "developer",
+            "es",
+            "zh-Hans",
+            0,
+            &server.url,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["ok"], true);
+        assert_eq!(
+            result["other_names"],
+            json!([["seisyun complex", "kessoku band"]])
+        );
+        let requests = server.requests();
+        assert!(
+            requests[2].contains("ids=1") && requests[2].contains("l=en-GB"),
+            "{requests:?}"
+        );
+        server.finish();
     }
 }

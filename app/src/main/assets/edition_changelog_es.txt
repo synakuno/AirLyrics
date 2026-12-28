@@ -1,3 +1,79 @@
+v2.5.0 - 2026-12-29
+
+Añadido
+- El romaji va separado por sílabas, cada una sobre los caracteres que se leen así, y aparece y se ilumina a la vez que ellos.
+- Entre las letras palabra a palabra, van primero las que distinguen las voces: cantantes, estribillos y coros. Después se les suma el romaji y la traducción de otras fuentes.
+
+Mejorado
+- El modo clásico y la Now Bar también muestran el romaji a medida que se canta.
+- Apple Music dice cómo se llama también la canción en inglés, y las demás fuentes se prueban con ese nombre: «青春コンプレックス» y «seisyun complex» dan la misma letra.
+
+Arreglado
+- Las canciones que ya tenían guardada una letra palabra a palabra no recibían después el romaji, la traducción ni las voces que se encontraban.
+- Una traducción al chino que no se muestra ya no aparece como traducción de la canción.
+- Las palabras que una fuente marca de golpe llevan el romaji repartido, cada una sobre sus caracteres y en su fila.
+- Musixmatch no reconocía algunas canciones por cómo escribe a los artistas invitados, por unos segundos de diferencia, por el nombre del álbum o por tener el título traducido al inglés.
+
+
+v2.4.3 - 2026-12-28
+
+Añadido
+- Última búsqueda, en la estrategia de búsqueda, cuenta qué ha respondido cada fuente para la canción.
+
+Arreglado
+- La traducción al inglés de Apple Music se pide con los nombres que usa cada país, en las demás ediciones de la canción y con el título por el que la conoce.
+
+
+v2.4.2 - 2026-12-28
+
+Mejorado
+- Las canciones se encuentran por cómo suena su nombre: «Seishun Complex» y «青春コンプレックス» son la misma en todas las fuentes.
+- Se pregunta a todas las fuentes, unas pocas a la vez, y las que fallan tienen pronto otra oportunidad.
+- Si una fuente conoce la canción por otro nombre, también se busca con él en las demás.
+- Musixmatch busca la edición que tiene palabra a palabra antes de conformarse con líneas enteras.
+
+Arreglado
+- Las últimas fuentes de la lista podían quedarse sin preguntar.
+
+
+v2.4.1 - 2026-12-28
+
+Añadido
+- Las canciones japonesas sin romaji en ninguna fuente reciben uno escrito en el móvil, como última opción.
+
+Mejorado
+- Los versos que dos fuentes cortan en sitios distintos se emparejan con su traducción.
+
+Arreglado
+- Los estribillos repetidos conservan la traducción de Musixmatch siempre, y no solo la primera vez.
+
+
+v2.4.0 - 2026-12-28
+
+Añadido
+- Opción para preferir letras con romaji y traducción al idioma de la app, en la estrategia de búsqueda. Si ninguna fuente lo tiene todo, se junta la letra de una con el romaji y la traducción de otras.
+- Un segundo interruptor acepta la traducción al inglés cuando ninguna fuente tiene la tuya.
+- Las letras locales recientes dicen de qué fuente sale la letra, el romaji y la traducción.
+
+Mejorado
+- Apple Music trae la traducción al idioma de la app, con romaji y voces separadas.
+
+
+v2.3.0 - 2026-12-28
+
+Añadido
+- Tres fuentes de letras más: lrc.red, Better Lyrics y LiriQo. Empiezan apagadas y se activan en las fuentes de letras.
+
+Mejorado
+- Las fuentes de letras tienen un orden recomendado. Quien las ordenó a mano conserva el suyo, y un botón recupera el recomendado.
+
+Arreglado
+- El inicio de sesión de Apple Music se abre en el idioma de la app y ya no en chino.
+
+Cambiado
+- Al pausar la música, la letra se quita de la pantalla de bloqueo y de la Now Bar, y vuelve cuando sigue sonando.
+
+
 v2.2.0 - 2026-12-28
 
 Añadido

@@ -8,6 +8,7 @@ import com.andsi.airlyrics.lyrics.*
 import com.andsi.airlyrics.lyrics.archive.LyricsArchive
 import com.andsi.airlyrics.lyrics.providers.*
 import com.andsi.airlyrics.lyrics.storage.SpicyLyricsCache
+import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONObject
 import org.json.JSONException
 
@@ -37,6 +38,12 @@ internal class ManualLyricsSearch(
     },
 ) {
     private val committer = LyricsResultCommitter(context)
+    private val lrcRed = LrcRedProvider()
+    private val betterLyrics = BetterLyricsProvider()
+    private val liriQo = LiriQoProvider()
+
+    /** Better Lyrics and LiriQo answer a search with the lyrics themselves, so choosing one does not ask again. */
+    private val answered = ConcurrentHashMap<String, LyricsProviderResult>()
     private val unison = UnisonLyricsClient { request, token -> nativeCall(request, requireNotNull(token)) }
 
     fun searchCandidates(source: LyricsSearchSource, query: SongIdentity, token: LyricsLookupCancellationToken): List<LyricsCandidate> {
@@ -60,6 +67,15 @@ internal class ManualLyricsSearch(
                 )
             }
         }
+        if (source == LyricsSearchSource.LRC_RED) {
+            return lrcRed.search(query, token).map { LyricsCandidate(source, it.isrc, it.song, it.score) }
+        }
+        if (source == LyricsSearchSource.BETTER_LYRICS) {
+            return listOfNotNull(betterLyrics.lookup(query, token)).map { it.candidate(source, query) }
+        }
+        if (source == LyricsSearchSource.LIRIQO) {
+            return liriQo.search(query, token).map { it.candidate(source, query) }
+        }
         val json = request(source, "search", "", query, token)
         val array = json.getJSONArray("candidates")
         return (0 until array.length()).map { index ->
@@ -71,6 +87,17 @@ internal class ManualLyricsSearch(
                 ), item.optDouble("score", 0.0), item.optString("storefront").takeIf { it.isNotBlank() },
             )
         }.distinctBy { it.id }
+    }
+
+    private fun LyricsProviderResult.candidate(source: LyricsSearchSource, query: SongIdentity): LyricsCandidate {
+        val id = "$providerId|$precision|${lineLrc.hashCode()}"
+        answered[id] = this
+        val upstream = providerId.substringAfter("${LiriQoProvider.ID}:", "")
+        val song = SongIdentity(
+            matchedTitle, matchedArtist, listOf(matchedAlbum, upstream).filter { it.isNotBlank() }.joinToString(" · "), matchedDurationMs,
+        )
+        val score = SongMatch.score(query, listOf(matchedTitle), listOf(matchedArtist), listOf(matchedAlbum)) ?: UNSURE_SCORE
+        return LyricsCandidate(source, id, song, score)
     }
 
     fun fetchLyricsBySpotifyTrackId(
@@ -122,6 +149,16 @@ internal class ManualLyricsSearch(
                 return AmllTtmlProvider.fetchFile(context, candidate.id, candidate.song, token)
                     ?.let(ManualLyricsFetchResult::Available)
                     ?: ManualLyricsFetchResult.Unavailable(LyricsUnavailableReason.UNSUPPORTED_FORMAT)
+            }
+            if (candidate.source == LyricsSearchSource.LRC_RED) {
+                return lrcRed.fetchRecording(candidate.id, candidate.song, token)
+                    ?.let(ManualLyricsFetchResult::Available)
+                    ?: ManualLyricsFetchResult.Unavailable(LyricsUnavailableReason.UNSUPPORTED_FORMAT)
+            }
+            if (candidate.source == LyricsSearchSource.BETTER_LYRICS || candidate.source == LyricsSearchSource.LIRIQO) {
+                return answered[candidate.id]
+                    ?.let(ManualLyricsFetchResult::Available)
+                    ?: ManualLyricsFetchResult.Unavailable(LyricsUnavailableReason.UNKNOWN)
             }
             val response = request(candidate.source, "fetch", candidate.id, candidate.song, token, candidate.storefront)
             if (response.optString("content_state") == "empty") {
@@ -261,5 +298,9 @@ internal class ManualLyricsSearch(
                 LyricsLookupErrorType.fromNativeName(it.optString("error_type")),"Lyrics request failed",
             )
         }
+    }
+
+    private companion object {
+        const val UNSURE_SCORE = .5
     }
 }

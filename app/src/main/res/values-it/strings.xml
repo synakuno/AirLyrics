@@ -46,6 +46,15 @@
     <string name="ui_auto_hide_when_paused">Quando la riproduzione è in pausa</string>
     <string name="ui_auto_hide_when_lyrics_unavailable">Quando non si trovano testi utilizzabili</string>
     <string name="ui_auto_save">Salvataggio automatico</string>
+    <string name="ui_prefer_reading_aids">Preferisci romaji e traduzione nella mia lingua</string>
+    <string name="provider_automatic">Automatico</string>
+    <string name="ui_accept_english_translation">Se non c’è nella mia lingua, usa la traduzione inglese</string>
+    <string name="ui_recommended_source_order">Usa l’ordine consigliato</string>
+    <string name="ui_last_search">Ultima ricerca</string>
+    <string name="ui_last_search_none">Non è stato ancora cercato nulla. Riproduci un brano con la preferenza per romaji e traduzione attiva e aspetta mezzo minuto.</string>
+    <string name="ui_last_search_protected">Il testo di questo brano è stato scelto, importato o modificato da te, quindi non viene sostituito.</string>
+    <string name="ui_source_no_lyrics">nessun testo</string>
+    <string name="ui_last_search_kept">Quello che il brano aveva già era altrettanto buono o migliore.</string>
     <string name="ui_available">Disponibile</string>
     <string name="ui_available_local_word_by_word_lyrics">Disponibile · testo locale parola per parola</string>
     <string name="ui_back_to_edit">Torna alla modifica</string>

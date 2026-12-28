@@ -46,6 +46,15 @@
     <string name="ui_auto_hide_when_paused">再生が一時停止したとき</string>
     <string name="ui_auto_hide_when_lyrics_unavailable">使える歌詞が見つからないとき</string>
     <string name="ui_auto_save">自動保存</string>
+    <string name="ui_prefer_reading_aids">ローマ字と自分の言語の翻訳を優先</string>
+    <string name="provider_automatic">自動</string>
+    <string name="ui_accept_english_translation">自分の言語の翻訳がなければ英語の翻訳を使う</string>
+    <string name="ui_recommended_source_order">おすすめの順番にする</string>
+    <string name="ui_last_search">最後の検索</string>
+    <string name="ui_last_search_none">まだ検索されていません。ローマ字と翻訳を優先する設定をオンにして曲を再生し、30秒ほど待ってください。</string>
+    <string name="ui_last_search_protected">この曲の歌詞はご自身で選択、読み込み、または編集したものなので、置き換えられません。</string>
+    <string name="ui_source_no_lyrics">歌詞なし</string>
+    <string name="ui_last_search_kept">すでにある歌詞が同等以上でした。</string>
     <string name="ui_available">利用可能</string>
     <string name="ui_available_local_word_by_word_lyrics">利用可能 · 端末内の単語同期歌詞</string>
     <string name="ui_back_to_edit">編集に戻る</string>

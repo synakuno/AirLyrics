@@ -194,6 +194,43 @@ pub(crate) fn assess(query: MatchMetadata<'_>, candidate: MatchMetadata<'_>) -> 
     })
 }
 
+const TRANSLATED_TITLE_SCORE: f64 = 0.80;
+const TRANSLATED_TOTAL_SCORE: f64 = 0.75;
+
+/// For a catalogue that has many releases of each song: the same title by the same performer, although the running
+/// time differs a little or the album has the name of another version, is still the same lyrics.
+pub(crate) fn assess_release(
+    query: MatchMetadata<'_>,
+    candidate: MatchMetadata<'_>,
+) -> Option<MatchScore> {
+    const SAME_SONG_MS: u64 = 5_000;
+    let thresholds = Thresholds::from_env();
+    let without_album = |song| MatchMetadata { album: "", ..song };
+    let (query, candidate) = (without_album(query), without_album(candidate));
+    let found = evaluate_with(query, candidate, None, &thresholds);
+    let same_length =
+        duration_close(query.duration_ms, candidate.duration_ms, SAME_SONG_MS) == Some(true);
+    let mut score = found.score.filter(|_| {
+        same_length && !found.evidence.version_conflict && found.evidence.artist_strong(&thresholds)
+    })?;
+    if found.evidence.title_similarity >= thresholds.accept_title {
+        return Some(score);
+    }
+    // The catalogue looked for the title and answers with its translation, such as "Youth Complex". Nothing in the
+    // words can prove it, so the performer and the exact running time have to, and any closer title goes before.
+    let translated = found.evidence.cross_script
+        && duration_close(
+            query.duration_ms,
+            candidate.duration_ms,
+            thresholds.duration_tolerance_ms,
+        ) == Some(true);
+    translated.then(|| {
+        score.title_similarity = score.title_similarity.max(TRANSLATED_TITLE_SCORE);
+        score.total = score.total.min(TRANSLATED_TOTAL_SCORE);
+        score
+    })
+}
+
 pub(crate) fn decide(
     score: Option<MatchScore>,
     evidence: &Evidence,
@@ -470,5 +507,44 @@ mod tests {
         let hit = crate::aliases::lookup("Radio Love Song", "Karen Mok").expect("alias");
         assert_eq!(hit.title, "电台情歌");
         crate::aliases::clear_runtime();
+    }
+
+    #[test]
+    fn a_japanese_song_is_found_under_its_other_names() {
+        let song = |title, artist, seconds: u64| MatchMetadata {
+            title,
+            artist,
+            album: "",
+            duration_ms: Some(seconds * 1_000),
+        };
+        let names = [
+            ("seisyun complex", "kessoku band"),
+            ("Seishun Complex", "Kessoku Band"),
+            ("青春コンプレックス", "結束バンド"),
+            ("Seishun Complex", "結束バンド"),
+        ];
+        let decision = |query, candidate| {
+            evaluate_with(query, candidate, None, &Thresholds::default()).decision
+        };
+        for wanted in names {
+            for found in names {
+                assert_eq!(
+                    decision(song(wanted.0, wanted.1, 203), song(found.0, found.1, 204)),
+                    Decision::Accept,
+                    "{wanted:?} / {found:?}"
+                );
+            }
+        }
+        // Another song by the same band, another band, and another recording.
+        for found in [
+            song("ひとりぼっち東京", "結束バンド", 231),
+            song("青春コンプレックス", "ギターカバー", 262),
+            song("青春コンプレックス (Live)", "結束バンド", 203),
+        ] {
+            assert_ne!(
+                decision(song("seisyun complex", "kessoku band", 203), found),
+                Decision::Accept
+            );
+        }
     }
 }

@@ -266,6 +266,36 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNati
         .unwrap_or(std::ptr::null_mut())
 }
 
+/// How much two names sound like the same, from 0 to 1, when they are written in different scripts.
+#[no_mangle]
+pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_RomajiNative_likeness(
+    mut env: JNIEnv,
+    _this: JObject,
+    left: JString,
+    right: JString,
+) -> jni::sys::jdouble {
+    let left = jstring_to_string(&mut env, left);
+    let right = jstring_to_string(&mut env, right);
+    std::panic::catch_unwind(|| phonetic::similarity(&left, &right)).unwrap_or(0.0)
+}
+
+/// Romaji for each line of the text. Lines without Japanese come back empty.
+#[no_mangle]
+pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_RomajiNative_romanize(
+    mut env: JNIEnv,
+    _this: JObject,
+    text: JString,
+) -> jstring {
+    let text = jstring_to_string(&mut env, text);
+    let result = std::panic::catch_unwind(|| {
+        romaji::romanize(&text.split('\n').collect::<Vec<_>>()).join("\n")
+    })
+    .unwrap_or_default();
+    env.new_string(result)
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
+}
+
 #[no_mangle]
 pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNative_requestManualJson(
     mut env: JNIEnv,
@@ -274,14 +304,23 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
     user: JString,
     developer: JString,
     storefront: JString,
+    language: JString,
     lookup_id: jni::sys::jlong,
 ) -> jstring {
     let request = jstring_to_string(&mut env, request);
     let user = jstring_to_string(&mut env, user);
     let developer = jstring_to_string(&mut env, developer);
     let storefront = jstring_to_string(&mut env, storefront);
+    let language = jstring_to_string(&mut env, language);
     let result = std::panic::catch_unwind(|| {
-        apple::manual(&request, &user, &developer, &storefront, lookup_id)
+        apple::manual(
+            &request,
+            &user,
+            &developer,
+            &storefront,
+            &language,
+            lookup_id,
+        )
     })
     .unwrap_or_else(|_| serde_json::json!({"ok":false,"error_type":"NativeError"}));
     env.new_string(result.to_string())
@@ -300,6 +339,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
     media_user_token: JString,
     developer_token: JString,
     storefront: JString,
+    language: JString,
     lookup_id: jni::sys::jlong,
 ) -> jstring {
     let title = jstring_to_string(&mut env, title);
@@ -308,6 +348,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
     let media_user_token = jstring_to_string(&mut env, media_user_token);
     let developer_token = jstring_to_string(&mut env, developer_token);
     let storefront = jstring_to_string(&mut env, storefront);
+    let language = jstring_to_string(&mut env, language);
     let result = std::panic::catch_unwind(|| {
         apple::fetch(
             &title,
@@ -317,6 +358,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
             &media_user_token,
             &developer_token,
             &storefront,
+            &language,
             lookup_id,
         )
     })
@@ -535,6 +577,10 @@ fn fallback_error(source: &'static str, error_type: &'static str, message: &str)
 
 fn classify_error(message: &str) -> &'static str {
     let lower = message.to_lowercase();
+    // What follows names the songs that came up, whose numbers and titles can look like any other error.
+    if lower.starts_with("musixmatch content not found") {
+        return "NotFound";
+    }
     if lower.contains("missingcredentials")
         || lower.contains("credential")
         || lower.contains("token expired")
@@ -1700,6 +1746,8 @@ mod netease_tests {
     }
 }
 
+mod phonetic;
+mod romaji;
 #[cfg(test)]
 mod test_http;
 

@@ -1,5 +1,6 @@
 package com.andsi.airlyrics.ui.pages.settings
 
+import android.content.res.Resources
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.animation.Animator
@@ -23,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import com.andsi.airlyrics.design.tokens.EntranceMotion
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.apple.AppleMusicAccount
+import com.andsi.airlyrics.apple.AppleMusicLocale
 import com.andsi.airlyrics.apple.AppleMusicSessionStore
 import com.andsi.airlyrics.apple.AppleMusicTokens
 import com.andsi.airlyrics.design.tokens.AirUiTokens
@@ -313,7 +315,12 @@ private fun createAppleLoginPanel(activity: MainUiHost, onSignedIn: () -> Unit):
                 status.isVisible = false
             }
         }
-        loadUrl("https://music.apple.com/cn/login")
+        loadUrl(
+            AppleMusicLocale.loginUrl(
+                app = activity.resources.configuration.locales[0],
+                phone = Resources.getSystem().configuration.locales[0],
+            ),
+        )
     }
     root.addView(webView)
     root.addView(status)

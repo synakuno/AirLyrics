@@ -24,6 +24,8 @@ internal data class ParsedTtmlLine(
     val romanization: String = "",
     val agentId: String? = null,
     val background: ParsedTtmlBackground? = null,
+    /** When each piece of the [romanization] starts, and how many letters it has. */
+    val romanizationTimes: List<Pair<Long, Int>> = emptyList(),
 )
 
 /** Backing vocals written inside a lyric line (x-bg). */

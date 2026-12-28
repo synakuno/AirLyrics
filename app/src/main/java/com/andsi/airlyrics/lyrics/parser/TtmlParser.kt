@@ -95,6 +95,7 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
     private val frames = ArrayDeque<ElementFrame>()
     private val parsedLines = mutableListOf<ParsedTtmlLine>()
     private val headTranslationsByKey = linkedMapOf<String, MutableList<String>>()
+    private val headRomanizationsByKey = linkedMapOf<String, MutableHeadTranslation>()
     private val headBackgroundsByKey = linkedMapOf<String, MutableList<String>>()
 
     private var locator: Locator? = null
@@ -113,6 +114,7 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
 
     private var translationsContainerDepth = 0
     private var translationTrackDepth = 0
+    private var transliterationTrackDepth = 0
     private var inlineTranslationDepth = 0
     private var backgroundDepth = 0
     private var romanizationDepth = 0
@@ -172,13 +174,16 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
         if (inHead && name == "translations") {
             translationsContainerDepth++
             frame.startsTranslationsContainer = true
+        } else if (inHead && name == "transliteration" && attributes.attributeValue("lang").orEmpty().endsWith("-Latn", ignoreCase = true)) {
+            transliterationTrackDepth++
+            frame.startsTransliterationTrack = true
         } else if (inHead && name == "translation" && translationsContainerDepth > 0) {
             translationTrackDepth++
             frame.startsTranslationTrack = true
         } else if (
             inHead &&
             name == "text" &&
-            translationTrackDepth > 0 &&
+            (translationTrackDepth > 0 || transliterationTrackDepth > 0) &&
             currentHeadText == null
         ) {
             currentHeadText = MutableHeadTranslation(attributes.attributeValue("for"))
@@ -279,6 +284,10 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
             }
         }
 
+        if (name == "span" && transliterationTrackDepth > 0 && backgroundDepth == 0) {
+            attributes.attributeValue("begin")?.let(::parseTime)?.let { startMs -> currentHeadText?.times?.add(startMs to 0) }
+        }
+
         if (
             name == "span" &&
             currentLine != null &&
@@ -365,11 +374,13 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
             currentHeadText = null
             val key = headText?.key?.trim().orEmpty()
             val text = normalizeDisplayText(headText?.text ?: "")
-            if (key.isNotBlank() && text.isNotBlank()) {
+            if (transliterationTrackDepth > 0) {
+                if (key.isNotBlank() && headText != null) headRomanizationsByKey.putIfAbsent(key, headText)
+            } else if (key.isNotBlank() && text.isNotBlank()) {
                 headTranslationsByKey.getOrPut(key) { mutableListOf() } += text
             }
             val background = normalizeDisplayText(headText?.background ?: "")
-            if (key.isNotBlank() && background.isNotBlank()) {
+            if (transliterationTrackDepth == 0 && key.isNotBlank() && background.isNotBlank()) {
                 headBackgroundsByKey.getOrPut(key) { mutableListOf() } += background
             }
         }
@@ -390,6 +401,7 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
             finishCurrentLine()
         }
         if (frame.startsTranslationTrack) translationTrackDepth--
+        if (frame.startsTransliterationTrack) transliterationTrackDepth--
         if (frame.startsTranslationsContainer) translationsContainerDepth--
         if (frame.startsHead) inHead = false
         if (frame.startsBody) inBody = false
@@ -422,11 +434,15 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
                 .distinct()
                 .toList()
             val headBackgrounds = line.key?.let { headBackgroundsByKey[it] }.orEmpty()
+            val headRomanization = line.key?.let { headRomanizationsByKey[it] }
             line.copy(
                 translations = effectiveTranslations,
+                romanization = line.romanization.ifBlank { normalizeDisplayText(headRomanization?.text ?: "") }.takeIf { it != line.text }.orEmpty(),
+                romanizationTimes = headRomanization?.times?.takeIf { line.romanization.isBlank() }.orEmpty(),
                 background = line.background?.let { background ->
                     background.copy(
                         translations = (background.translations + headBackgrounds).distinct().filter { it != background.text },
+                        romanization = background.romanization.ifBlank { normalizeDisplayText(headRomanization?.background ?: "") },
                     )
                 },
             )
@@ -475,6 +491,10 @@ private class TtmlContentHandler(private val lenient: Boolean) : DefaultHandler(
             rubyTextDepth == 0
         ) {
             (if (backgroundDepth > 0) currentHeadText?.background else currentHeadText?.text)?.append(text)
+            currentHeadText?.times?.takeIf { backgroundDepth == 0 && it.isNotEmpty() }?.let { times ->
+                val (startMs, letters) = times.last()
+                times[times.lastIndex] = startMs to letters + text.count(Char::isLetterOrDigit)
+            }
         }
     }
 
@@ -644,6 +664,7 @@ private data class ElementFrame(
     var startsLine: Boolean = false,
     var startsTranslationsContainer: Boolean = false,
     var startsTranslationTrack: Boolean = false,
+    var startsTransliterationTrack: Boolean = false,
     var startsHeadText: Boolean = false,
     var startsAgent: Boolean = false,
     var startsAgentName: Boolean = false,
@@ -694,6 +715,8 @@ private data class MutableHeadTranslation(
     val key: String?,
     val text: StringBuilder = StringBuilder(),
     val background: StringBuilder = StringBuilder(),
+    /** Start of each timed piece of the text, with its number of letters. */
+    val times: MutableList<Pair<Long, Int>> = mutableListOf(),
 )
 
 private data class TimedRange(val startMs: Long, val endMs: Long)

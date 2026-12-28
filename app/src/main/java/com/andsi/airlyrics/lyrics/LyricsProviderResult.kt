@@ -16,6 +16,10 @@ data class LyricsProviderResult(
     val pendingSpicyLyrics: PendingSpicyLyrics? = null,
     val untimedLyrics: UntimedLyrics? = null,
     val unisonOrigin: UnisonLyricsOrigin? = null,
+    /** The source has the lyrics but did not manage to answer about their translation. */
+    val translationPending: Boolean = false,
+    /** Other titles and artists that the source has for the same recording, to look for it in the rest. */
+    val otherNames: List<Pair<String, String>> = emptyList(),
 ) {
     init {
         require(untimedLyrics == null || (lineLrc.isEmpty() && translatedLrc.isNullOrEmpty() && wordByWordLines.isEmpty())) {

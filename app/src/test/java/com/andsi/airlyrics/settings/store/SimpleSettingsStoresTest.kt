@@ -1,6 +1,7 @@
 package com.andsi.airlyrics.settings.store
 
 import android.content.Context
+import com.andsi.airlyrics.core.model.LyricsSearchSource
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.core.model.ButtonStyle
 import com.andsi.airlyrics.core.model.ThemeAccent
@@ -186,5 +187,30 @@ class SimpleSettingsStoresTest : SettingsStoreTestBase() {
         LanguageSettingsStore.setMode(context, LanguageSettingsStore.MODE_ES)
         LyricsSettingsStore.setUsesArchive(context, false)
         assertFalse(LyricsSettingsStore.usesArchive(context))
+    }
+
+    @Test
+    fun laterSourcesWaitTurnedOffButReadyToLookForWords() {
+        LyricsSettingsStore.setLyricsSearchSources(context, listOf(LyricsSearchSource.LRCLIB))
+        LyricsSettingsStore.adoptNewSources(context)
+        val settings = LyricsSettingsStore.getSettings(context)
+        assertTrue(LyricsSearchSource.offAtFirst.none { it in settings.lyricsSearchSources })
+        assertTrue(settings.effectiveSearchOptions.words.containsAll(LyricsSearchSource.offAtFirst))
+    }
+
+    @Test
+    fun recommendedOrderReplacesTheEarlierOneButNotTheOneArrangedByHand() {
+        fun adopted(vararg sources: LyricsSearchSource): List<LyricsSearchSource> {
+            context.getSharedPreferences("lyrics_settings", Context.MODE_PRIVATE).edit().clear().putInt("adopted_sources_version", 3).commit()
+            LyricsSettingsStore.setLyricsSearchSources(context, sources.toList())
+            LyricsSettingsStore.adoptNewSources(context)
+            return LyricsSettingsStore.getLyricsSearchSources(context)
+        }
+        assertEquals(
+            listOf(LyricsSearchSource.APPLE, LyricsSearchSource.AMLL, LyricsSearchSource.NETEASE, LyricsSearchSource.LRCLIB),
+            adopted(LyricsSearchSource.AMLL, LyricsSearchSource.NETEASE, LyricsSearchSource.LRCLIB, LyricsSearchSource.APPLE),
+        )
+        val byHand = listOf(LyricsSearchSource.LRCLIB, LyricsSearchSource.NETEASE, LyricsSearchSource.APPLE)
+        assertEquals(byHand, adopted(*byHand.toTypedArray()))
     }
 }

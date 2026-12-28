@@ -37,6 +37,8 @@ object LyricsSettingsStore {
     private const val KEY_WORD_BY_WORD_ANIMATION_MODE = "word_by_word_animation_mode"
     private const val KEY_HIDE_UNSUNG_WORDS = "hide_unsung_words"
     private const val KEY_HIDE_CHINESE_TRANSLATIONS = "hide_chinese_translations"
+    private const val KEY_PREFER_READING_AIDS = "prefer_reading_aids"
+    private const val KEY_ACCEPT_ENGLISH_TRANSLATION = "accept_english_translation"
     private const val KEY_ADOPTED_SOURCES = "adopted_sources_version"
     private const val ARCHIVE_LANGUAGE = "es"
     private const val KEY_USES_ARCHIVE = "uses_github_archive"
@@ -51,6 +53,12 @@ object LyricsSettingsStore {
     private const val KEY_WORD_BY_WORD_LYRICS_ENABLED = "karaoke_lyrics_enabled"
 
     private fun store(context: Context) = prefs(context, PREFS_NAME)
+
+    /** How the sources were listed before there was a recommended order. */
+    private val earlierOrder = listOf(
+        LyricsSearchSource.NETEASE, LyricsSearchSource.MUSIXMATCH, LyricsSearchSource.LRCLIB, LyricsSearchSource.SPICY,
+        LyricsSearchSource.APPLE, LyricsSearchSource.UNISON, LyricsSearchSource.AMLL,
+    ) + LyricsSearchSource.offAtFirst
 
     private data class SearchSettings(
         val sources: List<LyricsSearchSource>,
@@ -103,6 +111,21 @@ object LyricsSettingsStore {
             val options = getSearchOptions(context)
             setSearchOptions(context, options.copy(words = options.words + LyricsSearchSource.NETEASE))
             preferences.setInt(KEY_ADOPTED_SOURCES, 2)
+        }
+        if (adopted < 3) {
+            // They wait turned off. This only makes them look for word timing on the day somebody turns them on.
+            val options = getSearchOptions(context)
+            setSearchOptions(context, options.copy(words = options.words + LyricsSearchSource.offAtFirst))
+            preferences.setInt(KEY_ADOPTED_SOURCES, 3)
+        }
+        if (adopted < 4) {
+            // Whoever arranged the sources by hand keeps that; the order of earlier versions gives way to the recommended one.
+            val sources = searchSettings(context).sources
+            val untouched = (sources - LyricsSearchSource.AMLL).map(earlierOrder::indexOf)
+            if (sources.size > 1 && untouched == untouched.sorted()) {
+                setLyricsSearchSources(context, LyricsSearchSource.onlineSources.filter { it in sources })
+            }
+            preferences.setInt(KEY_ADOPTED_SOURCES, 4)
         }
     }
 
@@ -296,6 +319,8 @@ object LyricsSettingsStore {
             translation = MusixmatchTranslation.entries.firstOrNull { it.languageCode == language }
                 ?: MusixmatchTranslation.APP,
             wordSources = order.ifEmpty { listOf(WordLyricsSource.NETEASE) },
+            preferReadingAids = preferences.getBoolean(KEY_PREFER_READING_AIDS, defaultValue = false),
+            acceptEnglishTranslation = preferences.getBoolean(KEY_ACCEPT_ENGLISH_TRANSLATION, defaultValue = false),
         )
     }
 
@@ -306,6 +331,8 @@ object LyricsSettingsStore {
             putString(KEY_MUSIXMATCH_TRANSLATION, options.translation.languageCode)
             val order = options.wordSources.asSequence().distinct().joinToString(LYRICS_SOURCE_SEPARATOR) { it.key }
             putString(KEY_NETEASE_WORD_ORDER, order)
+            putBoolean(KEY_PREFER_READING_AIDS, options.preferReadingAids)
+            putBoolean(KEY_ACCEPT_ENGLISH_TRANSLATION, options.acceptEnglishTranslation)
         }
     }
 

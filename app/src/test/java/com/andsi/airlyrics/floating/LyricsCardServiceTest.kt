@@ -128,6 +128,38 @@ class LyricsCardServiceTest {
         controller.destroy()
     }
 
+    @Test
+    fun nowBarPlayer_leavesWhenTheSongIsPaused_andReturnsWithIt() {
+        val controller = Robolectric.buildService(FloatingLyricsService::class.java).create()
+        val service = controller.get()
+        val nowBar = service.card.nowBar
+        assertTrue(service.showLyrics(manual = true))
+        val playing = media().copy(isPlaying = true)
+        service.currentMedia = playing
+        service.playbackClock.update(1_500L, isPlaying = true)
+        service.applyLyricsResult(Result.success(lyrics()), playing)
+        service.card.settingsChanged()
+        service.card.isLocked = true
+        service.card.tick()
+        assertTrue(nowBar.isShown)
+
+        service.playbackClock.update(1_600L, isPlaying = false)
+        service.card.tick()
+        ShadowSystemClock.advanceBy(Duration.ofMillis(500))
+        service.card.tick()
+        assertTrue("The moment between two songs is not a pause", nowBar.isShown)
+
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(2))
+        service.card.tick()
+        assertFalse(nowBar.isShown)
+        assertNull(nowBar.session)
+
+        service.playbackClock.update(1_600L, isPlaying = true)
+        service.card.tick()
+        assertTrue(nowBar.isShown)
+        controller.destroy()
+    }
+
     /** Title and text of the notification that the system reads. */
     private fun posted(service: FloatingLyricsService): Pair<String?, String?> {
         val manager = service.getSystemService(NotificationManager::class.java)

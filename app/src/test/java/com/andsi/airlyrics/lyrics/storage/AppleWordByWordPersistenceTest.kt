@@ -1,12 +1,16 @@
 package com.andsi.airlyrics.lyrics.storage
 
+import com.andsi.airlyrics.core.model.LyricsSearchMode
 import com.andsi.airlyrics.core.model.SongIdentity
 import com.andsi.airlyrics.lyrics.LyricsLookupCancellationToken
 import com.andsi.airlyrics.lyrics.LyricsProviderResult
 import com.andsi.airlyrics.lyrics.LyricsResultCommitter
+import com.andsi.airlyrics.lyrics.LyricsSearchCoordinator
+import com.andsi.airlyrics.lyrics.LyricsSearchOrigin
 import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -106,5 +110,30 @@ class AppleWordByWordPersistenceTest : LyricsStorageTestBase() {
 
         assertEquals(lines, LyricsStorage.readWordByWordLyrics(context, song.title, song.artist, song.durationMs))
         assertTrue(LyricsStorage.hasWordByWordLyrics(context, song.title, song.artist, song.durationMs))
+    }
+
+    @Test
+    fun aBetterVersionReplacesSavedWords_butNotTheOnesOfTheUser() {
+        val song = SongIdentity("Lost", "Artist", durationMs = 200_000L)
+        val token = LyricsLookupCancellationToken(song.storageKey(), 1L)
+        fun upgrade(result: LyricsProviderResult) =
+            LyricsSearchCoordinator.begin(song, token, LyricsSearchOrigin.Automatic, LyricsSearchMode.Original).use {
+                LyricsResultCommitter(context).commitUpgrade(it, song, result)
+            }
+        fun saved() = LyricsStorage.readWordByWordLyrics(context, song.title, song.artist, song.durationMs)
+        val plain = LyricsProviderResult("musixmatch", "Musixmatch", "[00:22.18]\u6514\u8DEF\u96E8", wordByWordLines = lines)
+        val better = plain.copy(
+            providerId = "musixmatch+romaji:auto+translation:musixmatch",
+            wordByWordLines = lines.map { it.copy(romanizedText = "lan lu yu", translatedText = "rain") },
+        )
+
+        assertTrue(upgrade(plain))
+        assertTrue(upgrade(better))
+        assertEquals(better.wordByWordLines, saved())
+        assertEquals(better.providerId, LyricsStorage.readLyricsTextInfo(context, song.title, song.artist, song.durationMs)?.providerId)
+
+        assertTrue(LyricsResultCommitter(context).applySelection(song, plain, token, approvedRevision = null))
+        assertFalse(upgrade(better))
+        assertEquals(lines, saved())
     }
 }

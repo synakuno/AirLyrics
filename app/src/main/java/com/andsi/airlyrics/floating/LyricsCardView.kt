@@ -68,6 +68,11 @@ internal interface LyricsCardHost {
         val lock: String,
         val reset: String,
     )
+
+    companion object {
+        /** Players stop for a moment between songs. A longer pause means that the music has stopped. */
+        const val PAUSE_GRACE_MS = 1_500L
+    }
 }
 
 /**

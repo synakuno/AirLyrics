@@ -18,6 +18,7 @@ internal object WordByWordLyricsJsonCodec {
     private const val KEY_TRANSLATED_TEXT = "translatedText"
     private const val KEY_TRANSLATED_SEGMENTS = "translatedTokens"
     private const val KEY_ROMANIZED_TEXT = "romanizedText"
+    private const val KEY_ROMANIZED_PARTS = "romanizedParts"
     private const val KEY_VOICE = "voice"
     private const val KEY_VOICE_ID = "id"
     private const val KEY_VOICE_NAME = "name"
@@ -86,6 +87,7 @@ internal object WordByWordLyricsJsonCodec {
                     if (line.isBackground) put("background", true)
                     if (line.isLineOnly) put(KEY_LINE_ONLY, true)
                     if (line.romanizedText.isNotBlank()) put(KEY_ROMANIZED_TEXT, line.romanizedText)
+                    if (line.romanizedParts.isNotEmpty()) put(KEY_ROMANIZED_PARTS, JSONArray(line.romanizedParts))
                     line.voice?.let { voice ->
                         put(
                             KEY_VOICE,
@@ -156,6 +158,7 @@ internal object WordByWordLyricsJsonCodec {
                         isLineOnly = isLineOnly,
                         romanizedText = line.optString(KEY_ROMANIZED_TEXT, ""),
                         voice = parseVoice(line.optJSONObject(KEY_VOICE)),
+                        romanizedParts = line.optJSONArray(KEY_ROMANIZED_PARTS)?.let { parts -> List(parts.length()) { parts.optString(it, "") } }.orEmpty(),
                     ),
                 )
             }

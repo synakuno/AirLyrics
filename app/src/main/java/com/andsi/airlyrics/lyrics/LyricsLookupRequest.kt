@@ -18,6 +18,8 @@ data class LyricsLookupRequest(
     val wantWords: Boolean = false,
     val wordSources: List<WordLyricsSource> = listOf(WordLyricsSource.NETEASE),
     val translationLanguageCode: String? = null,
+    /** Asks for the translation into English instead of the one into the language of the app. */
+    val englishTranslation: Boolean = false,
     /** Nobody is waiting for the answer, so slow sources get their time. */
     val patient: Boolean = false,
 )

@@ -3,7 +3,9 @@ package com.andsi.airlyrics.lyrics.parser
 import com.andsi.airlyrics.lyrics.LyricVoice
 import com.andsi.airlyrics.lyrics.WordByWordLine
 import com.andsi.airlyrics.lyrics.WordByWordSegment
+import com.andsi.airlyrics.lyrics.display.cutRomaji
 import java.util.Locale
+import kotlin.math.abs
 
 internal fun ParsedTtmlDocument.toLineLrc(): String {
     return lines
@@ -70,8 +72,24 @@ private fun ParsedTtmlLine.mainVocals(voices: Map<String, LyricVoice>): WordByWo
         isLineOnly = segments.none { it.text.isNotBlank() },
         romanizedText = romanization,
         voice = voiceFrom(voices),
+        romanizedParts = romanizedParts(),
     )
 }
+
+/** Each piece of the romanization goes with the segment that starts at the same time. Empty if they do not fit. */
+private fun ParsedTtmlLine.romanizedParts(): List<String> {
+    val letters = romanizationTimes.sumOf { it.second }
+    if (segments.isEmpty() || romanizationTimes.size < 2 || letters != romanization.count(Char::isLetterOrDigit)) return emptyList()
+    val counts = IntArray(segments.size)
+    for ((startMs, count) in romanizationTimes) {
+        val nearest = segments.indices.minBy { abs(segments[it].startMs - startMs) }
+        if (abs(segments[nearest].startMs - startMs) > SAME_SYLLABLE_MS) return emptyList()
+        counts[nearest] += count
+    }
+    return cutRomaji(romanization, counts.toList())
+}
+
+private const val SAME_SYLLABLE_MS = 80L
 
 private fun ParsedTtmlLine.backingVocals(voices: Map<String, LyricVoice>): WordByWordLine? {
     val vocals = background ?: return null

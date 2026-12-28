@@ -4,6 +4,7 @@ import com.andsi.airlyrics.core.text.ChineseText
 import com.andsi.airlyrics.lyrics.WordByWordSegment
 import com.andsi.airlyrics.lyrics.parser.WordByWordLrcParser
 import java.io.File
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -243,5 +244,23 @@ class AppleLyricsProviderTest {
         val lines = AppleLyricsProvider.parse(json.toString(), "", "", "", 0)!!.wordByWordLines
         assertEquals("你说依赖是我们的阻碍", lines[1].translatedText)
         assertTrue(lines[1].translatedSegments.isNotEmpty())
+    }
+
+    @Test
+    fun wholeDocumentKeepsSingersRomajiAndTheTranslation() {
+        val ttml = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xmlns:itunes="http://music.apple.com/lyric-ttml-internal">
+            <head><metadata><ttm:agent type="person" xml:id="v1"/><ttm:agent type="other" xml:id="v2"/>
+            <iTunesMetadata xmlns="http://music.apple.com/lyric-ttml-internal">
+            <translations><translation type="subtitle" xml:lang="es-ES"><text for="L1">noche</text></translation></translations>
+            <transliterations><transliteration xml:lang="ja-Latn"><text for="L1"><span begin="1.0" end="2.0">yo</span><span begin="2.0" end="3.0">ru</span></text></transliteration></transliterations>
+            </iTunesMetadata></metadata></head>
+            <body><div><p begin="1.0" end="3.0" itunes:key="L1" ttm:agent="v2"><span begin="1.0" end="3.0">夜</span></p></div></body></tt>"""
+        val json = JSONObject().put("ok", true).put("ttml", ttml).put("lrc", "[00:01.00]other").put("title", "Song")
+        val result = requireNotNull(AppleLyricsProvider.parse(json.toString(), "", "", "", 0L))
+        val line = result.wordByWordLines.single()
+        assertEquals("yoru", line.romanizedText)
+        assertEquals("v2", line.voice?.id)
+        assertEquals("[00:01.00]夜 / noche", result.lineLrc.trim())
+        assertEquals("Song", result.matchedTitle)
     }
 }

@@ -46,6 +46,15 @@
     <string name="ui_auto_hide_when_paused">재생이 일시중지되었을 때</string>
     <string name="ui_auto_hide_when_lyrics_unavailable">사용할 수 있는 가사가 없을 때</string>
     <string name="ui_auto_save">자동 저장</string>
+    <string name="ui_prefer_reading_aids">로마자와 내 언어 번역 우선</string>
+    <string name="provider_automatic">자동</string>
+    <string name="ui_accept_english_translation">내 언어 번역이 없으면 영어 번역 사용</string>
+    <string name="ui_recommended_source_order">추천 순서 사용</string>
+    <string name="ui_last_search">마지막 검색</string>
+    <string name="ui_last_search_none">아직 검색한 내용이 없습니다. 로마자와 번역 우선 옵션을 켜고 노래를 재생한 뒤 30초 정도 기다리세요.</string>
+    <string name="ui_last_search_protected">이 노래의 가사는 직접 선택하거나 가져오거나 편집한 것이므로 바꾸지 않습니다.</string>
+    <string name="ui_source_no_lyrics">가사 없음</string>
+    <string name="ui_last_search_kept">이미 있던 가사가 같거나 더 좋았습니다.</string>
     <string name="ui_available">사용 가능</string>
     <string name="ui_available_local_word_by_word_lyrics">사용 가능 · 기기 내 단어별 가사</string>
     <string name="ui_back_to_edit">편집으로 돌아가기</string>
