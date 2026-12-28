@@ -149,11 +149,11 @@
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/core/model/LyricsSettings.kt">
         <error line="76" column="21" source="standard:trailing-comma-on-declaration-site" />
-        <error line="107" column="59" source="standard:trailing-comma-on-declaration-site" />
-        <error line="129" column="17" source="standard:trailing-comma-on-declaration-site" />
-        <error line="144" column="51" source="standard:trailing-comma-on-declaration-site" />
-        <error line="158" column="19" source="standard:trailing-comma-on-declaration-site" />
-        <error line="173" column="27" source="standard:trailing-comma-on-declaration-site" />
+        <error line="108" column="59" source="standard:trailing-comma-on-declaration-site" />
+        <error line="130" column="17" source="standard:trailing-comma-on-declaration-site" />
+        <error line="145" column="51" source="standard:trailing-comma-on-declaration-site" />
+        <error line="159" column="19" source="standard:trailing-comma-on-declaration-site" />
+        <error line="174" column="27" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/core/model/ThemeAccent.kt">
         <error line="8" column="21" source="standard:trailing-comma-on-declaration-site" />
@@ -321,7 +321,7 @@
         <error line="670" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/settings/store/LyricsSettingsStore.kt">
-        <error line="168" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="183" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/ui/components/AirTonalButtonStyle.kt">
         <error line="25" column="11" source="standard:trailing-comma-on-declaration-site" />
@@ -418,10 +418,10 @@
         <error line="109" column="65" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/ui/pages/settings/AppleAccountPage.kt">
-        <error line="173" column="22" source="standard:wrapping" />
-        <error line="174" column="55" source="standard:wrapping" />
-        <error line="181" column="22" source="standard:wrapping" />
-        <error line="182" column="62" source="standard:wrapping" />
+        <error line="175" column="22" source="standard:wrapping" />
+        <error line="176" column="55" source="standard:wrapping" />
+        <error line="183" column="22" source="standard:wrapping" />
+        <error line="184" column="62" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/ui/pages/settings/LyricsSettingsCurrentCard.kt">
         <error line="36" column="1" source="standard:no-consecutive-blank-lines" />

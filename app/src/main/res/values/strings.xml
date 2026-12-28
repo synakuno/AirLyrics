@@ -46,6 +46,7 @@
     <string name="ui_auto_hide_when_lyrics_unavailable">When no usable lyrics are found</string>
     <string name="ui_auto_save">Auto-save</string>
     <string name="ui_prefer_reading_aids">Prefer romaji and a translation into my language</string>
+    <string name="ui_recommended_source_order">Use the recommended order</string>
     <string name="ui_available">Available</string>
     <string name="ui_available_local_word_by_word_lyrics">Available · local word-by-word lyrics</string>
     <string name="ui_back_to_edit">Back to edit</string>

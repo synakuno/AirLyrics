@@ -4,6 +4,13 @@ Added
 - Three more lyrics sources: lrc.red, Better Lyrics, and LiriQo. They start off and are turned on in the lyrics sources.
 - An option to prefer lyrics with romaji and a translation into the language of the app, in the search strategy.
 
+Improved
+- Apple Music brings the translation into the language of the app, with romaji and separate voices.
+- The lyrics sources have a recommended order. Whoever arranged them by hand keeps theirs.
+
+Fixed
+- The Apple Music sign-in page opens in the language of the app and no longer in Chinese.
+
 Changed
 - When the music is paused, the lyrics leave the lock screen and the Now Bar, and come back when it plays again.
 

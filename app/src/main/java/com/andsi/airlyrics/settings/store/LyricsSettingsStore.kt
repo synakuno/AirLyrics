@@ -53,6 +53,12 @@ object LyricsSettingsStore {
 
     private fun store(context: Context) = prefs(context, PREFS_NAME)
 
+    /** How the sources were listed before there was a recommended order. */
+    private val earlierOrder = listOf(
+        LyricsSearchSource.NETEASE, LyricsSearchSource.MUSIXMATCH, LyricsSearchSource.LRCLIB, LyricsSearchSource.SPICY,
+        LyricsSearchSource.APPLE, LyricsSearchSource.UNISON, LyricsSearchSource.AMLL,
+    ) + LyricsSearchSource.offAtFirst
+
     private data class SearchSettings(
         val sources: List<LyricsSearchSource>,
         val autoSearchOnline: Boolean,
@@ -110,6 +116,15 @@ object LyricsSettingsStore {
             val options = getSearchOptions(context)
             setSearchOptions(context, options.copy(words = options.words + LyricsSearchSource.offAtFirst))
             preferences.setInt(KEY_ADOPTED_SOURCES, 3)
+        }
+        if (adopted < 4) {
+            // Whoever arranged the sources by hand keeps that; the order of earlier versions gives way to the recommended one.
+            val sources = searchSettings(context).sources
+            val untouched = (sources - LyricsSearchSource.AMLL).map(earlierOrder::indexOf)
+            if (sources.size > 1 && untouched == untouched.sorted()) {
+                setLyricsSearchSources(context, LyricsSearchSource.onlineSources.filter { it in sources })
+            }
+            preferences.setInt(KEY_ADOPTED_SOURCES, 4)
         }
     }
 

@@ -452,7 +452,7 @@ class LyricsRepositoryEngineTest {
                 LyricsSearchSource.MUSIXMATCH to musixmatch,
                 LyricsSearchSource.LRCLIB to lrclib,
             ),
-            settings = settings(lyricsSearchSources = LyricsSearchSource.onlineSources),
+            settings = settings(lyricsSearchSources = listOf(LyricsSearchSource.NETEASE, LyricsSearchSource.MUSIXMATCH, LyricsSearchSource.LRCLIB)),
             lookupLogger = logger,
         )
 

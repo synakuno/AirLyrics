@@ -4,6 +4,13 @@ Añadido
 - Tres fuentes de letras más: lrc.red, Better Lyrics y LiriQo. Empiezan apagadas y se activan en las fuentes de letras.
 - Opción para preferir letras con romaji y traducción al idioma de la app, en la estrategia de búsqueda.
 
+Mejorado
+- Apple Music trae la traducción al idioma de la app, con romaji y voces separadas.
+- Las fuentes de letras tienen un orden recomendado. Quien las ordenó a mano conserva el suyo.
+
+Arreglado
+- El inicio de sesión de Apple Music se abre en el idioma de la app y ya no en chino.
+
 Cambiado
 - Al pausar la música, la letra se quita de la pantalla de bloqueo y de la Now Bar, y vuelve cuando sigue sonando.
 

@@ -1,9 +1,11 @@
 package com.andsi.airlyrics.lyrics.providers
 
 import android.content.Context
+import com.andsi.airlyrics.apple.AppleMusicLocale
 import com.andsi.airlyrics.apple.AppleMusicSession
 import com.andsi.airlyrics.apple.AppleMusicSessionStore
 import com.andsi.airlyrics.apple.AppleMusicWebClient
+import com.andsi.airlyrics.core.prefs.AppLanguage
 import com.andsi.airlyrics.lyrics.LyricsLookupCancellationToken
 import com.andsi.airlyrics.lyrics.LyricsLookupErrorType
 import com.andsi.airlyrics.lyrics.LyricsLookupException
@@ -19,7 +21,9 @@ internal object AppleManualLyricsRequest {
         developerToken: () -> Result<String> = { runBlocking { AppleMusicWebClient.developerToken(context) } },
         nativeCall: (String, String, String, String, LyricsLookupCancellationToken) -> String = { raw, user, developer, storefront, cancellation ->
             withNativeLyricsCancellation(cancellation) { lookup ->
-                AppleLyricsNative.requestManualJson(raw, user, developer, storefront, lookup)
+                AppleLyricsNative.requestManualJson(
+                    raw, user, developer, storefront, AppleMusicLocale.lyricsLanguage(AppLanguage.code(context)), lookup,
+                )
             }
         },
     ): String {

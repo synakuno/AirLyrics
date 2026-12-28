@@ -10,6 +10,7 @@ object AppleLyricsNative {
         mediaUserToken: String,
         developerToken: String,
         storefront: String,
+        language: String,
         lookupId: Long,
     ): String
 
@@ -21,6 +22,7 @@ object AppleLyricsNative {
         mediaUserToken: String,
         developerToken: String,
         storefront: String,
+        language: String,
         lookupId: Long,
     ): String
 }

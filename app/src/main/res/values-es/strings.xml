@@ -45,6 +45,7 @@
     <string name="ui_applied">Aplicado</string>
     <string name="ui_auto_save">Guardado automático</string>
     <string name="ui_prefer_reading_aids">Preferir romaji y traducción a mi idioma</string>
+    <string name="ui_recommended_source_order">Usar el orden recomendado</string>
     <string name="ui_auto_hide">Ocultar automáticamente</string>
     <string name="ui_auto_hide_when_paused">Cuando la reproducción está pausada</string>
     <string name="ui_auto_hide_when_lyrics_unavailable">Cuando no se encuentran letras utilizables</string>

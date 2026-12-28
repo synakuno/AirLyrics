@@ -86,8 +86,9 @@ enum class LyricsSearchSource(val key: String) {
     ;
 
     companion object {
+        /** In the recommended order: first what is made with most care, and at the end what only times whole lines. */
         val onlineSources: List<LyricsSearchSource> =
-            listOf(NETEASE, MUSIXMATCH, LRCLIB, SPICY, APPLE, UNISON, AMLL, LRC_RED, BETTER_LYRICS, LIRIQO)
+            listOf(APPLE, AMLL, BETTER_LYRICS, LRC_RED, UNISON, LIRIQO, MUSIXMATCH, NETEASE, LRCLIB, SPICY)
 
         /** Added after people had chosen their sources, so they stay out until somebody turns them on. */
         val offAtFirst: List<LyricsSearchSource> = listOf(LRC_RED, BETTER_LYRICS, LIRIQO)

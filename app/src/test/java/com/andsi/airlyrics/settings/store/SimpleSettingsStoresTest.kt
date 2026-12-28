@@ -197,4 +197,20 @@ class SimpleSettingsStoresTest : SettingsStoreTestBase() {
         assertTrue(LyricsSearchSource.offAtFirst.none { it in settings.lyricsSearchSources })
         assertTrue(settings.effectiveSearchOptions.words.containsAll(LyricsSearchSource.offAtFirst))
     }
+
+    @Test
+    fun recommendedOrderReplacesTheEarlierOneButNotTheOneArrangedByHand() {
+        fun adopted(vararg sources: LyricsSearchSource): List<LyricsSearchSource> {
+            context.getSharedPreferences("lyrics_settings", Context.MODE_PRIVATE).edit().clear().putInt("adopted_sources_version", 3).commit()
+            LyricsSettingsStore.setLyricsSearchSources(context, sources.toList())
+            LyricsSettingsStore.adoptNewSources(context)
+            return LyricsSettingsStore.getLyricsSearchSources(context)
+        }
+        assertEquals(
+            listOf(LyricsSearchSource.APPLE, LyricsSearchSource.AMLL, LyricsSearchSource.NETEASE, LyricsSearchSource.LRCLIB),
+            adopted(LyricsSearchSource.AMLL, LyricsSearchSource.NETEASE, LyricsSearchSource.LRCLIB, LyricsSearchSource.APPLE),
+        )
+        val byHand = listOf(LyricsSearchSource.LRCLIB, LyricsSearchSource.NETEASE, LyricsSearchSource.APPLE)
+        assertEquals(byHand, adopted(*byHand.toTypedArray()))
+    }
 }

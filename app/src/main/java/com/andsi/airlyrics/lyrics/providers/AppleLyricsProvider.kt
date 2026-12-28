@@ -1,5 +1,8 @@
 package com.andsi.airlyrics.lyrics.providers
 
+import com.andsi.airlyrics.core.prefs.AppLanguage
+import com.andsi.airlyrics.core.model.SongIdentity
+import com.andsi.airlyrics.apple.AppleMusicLocale
 import com.andsi.airlyrics.BuildConfig
 import com.andsi.airlyrics.core.text.ChineseText
 import com.andsi.airlyrics.apple.AppleMusicSessionStore
@@ -29,7 +32,7 @@ object AppleLyricsProvider : LyricsProvider {
     }
 
     override fun cached(request: LyricsLookupRequest): LyricsProviderResult? =
-        cache[key(request.title, request.artist, request.durationMs)]
+        cache[key(request)]
 
     override fun fetch(request: LyricsLookupRequest): Result<LyricsProviderResult?> = runCatching {
         request.cancellationToken?.throwIfCancellationRequested()
@@ -51,6 +54,7 @@ object AppleLyricsProvider : LyricsProvider {
                 mediaUserToken = session.mediaUserToken,
                 developerToken = developerToken,
                 storefront = session.storefront,
+                language = AppleMusicLocale.lyricsLanguage(AppLanguage.code(request.context)),
                 lookupId = lookupId,
             )
         }
@@ -68,7 +72,7 @@ object AppleLyricsProvider : LyricsProvider {
                 "source=apple ok=${result != null} words=${result?.wordByWordLines?.size ?: 0}",
             )
         }
-        cache[key(request.title, request.artist, request.durationMs)] = result
+        cache[key(request)] = result
         result
     }.recoverCatching { error ->
         request.cancellationToken?.throwIfCancellationRequested()
@@ -108,6 +112,13 @@ object AppleLyricsProvider : LyricsProvider {
                 json.optString("error").takeIf { it.isNotBlank() }
                     ?: "Invalid Apple Music native response: error_type=$errorType",
             )
+        }
+        json.optString("ttml").takeIf { it.isNotBlank() }?.let { ttml ->
+            val song = SongIdentity(
+                json.optString("title", fallbackTitle), json.optString("artist", fallbackArtist),
+                json.optString("album", fallbackAlbum), json.optLong("duration_ms", fallbackDurationMs),
+            )
+            lyricsFromTtml(ttml, id, name, song)?.let { return it }
         }
         val lrc = json.optString("lrc").takeIf { it.isNotBlank() }
             ?: translatedLrc(json)
@@ -242,6 +253,6 @@ object AppleLyricsProvider : LyricsProvider {
     private fun isHan(character: Char): Boolean =
         character.code in 0x3400..0x9FFF || character.code in 0xF900..0xFAFF
 
-    private fun key(title: String, artist: String, durationMs: Long) =
-        "$title\u0000$artist\u0000$durationMs"
+    private fun key(request: LyricsLookupRequest) =
+        listOf(request.title, request.artist, request.durationMs, AppLanguage.code(request.context)).joinToString("\u0000")
 }

@@ -26,6 +26,7 @@ import com.andsi.airlyrics.design.tokens.AirUiTokens
 import com.andsi.airlyrics.design.tokens.EntranceMotion
 import com.andsi.airlyrics.i18n.localizedLyricsSourceTitle
 import com.andsi.airlyrics.ui.components.ExpandableSection
+import com.andsi.airlyrics.ui.components.actionButton
 import com.andsi.airlyrics.ui.components.bigText
 import com.andsi.airlyrics.ui.components.panelChoiceRow
 import com.andsi.airlyrics.ui.components.panelSwitch
@@ -36,7 +37,7 @@ import com.andsi.airlyrics.ui.theme.colorStroke
 internal class LyricsSourcePopup(private val host: MainUiHost) {
     private var popup: PopupWindow? = null
 
-    fun show(anchor: View, source: LyricsSearchSource? = null) = with(host) {
+    fun show(anchor: View, source: LyricsSearchSource? = null, onRecommendedOrder: () -> Unit = {}) = with(host) {
         popup?.apply {
             exitTransition = null
             dismiss()
@@ -63,6 +64,12 @@ internal class LyricsSourcePopup(private val host: MainUiHost) {
                 addView(
                     panelSwitch(host, getString(R.string.ui_prefer_reading_aids), settings.searchOptions.preferReadingAids) {
                         uiActions.setSearchOptions(lyricsSettingsState().searchOptions.copy(preferReadingAids = it))
+                    },
+                )
+                addView(
+                    actionButton(host, getString(R.string.ui_recommended_source_order)) {
+                        onRecommendedOrder()
+                        popup?.dismiss()
                     },
                 )
             } else {

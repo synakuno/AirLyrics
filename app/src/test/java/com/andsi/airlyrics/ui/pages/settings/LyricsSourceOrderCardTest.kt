@@ -68,7 +68,7 @@ class LyricsSourceOrderCardTest {
         setAnimationScale(1f)
         context = ApplicationProvider.getApplicationContext()
         // These tests choose their own sources; the one-time additions of this edition stay out.
-        lyricsPreferences().edit().clear().putInt("adopted_sources_version", 3).commit()
+        lyricsPreferences().edit().clear().putInt("adopted_sources_version", 4).commit()
         QuickFloatingStore.setDesiredVisible(context, false)
     }
 
@@ -204,18 +204,7 @@ class LyricsSourceOrderCardTest {
         lrclibButton.performClick()
 
         assertEquals(
-            listOf(
-                LyricsSearchSource.NETEASE,
-                LyricsSearchSource.LRCLIB,
-                LyricsSearchSource.MUSIXMATCH,
-                LyricsSearchSource.SPICY,
-                LyricsSearchSource.APPLE,
-                LyricsSearchSource.UNISON,
-                LyricsSearchSource.AMLL,
-                LyricsSearchSource.LRC_RED,
-                LyricsSearchSource.BETTER_LYRICS,
-                LyricsSearchSource.LIRIQO,
-            ),
+            startingWith(LyricsSearchSource.NETEASE, LyricsSearchSource.LRCLIB),
             sourceRow.displayedSources(),
         )
         assertSame(lrclibButton, card.requireSourceButton(LyricsSearchSource.LRCLIB))
@@ -246,18 +235,7 @@ class LyricsSourceOrderCardTest {
             LyricsSettingsStore.getLyricsSearchSources(context),
         )
         assertEquals(
-            listOf(
-                LyricsSearchSource.LRCLIB,
-                LyricsSearchSource.MUSIXMATCH,
-                LyricsSearchSource.NETEASE,
-                LyricsSearchSource.SPICY,
-                LyricsSearchSource.APPLE,
-                LyricsSearchSource.UNISON,
-                LyricsSearchSource.AMLL,
-                LyricsSearchSource.LRC_RED,
-                LyricsSearchSource.BETTER_LYRICS,
-                LyricsSearchSource.LIRIQO,
-            ),
+            startingWith(LyricsSearchSource.LRCLIB, LyricsSearchSource.MUSIXMATCH),
             sourceRow.displayedSources(),
         )
         assertSame(neteaseButton, card.requireSourceButton(LyricsSearchSource.NETEASE))
@@ -267,18 +245,7 @@ class LyricsSourceOrderCardTest {
 
         card.requireSourceButton(LyricsSearchSource.LRCLIB).performClick()
         assertEquals(
-            listOf(
-                LyricsSearchSource.MUSIXMATCH,
-                LyricsSearchSource.NETEASE,
-                LyricsSearchSource.LRCLIB,
-                LyricsSearchSource.SPICY,
-                LyricsSearchSource.APPLE,
-                LyricsSearchSource.UNISON,
-                LyricsSearchSource.AMLL,
-                LyricsSearchSource.LRC_RED,
-                LyricsSearchSource.BETTER_LYRICS,
-                LyricsSearchSource.LIRIQO,
-            ),
+            startingWith(LyricsSearchSource.MUSIXMATCH),
             sourceRow.displayedSources(),
         )
         val soleSelectedButton = card.requireSourceButton(LyricsSearchSource.MUSIXMATCH)
@@ -336,18 +303,7 @@ class LyricsSourceOrderCardTest {
             LyricsSettingsStore.getLyricsSearchSources(context),
         )
         assertEquals(
-            listOf(
-                LyricsSearchSource.LRCLIB,
-                LyricsSearchSource.NETEASE,
-                LyricsSearchSource.MUSIXMATCH,
-                LyricsSearchSource.SPICY,
-                LyricsSearchSource.APPLE,
-                LyricsSearchSource.UNISON,
-                LyricsSearchSource.AMLL,
-                LyricsSearchSource.LRC_RED,
-                LyricsSearchSource.BETTER_LYRICS,
-                LyricsSearchSource.LIRIQO,
-            ),
+            startingWith(LyricsSearchSource.LRCLIB),
             card.requireSourceOrderRow().displayedSources(),
         )
         assertPriorityButton(card.requireSourceButton(LyricsSearchSource.LRCLIB), host, 1)
@@ -373,18 +329,7 @@ class LyricsSourceOrderCardTest {
         sourceRow.viewTreeObserver.dispatchOnPreDraw()
 
         assertEquals(
-            listOf(
-                LyricsSearchSource.NETEASE,
-                LyricsSearchSource.LRCLIB,
-                LyricsSearchSource.MUSIXMATCH,
-                LyricsSearchSource.SPICY,
-                LyricsSearchSource.APPLE,
-                LyricsSearchSource.UNISON,
-                LyricsSearchSource.AMLL,
-                LyricsSearchSource.LRC_RED,
-                LyricsSearchSource.BETTER_LYRICS,
-                LyricsSearchSource.LIRIQO,
-            ),
+            startingWith(LyricsSearchSource.NETEASE, LyricsSearchSource.LRCLIB),
             sourceRow.displayedSources(),
         )
         run {
@@ -1054,6 +999,26 @@ class LyricsSourceOrderCardTest {
     }
 
     @Test
+    fun sourceCard_canGoBackToTheRecommendedOrder() {
+        LyricsSettingsStore.setLyricsSearchSources(
+            context, listOf(LyricsSearchSource.LRCLIB, LyricsSearchSource.NETEASE, LyricsSearchSource.APPLE),
+        )
+        val activity = launchActivity()
+        val host = activity.graph.uiHost
+        val card = createLyricsSourceOrderCard(host, host.lyricsSettingsState())
+        activity.setContentView(card)
+        measureAndLayout(card, host.dp(320))
+        shadowOf(Looper.getMainLooper()).idle()
+        card.descendantsAndSelf().single { it.contentDescription == host.getString(R.string.ui_search_strategy) }.performClick()
+        val popup = requireNotNull(shadowOf(activity.application).latestPopupWindow)
+        popup.contentView.requireTextView(host.getString(R.string.ui_recommended_source_order)).performClick()
+
+        val expected = listOf(LyricsSearchSource.APPLE, LyricsSearchSource.NETEASE, LyricsSearchSource.LRCLIB)
+        assertEquals(expected, LyricsSettingsStore.getLyricsSearchSources(context))
+        assertEquals(expected, card.requireSourceOrderRow().displayedSources().take(3))
+    }
+
+    @Test
     fun sourceCard_searchSettingsChangeGlobalPreferencesWithoutSelectingSources() {
         val activity = launchActivity()
         val host = activity.graph.uiHost
@@ -1066,7 +1031,9 @@ class LyricsSourceOrderCardTest {
         val popup = requireNotNull(shadowOf(activity.application).latestPopupWindow)
         assertTrue(popup.isShowing)
         val switches = popup.contentView.descendantsAndSelf().filterIsInstance<CompoundButton>().toList()
-        assertEquals(2, switches.size)
+        assertEquals(3, switches.size)
+        switches.single { it.text == host.getString(R.string.ui_prefer_reading_aids) }.performClick()
+        assertTrue(LyricsSettingsStore.getSearchOptions(context).preferReadingAids)
         switches.single { it.text == host.getString(R.string.ui_auto_search) }.performClick()
         assertFalse(LyricsSettingsStore.isAutoSearchOnlineEnabled(context))
         assertTrue(LyricsSettingsStore.isAutoSaveLocalEnabled(context))
@@ -1143,13 +1110,7 @@ class LyricsSourceOrderCardTest {
         val host = activity.graph.uiHost
 
         val page = createSettingsHomePage(host)
-        val titles = listOf(
-            R.string.ui_netease_cloud_music, R.string.provider_musixmatch, R.string.provider_lrclib,
-            if (com.andsi.airlyrics.lyrics.providers.SpicyLyricsProvider.isConfigured) R.string.provider_spicy else R.string.provider_spicy_unavailable,
-            R.string.provider_apple, R.string.provider_unison, R.string.provider_amll,
-            R.string.provider_lrc_red, R.string.provider_better_lyrics, R.string.provider_liriqo,
-        )
-            .map(host::getString)
+        val titles = sources.map(host::localizedLyricsSourceTitle)
         val expectedSummary = "${android.icu.text.ListFormatter.getInstance(host.resources.configuration.locales[0]).format(titles)} · ${host.getString(R.string.ui_auto_save)}"
 
         assertTrue(page.hasText(expectedSummary))
@@ -1163,6 +1124,8 @@ class LyricsSourceOrderCardTest {
         setAnimationScale(0f)
         assertLatestOrder(false)
     }
+
+    private fun startingWith(vararg sources: LyricsSearchSource) = sources.toList() + (LyricsSearchSource.onlineSources - sources.toSet())
 
     private fun assertLatestOrder(expectMotion: Boolean) {
         val activity = launchActivity()

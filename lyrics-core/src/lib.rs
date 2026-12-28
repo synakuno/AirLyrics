@@ -274,14 +274,23 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
     user: JString,
     developer: JString,
     storefront: JString,
+    language: JString,
     lookup_id: jni::sys::jlong,
 ) -> jstring {
     let request = jstring_to_string(&mut env, request);
     let user = jstring_to_string(&mut env, user);
     let developer = jstring_to_string(&mut env, developer);
     let storefront = jstring_to_string(&mut env, storefront);
+    let language = jstring_to_string(&mut env, language);
     let result = std::panic::catch_unwind(|| {
-        apple::manual(&request, &user, &developer, &storefront, lookup_id)
+        apple::manual(
+            &request,
+            &user,
+            &developer,
+            &storefront,
+            &language,
+            lookup_id,
+        )
     })
     .unwrap_or_else(|_| serde_json::json!({"ok":false,"error_type":"NativeError"}));
     env.new_string(result.to_string())
@@ -300,6 +309,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
     media_user_token: JString,
     developer_token: JString,
     storefront: JString,
+    language: JString,
     lookup_id: jni::sys::jlong,
 ) -> jstring {
     let title = jstring_to_string(&mut env, title);
@@ -308,6 +318,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
     let media_user_token = jstring_to_string(&mut env, media_user_token);
     let developer_token = jstring_to_string(&mut env, developer_token);
     let storefront = jstring_to_string(&mut env, storefront);
+    let language = jstring_to_string(&mut env, language);
     let result = std::panic::catch_unwind(|| {
         apple::fetch(
             &title,
@@ -317,6 +328,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
             &media_user_token,
             &developer_token,
             &storefront,
+            &language,
             lookup_id,
         )
     })
