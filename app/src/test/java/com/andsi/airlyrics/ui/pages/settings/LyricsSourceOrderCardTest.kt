@@ -212,6 +212,9 @@ class LyricsSourceOrderCardTest {
                 LyricsSearchSource.APPLE,
                 LyricsSearchSource.UNISON,
                 LyricsSearchSource.AMLL,
+                LyricsSearchSource.LRC_RED,
+                LyricsSearchSource.BETTER_LYRICS,
+                LyricsSearchSource.LIRIQO,
             ),
             sourceRow.displayedSources(),
         )
@@ -225,13 +228,13 @@ class LyricsSourceOrderCardTest {
             LyricsSearchSource.MUSIXMATCH,
         )
         assertEquals(allSources, LyricsSettingsStore.getLyricsSearchSources(context))
-        assertEquals(allSources + listOf(LyricsSearchSource.SPICY, LyricsSearchSource.APPLE, LyricsSearchSource.UNISON, LyricsSearchSource.AMLL), sourceRow.displayedSources())
+        assertEquals(allSources + LyricsSearchSource.onlineSources.filterNot { it in allSources }, sourceRow.displayedSources())
         allSources.forEachIndexed { index, source ->
             assertPriorityButton(originalButtons.getValue(source), host, index + 1)
         }
         card = createLyricsSourceOrderCard(host, host.lyricsSettingsState())
         sourceRow = card.requireSourceOrderRow()
-        assertEquals(allSources + listOf(LyricsSearchSource.SPICY, LyricsSearchSource.APPLE, LyricsSearchSource.UNISON, LyricsSearchSource.AMLL), sourceRow.displayedSources())
+        assertEquals(allSources + LyricsSearchSource.onlineSources.filterNot { it in allSources }, sourceRow.displayedSources())
         allSources.forEachIndexed { index, source ->
             assertPriorityButton(card.requireSourceButton(source), host, index + 1)
         }
@@ -251,6 +254,9 @@ class LyricsSourceOrderCardTest {
                 LyricsSearchSource.APPLE,
                 LyricsSearchSource.UNISON,
                 LyricsSearchSource.AMLL,
+                LyricsSearchSource.LRC_RED,
+                LyricsSearchSource.BETTER_LYRICS,
+                LyricsSearchSource.LIRIQO,
             ),
             sourceRow.displayedSources(),
         )
@@ -269,6 +275,9 @@ class LyricsSourceOrderCardTest {
                 LyricsSearchSource.APPLE,
                 LyricsSearchSource.UNISON,
                 LyricsSearchSource.AMLL,
+                LyricsSearchSource.LRC_RED,
+                LyricsSearchSource.BETTER_LYRICS,
+                LyricsSearchSource.LIRIQO,
             ),
             sourceRow.displayedSources(),
         )
@@ -335,6 +344,9 @@ class LyricsSourceOrderCardTest {
                 LyricsSearchSource.APPLE,
                 LyricsSearchSource.UNISON,
                 LyricsSearchSource.AMLL,
+                LyricsSearchSource.LRC_RED,
+                LyricsSearchSource.BETTER_LYRICS,
+                LyricsSearchSource.LIRIQO,
             ),
             card.requireSourceOrderRow().displayedSources(),
         )
@@ -369,6 +381,9 @@ class LyricsSourceOrderCardTest {
                 LyricsSearchSource.APPLE,
                 LyricsSearchSource.UNISON,
                 LyricsSearchSource.AMLL,
+                LyricsSearchSource.LRC_RED,
+                LyricsSearchSource.BETTER_LYRICS,
+                LyricsSearchSource.LIRIQO,
             ),
             sourceRow.displayedSources(),
         )
@@ -1078,7 +1093,7 @@ class LyricsSourceOrderCardTest {
         val cardLayout = card as ViewGroup
         assertEquals(2, cardLayout.childCount)
         assertSame(sourceRow, cardLayout.getChildAt(1))
-        assertEquals(7, sourceRow.sourceButtons().size)
+        assertEquals(LyricsSearchSource.onlineSources.size, sourceRow.sourceButtons().size)
         assertTrue(sourceRow.getChildAt(0).width > sourceRow.width)
         val buttons = LyricsSearchSource.onlineSources.map { source ->
             card.requireSourceButton(source)
@@ -1132,6 +1147,7 @@ class LyricsSourceOrderCardTest {
             R.string.ui_netease_cloud_music, R.string.provider_musixmatch, R.string.provider_lrclib,
             if (com.andsi.airlyrics.lyrics.providers.SpicyLyricsProvider.isConfigured) R.string.provider_spicy else R.string.provider_spicy_unavailable,
             R.string.provider_apple, R.string.provider_unison, R.string.provider_amll,
+            R.string.provider_lrc_red, R.string.provider_better_lyrics, R.string.provider_liriqo,
         )
             .map(host::getString)
         val expectedSummary = "${android.icu.text.ListFormatter.getInstance(host.resources.configuration.locales[0]).format(titles)} · ${host.getString(R.string.ui_auto_save)}"
