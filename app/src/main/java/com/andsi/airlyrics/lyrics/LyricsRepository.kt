@@ -9,7 +9,10 @@ import com.andsi.airlyrics.lyrics.archive.LyricsArchive
 import com.andsi.airlyrics.lyrics.providers.SpicyLyricsProvider
 import com.andsi.airlyrics.lyrics.providers.AmllTtmlProvider
 import com.andsi.airlyrics.lyrics.providers.AppleLyricsProvider
+import com.andsi.airlyrics.lyrics.providers.BetterLyricsProvider
+import com.andsi.airlyrics.lyrics.providers.LiriQoProvider
 import com.andsi.airlyrics.lyrics.providers.LocalLyricsProvider
+import com.andsi.airlyrics.lyrics.providers.LrcRedProvider
 import com.andsi.airlyrics.lyrics.providers.LrclibLyricsProvider
 import com.andsi.airlyrics.lyrics.providers.MusixmatchLyricsProvider
 import com.andsi.airlyrics.lyrics.providers.NeteaseLyricsProvider
@@ -32,6 +35,9 @@ object LyricsRepository {
         LyricsSearchSource.APPLE to AppleLyricsProvider,
         LyricsSearchSource.UNISON to UnisonLyricsClient(),
         LyricsSearchSource.AMLL to AmllTtmlProvider,
+        LyricsSearchSource.LRC_RED to LrcRedProvider(),
+        LyricsSearchSource.BETTER_LYRICS to BetterLyricsProvider(),
+        LyricsSearchSource.LIRIQO to LiriQoProvider(),
     )
 
     fun lookupLyricsForPlayback(

@@ -104,6 +104,12 @@ object LyricsSettingsStore {
             setSearchOptions(context, options.copy(words = options.words + LyricsSearchSource.NETEASE))
             preferences.setInt(KEY_ADOPTED_SOURCES, 2)
         }
+        if (adopted < 3) {
+            // They wait turned off. This only makes them look for word timing on the day somebody turns them on.
+            val options = getSearchOptions(context)
+            setSearchOptions(context, options.copy(words = options.words + LyricsSearchSource.offAtFirst))
+            preferences.setInt(KEY_ADOPTED_SOURCES, 3)
+        }
     }
 
     /** The archive is translated into Spanish, so until somebody decides, only the app in Spanish uses it. */

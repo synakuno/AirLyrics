@@ -1,6 +1,7 @@
 package com.andsi.airlyrics.settings.store
 
 import android.content.Context
+import com.andsi.airlyrics.core.model.LyricsSearchSource
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.core.model.ButtonStyle
 import com.andsi.airlyrics.core.model.ThemeAccent
@@ -186,5 +187,14 @@ class SimpleSettingsStoresTest : SettingsStoreTestBase() {
         LanguageSettingsStore.setMode(context, LanguageSettingsStore.MODE_ES)
         LyricsSettingsStore.setUsesArchive(context, false)
         assertFalse(LyricsSettingsStore.usesArchive(context))
+    }
+
+    @Test
+    fun laterSourcesWaitTurnedOffButReadyToLookForWords() {
+        LyricsSettingsStore.setLyricsSearchSources(context, listOf(LyricsSearchSource.LRCLIB))
+        LyricsSettingsStore.adoptNewSources(context)
+        val settings = LyricsSettingsStore.getSettings(context)
+        assertTrue(LyricsSearchSource.offAtFirst.none { it in settings.lyricsSearchSources })
+        assertTrue(settings.effectiveSearchOptions.words.containsAll(LyricsSearchSource.offAtFirst))
     }
 }

@@ -1,3 +1,12 @@
+v2.3.0 - 2026-12-28
+
+Added
+- Three more lyrics sources: lrc.red, Better Lyrics, and LiriQo. They start off and are turned on in the lyrics sources.
+
+Changed
+- When the music is paused, the lyrics leave the lock screen and the Now Bar, and come back when it plays again.
+
+
 v2.2.0 - 2026-12-28
 
 Added

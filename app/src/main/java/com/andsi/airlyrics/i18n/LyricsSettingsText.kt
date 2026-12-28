@@ -37,6 +37,9 @@ internal fun lyricsSourceTitleRes(lyricsSearchSource: LyricsSearchSource): Int =
         LyricsSearchSource.APPLE -> R.string.provider_apple
         LyricsSearchSource.UNISON -> R.string.provider_unison
         LyricsSearchSource.AMLL -> R.string.provider_amll
+        LyricsSearchSource.LRC_RED -> R.string.provider_lrc_red
+        LyricsSearchSource.BETTER_LYRICS -> R.string.provider_better_lyrics
+        LyricsSearchSource.LIRIQO -> R.string.provider_liriqo
         LyricsSearchSource.ARCHIVE -> R.string.provider_archive
     }
 
@@ -51,6 +54,9 @@ internal fun lyricsSourceCompactTitleRes(lyricsSearchSource: LyricsSearchSource)
         LyricsSearchSource.APPLE -> R.string.provider_apple
         LyricsSearchSource.UNISON -> R.string.provider_unison
         LyricsSearchSource.AMLL -> R.string.provider_amll
+        LyricsSearchSource.LRC_RED -> R.string.provider_lrc_red
+        LyricsSearchSource.BETTER_LYRICS -> R.string.provider_better_lyrics
+        LyricsSearchSource.LIRIQO -> R.string.provider_liriqo
         LyricsSearchSource.ARCHIVE -> R.string.provider_archive
     }
 

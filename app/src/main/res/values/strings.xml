@@ -487,6 +487,9 @@ Word-timed TTML:
     <string name="provider_apple">Apple Music</string>
     <string name="provider_unison" translatable="false">Unison</string>
     <string name="provider_amll" translatable="false">AMLL TTML DB</string>
+    <string name="provider_lrc_red" translatable="false">lrc.red</string>
+    <string name="provider_better_lyrics" translatable="false">Better Lyrics</string>
+    <string name="provider_liriqo" translatable="false">LiriQo</string>
     <string name="provider_unison_attribution">Lyrics from Unison</string>
     <string name="ui_script_preference">Chinese script</string>
     <string name="ui_script_simplified">Simplified Chinese</string>

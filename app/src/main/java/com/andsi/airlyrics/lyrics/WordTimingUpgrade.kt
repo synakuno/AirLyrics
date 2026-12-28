@@ -27,18 +27,18 @@ internal object WordTimingUpgrade {
         shown: LyricsProviderResult,
     ) {
         val wanted = settings.wordByWordLyricsEnabled && settings.autoSearchOnline && settings.autoSaveLocal
-        if (!wanted || !shown.canBeUpgraded() || !remember(context, song)) return
+        if (!wanted || !shown.canBeUpgraded() || !remember(context, song, settings.lyricsSearchSources)) return
         worker.execute { runCatching { upgrade(context, providers, settings, song, spotifyTrackId) } }
     }
 
     internal fun LyricsProviderResult.canBeUpgraded(): Boolean =
         !manualLocal && !selectedManually && access == null && precision == LyricsPrecision.LINE
 
-    /** True if the song has not been tried lately; from now on it has. */
-    private fun remember(context: Context, song: SongIdentity): Boolean {
+    /** True if the song has not been tried lately with these sources; from now on it has. */
+    private fun remember(context: Context, song: SongIdentity, sources: List<LyricsSearchSource>): Boolean {
         val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        val key = song.storageKey()
+        val key = song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|")
         if (now - preferences.getLong(key, 0L) in 0 until RETRY_AFTER_MS) return false
         preferences.edit {
             if (preferences.all.size >= MAX_REMEMBERED) clear()

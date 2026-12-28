@@ -53,12 +53,17 @@ song, the text you type, or the identifier of the song or lyrics in that service
 | --- | --- |
 | LRCLIB, Musixmatch, NetEase Cloud Music, QQ Music, KuGou, Unison | When searching with them turned on |
 | AMLL TTML DB (hosted on GitHub) | When searching with it turned on |
+| lrc.red, Better Lyrics, LiriQo | When searching with them turned on. They start off |
 | iTunes catalog and QQ Music | To recognize a song under other titles |
 | Apple Music | Only after you sign in |
 | Lyrics archive on GitHub (`synakuno/ttml-archive-es`) | Only when its switch is on. The whole archive is downloaded and searched on the phone, so GitHub does not learn which song you are playing |
 
 The archive switch starts on when the app is in Spanish and off in other languages. While on, the app checks
 GitHub for changes every few minutes as songs play.
+
+lrc.red, Better Lyrics, and LiriQo also receive the name and version of the app, as those services ask. That
+text is the same on every phone and does not identify you. LiriQo passes the search on to other lyrics
+services, such as PetitLyrics, Musixmatch, or KuGou.
 
 This edition does not include the key that the Spicy Lyrics source needs, so that source is not available.
 

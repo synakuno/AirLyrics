@@ -75,13 +75,20 @@ enum class LyricsSearchSource(val key: String) {
     APPLE("apple"),
     UNISON("unison"),
     AMLL("amll"),
+    LRC_RED("lrcred"),
+    BETTER_LYRICS("betterlyrics"),
+    LIRIQO("liriqo"),
 
     /** The user's own archive. It has its own switch, so it takes part only in the search by hand. */
     ARCHIVE("github-archive"),
     ;
 
     companion object {
-        val onlineSources: List<LyricsSearchSource> = listOf(NETEASE, MUSIXMATCH, LRCLIB, SPICY, APPLE, UNISON, AMLL)
+        val onlineSources: List<LyricsSearchSource> =
+            listOf(NETEASE, MUSIXMATCH, LRCLIB, SPICY, APPLE, UNISON, AMLL, LRC_RED, BETTER_LYRICS, LIRIQO)
+
+        /** Added after people had chosen their sources, so they stay out until somebody turns them on. */
+        val offAtFirst: List<LyricsSearchSource> = listOf(LRC_RED, BETTER_LYRICS, LIRIQO)
         val manualSources: List<LyricsSearchSource> = listOf(ARCHIVE) + onlineSources
 
         fun fromKeyOrNull(key: String?): LyricsSearchSource? {

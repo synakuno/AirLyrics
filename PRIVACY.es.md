@@ -54,12 +54,17 @@ canción, el texto escrito en la búsqueda o el identificador de la canción o d
 | --- | --- |
 | LRCLIB, Musixmatch, NetEase Cloud Music, QQ Music, KuGou, Unison | Al buscar con ellos activados |
 | AMLL TTML DB (alojado en GitHub) | Al buscar con él activado |
+| lrc.red, Better Lyrics, LiriQo | Al buscar con ellos activados. Empiezan apagados |
 | Catálogo de iTunes y QQ Music | Para reconocer una canción con otros títulos |
 | Apple Music | Solo después de iniciar sesión |
 | Archivo de letras de GitHub (`synakuno/ttml-archive-es`) | Solo con su interruptor encendido. Se descarga el archivo entero y se busca en el móvil, así que GitHub no sabe qué canción suena |
 
 El interruptor del archivo empieza encendido con la app en español y apagado en los demás idiomas. Mientras está
 encendido, la app comprueba cada pocos minutos si hay cambios en GitHub a medida que suenan canciones.
+
+lrc.red, Better Lyrics y LiriQo reciben también el nombre y la versión de la app, como piden esos servicios. Ese
+texto es igual en todos los móviles y no identifica a nadie. LiriQo traslada la búsqueda a otros servicios de
+letras, como PetitLyrics, Musixmatch o KuGou.
 
 Esta edición no incluye la clave que necesita la fuente Spicy Lyrics, así que no está disponible.
 

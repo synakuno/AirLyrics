@@ -8,6 +8,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.PowerManager
+import android.os.SystemClock
 import android.view.KeyEvent
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.core.model.FloatingLyricsTextSize
@@ -88,6 +89,15 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
         isLocked = keyguard.isKeyguardLocked || isAsleep
     }
 
+    private var pausedSinceMs = 0L
+
+    /** Paused for good, and not only for the moment that a player takes between songs. */
+    private fun isStopped(): Boolean {
+        val now = SystemClock.uptimeMillis()
+        if (isPlaying) pausedSinceMs = 0L else if (pausedSinceMs == 0L) pausedSinceMs = now
+        return pausedSinceMs != 0L && now - pausedSinceMs >= LyricsCardHost.PAUSE_GRACE_MS
+    }
+
     fun tick() {
         window.tick()
         nowBar.update()
@@ -95,8 +105,9 @@ internal class FloatingServiceCard(private val service: FloatingLyricsService) :
     }
 
     private fun updateLockWindow() {
+        val stopped = isStopped()
         val overlay = LyricsLockScreenService.connected
-            ?.takeIf { isLocked && lockScreenMode == LyricsNowBarMode.CARD && timeline.lines.isNotEmpty() }
+            ?.takeIf { isLocked && lockScreenMode == LyricsNowBarMode.CARD && timeline.lines.isNotEmpty() && !stopped }
         val owner = overlay.takeUnless { isAsleep }
         if (owner !== lockOwner) {
             lockOwner?.watch(false)

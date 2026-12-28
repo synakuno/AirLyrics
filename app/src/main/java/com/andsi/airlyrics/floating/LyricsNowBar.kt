@@ -18,7 +18,8 @@ internal data class NowBarText(val title: String, val subtitle: String)
 
 /**
  * Lends the lyrics to the Now Bar, which only accepts media players: the title grows syllable by syllable.
- * It exists only on the lock screen and while the song has timed lyrics, so the music player keeps its place otherwise.
+ * It exists only on the lock screen and while a song with timed lyrics is playing, so the music player keeps its place
+ * otherwise, also when it is paused.
  */
 internal class LyricsNowBar(
     private val service: FloatingLyricsService,
@@ -51,7 +52,7 @@ internal class LyricsNowBar(
         val idleLimitMs = when {
             // The next song needs a moment to load its lyrics; do not blink in between.
             host.timeline.lines.isEmpty() -> LOADING_GRACE_MS
-            !playing -> PAUSED_RELEASE_MS
+            !playing -> LyricsCardHost.PAUSE_GRACE_MS
             else -> Long.MAX_VALUE
         }
         if (idleLimitMs == Long.MAX_VALUE) idleSinceMs = 0L else if (idleSinceMs == 0L) idleSinceMs = now
@@ -198,7 +199,6 @@ internal class LyricsNowBar(
         private const val CHANNEL_ID = "lyrics_now_bar"
         private const val SESSION_TAG = "AirLyrics"
         private const val LOADING_GRACE_MS = 5_000L
-        private const val PAUSED_RELEASE_MS = 60_000L
         private const val MIN_POST_INTERVAL_MS = 260L
         private const val POSITION_DRIFT_MS = 700L
         private const val PLAYER_ACTIONS = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
