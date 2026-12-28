@@ -33,11 +33,12 @@ internal class ReadingAids(val language: String, val acceptsEnglish: Boolean = f
     private fun translationScore(lines: List<LrcLine>): Int {
         val translations = lines.mapNotNull { line -> line.translation?.takeIf { it.isNotBlank() } }
         // Lines that are already understood, such as those in English inside a Japanese song, often go without one.
-        if (translations.size * 2 < lines.size) return 0
+        val isPartial = translations.size * 2 < lines.size
+        if (translations.size * 5 < lines.size) return 0
         val parts = translations.flatMap { it.split(" / ", "\n") }
         return when {
-            LanguageGuess.isIn(parts, language) -> FULL
-            acceptsEnglish && LanguageGuess.isIn(parts, ENGLISH) -> HALF
+            LanguageGuess.isIn(parts, language) -> if (isPartial) HALF else FULL
+            acceptsEnglish && !isPartial && LanguageGuess.isIn(parts, ENGLISH) -> HALF
             else -> 0
         }
     }

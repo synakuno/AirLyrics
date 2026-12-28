@@ -3,9 +3,9 @@ package com.andsi.airlyrics.i18n.lyrics
 import android.content.Context
 import androidx.annotation.StringRes
 import com.andsi.airlyrics.R
-import com.andsi.airlyrics.core.model.LyricsSources
 import com.andsi.airlyrics.lyrics.LyricsLookupErrorType
 import com.andsi.airlyrics.lyrics.LyricsLookupException
+import com.andsi.airlyrics.lyrics.LyricsSources
 import com.andsi.airlyrics.lyrics.storage.LyricsStorage
 import java.text.SimpleDateFormat
 import java.util.Date

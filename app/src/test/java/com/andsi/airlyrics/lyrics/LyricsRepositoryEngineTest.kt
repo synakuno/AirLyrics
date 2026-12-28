@@ -992,6 +992,49 @@ class LyricsRepositoryEngineTest {
         assertEquals(listOf("musixmatch", "lrclib"), order)
     }
 
+    @Test
+    fun aSourceAtTheEndIsAskedEvenIfTheOthersAreSlowOrFail() {
+        context.getSharedPreferences(AppLanguage.PREFS, Context.MODE_PRIVATE).edit().putString(AppLanguage.KEY_MODE, "es").commit()
+        val clock = TestTimeSource()
+        val lrc = "[00:01.00]and you were in my dream"
+        val word = listOf(WordByWordLine(1_000, 2_000, "word", listOf(WordByWordSegment("word", 1_000, 2_000))))
+        val plain = result("apple", lrc).copy(wordByWordLines = word)
+        val whole = result("musixmatch", lrc, "[00:01.00]y te vi en un sue\u00f1o que no se va").copy(wordByWordLines = word)
+        for (together in listOf(1, 3)) {
+            var unanswered = 0
+            val asked = java.util.Collections.synchronizedList(mutableListOf<LyricsLookupRequest>())
+            val providers = mapOf(
+                LyricsSearchSource.APPLE to FakePlainLyricsProvider("apple") {
+                    synchronized(clock) { clock += 30.seconds }
+                    Result.success(plain)
+                },
+                LyricsSearchSource.LIRIQO to FakePlainLyricsProvider("liriqo") {
+                    synchronized(clock) { clock += 30.seconds }
+                    Result.failure(java.net.SocketTimeoutException())
+                },
+                LyricsSearchSource.AMLL to FakePlainLyricsProvider("amll", Result.success(null)),
+                LyricsSearchSource.LRCLIB to FakePlainLyricsProvider("lrclib", Result.success(result("lrclib", lrc))),
+                LyricsSearchSource.MUSIXMATCH to FakePlainLyricsProvider("musixmatch") {
+                    asked += it
+                    Result.success(whole)
+                },
+            )
+            val best = engine(
+                onlineProviders = providers,
+                settings = settings(lyricsSearchSources = providers.keys.toList(), wordByWordLyricsEnabled = true)
+                    .copy(searchOptions = LyricsSearchOptions(preferReadingAids = true)),
+                timeSource = clock,
+                patient = true,
+                together = together,
+                onUnanswered = { unanswered++ },
+            ).lookupLyricsForPlayback(context, "Song", "Artist", durationMs = 180_000L).getOrThrow()
+
+            assertEquals("musixmatch", best?.providerId)
+            assertTrue("The last ones are also asked for words", asked.single().wantWords)
+            assertEquals("The one that failed is worth another try soon", 1, unanswered)
+        }
+    }
+
     private fun spicyResult() = result("spicy", "[00:01.00]word").copy(
         wordByWordLines = listOf(WordByWordLine(1000, 2000, "word", listOf(WordByWordSegment("word", 1000, 2000)))),
         access = LyricsAccess(1, Long.MAX_VALUE, "key", com.andsi.airlyrics.core.model.LyricsAttribution("Spicy Lyrics", emptyList())),
@@ -1009,6 +1052,8 @@ class LyricsRepositoryEngineTest {
         lookupLogger: LyricsLookupLogger = RecordingLogger(),
         timeSource: TimeSource = TimeSource.Monotonic,
         patient: Boolean = false,
+        together: Int = 1,
+        onUnanswered: () -> Unit = {},
     ): LyricsRepositoryEngine {
         return LyricsRepositoryEngine(
             localLyricsProvider = local,
@@ -1020,6 +1065,8 @@ class LyricsRepositoryEngineTest {
             lookupLogger = lookupLogger,
             timeSource = timeSource,
             patient = patient,
+            together = together,
+            onUnanswered = onUnanswered,
         )
     }
 

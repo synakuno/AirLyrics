@@ -3,7 +3,6 @@ package com.andsi.airlyrics.lyrics
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.andsi.airlyrics.core.model.LyricsAttribution
-import com.andsi.airlyrics.core.model.LyricsSources
 import com.andsi.airlyrics.i18n.lyrics.localizedLyricsProviderName
 import com.andsi.airlyrics.lyrics.display.LyricsCardTimeline
 import com.andsi.airlyrics.lyrics.parser.LrcParser

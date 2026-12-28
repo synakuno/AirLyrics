@@ -23,7 +23,10 @@ import com.andsi.airlyrics.core.model.SongIdentity
 import com.andsi.airlyrics.core.prefs.AppLanguage
 import com.andsi.airlyrics.core.model.LyricsSearchSource
 import com.andsi.airlyrics.core.model.LyricsSettings
+import java.util.concurrent.Callable
 import java.util.concurrent.CancellationException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -132,6 +135,9 @@ object LyricsRepository {
     }
 }
 
+private const val SOURCES_AT_ONCE = 3
+private typealias Question = (LyricsLookupCancellationToken?) -> Result<LyricsProviderResult?>
+
 internal val wordLookupStartBudget = 4.seconds
 internal val patientWordLookupBudget = 40.seconds
 
@@ -145,6 +151,8 @@ internal class LyricsRepositoryEngine(
     private val lookupLogger: LyricsLookupLogger = LyricsLookupLogger { _, _, _, _, _, _, _ -> },
     private val timeSource: TimeSource = TimeSource.Monotonic,
     private val patient: Boolean = false,
+    private val together: Int = SOURCES_AT_ONCE,
+    private val onUnanswered: () -> Unit = {},
 ) {
     fun lookupLyricsForPlayback(
         context: Context,
@@ -195,6 +203,11 @@ internal class LyricsRepositoryEngine(
                 ReadingAids(AppLanguage.code(context), options.acceptEnglishTranslation)
             } else null
 
+            if (aids != null && patient && settings.autoSearchOnline) {
+                val readable = mostReadable(sources, request, options.words, aids)
+                return@runCatching readable?.let(::commit)
+            }
+
             val cached = bestWordLyrics(wordSources, aids) { (_, source) ->
                 cancellationToken?.throwIfCancellationRequested()
                 cachedOnlineLyricsReader(onlineLyricsProviders.getValue(source), wordRequest)
@@ -228,6 +241,57 @@ internal class LyricsRepositoryEngine(
         }
     }
 
+    /**
+     * Asks every source, a few at a time, so that a slow one does not leave the last ones without their turn. It ends
+     * early only when there is nothing left to improve.
+     */
+    private fun mostReadable(
+        sources: List<LyricsSearchSource>,
+        request: LyricsLookupRequest,
+        wordSources: Set<LyricsSearchSource>,
+        aids: ReadingAids,
+    ): LyricsProviderResult? {
+        val combiner = LyricsCombiner(aids)
+        val found = mutableListOf<LyricsProviderResult>()
+        for (group in sources.withIndex().chunked(together)) {
+            val questions = group.map { (index, source) ->
+                question { token -> fetchProvider(source, index, sources.size, request.copy(wantWords = source in wordSources, cancellationToken = token)) }
+            }
+            found += askTogether(questions, request.cancellationToken)
+            val choice = combiner.best(found, onlyWords = true)
+            if (choice?.score == LyricsCombiner.PERFECT) return choice.lyrics
+        }
+        val best = combiner.best(found, onlyWords = true) ?: combiner.best(found, onlyWords = false) ?: return null
+        return withEnglish(best.lyrics, aids, sources, request.copy(wantWords = true))
+    }
+
+    /** What each one finds, in the same order. */
+    private fun askTogether(
+        questions: List<Question>,
+        token: LyricsLookupCancellationToken?,
+    ): List<LyricsProviderResult> {
+        val answers = if (questions.size == 1) {
+            listOf(questions.single()(token))
+        } else {
+            // Each one is cancelled on its own, since a source that ends would clear the cancellation of the others.
+            val children = questions.map { LyricsLookupCancellationToken(token?.requestKey.orEmpty(), token?.generation ?: 0L) }
+            val registration = token?.invokeOnCancellation { children.forEach { it.cancel() } }
+            try {
+                questions.zip(children)
+                    .map { (ask, child) -> askers.submit(Callable { runCatching { ask(child).getOrThrow() } }) }
+                    .map { it.get() }
+            } finally {
+                registration?.dispose()
+            }
+        }
+        token?.throwIfCancellationRequested()
+        if (answers.any { it.exceptionOrNull()?.mayPassSoon() == true }) onUnanswered()
+        return answers.mapNotNull { answer -> answer.getOrNull()?.takeIf { !it.isUntimed && it.hasUsableLyrics() } }
+    }
+
+    private fun Throwable.mayPassSoon(): Boolean = isLyricsNetworkFailure() ||
+        (this is LyricsLookupException && errorType in setOf(LyricsLookupErrorType.HttpError, LyricsLookupErrorType.RateLimited))
+
     /** Asks the sources that translate into one language at a time for the English one, if it is welcome and still missing. */
     private fun withEnglish(
         found: LyricsProviderResult,
@@ -236,11 +300,21 @@ internal class LyricsRepositoryEngine(
         request: LyricsLookupRequest,
     ): LyricsProviderResult {
         if (aids == null || !aids.wantsEnglish(found)) return found
-        val english = sources.withIndex().filter { (_, source) -> onlineLyricsProviders[source]?.translatesOnRequest == true }
-            .mapNotNull { (index, source) ->
-                fetchProvider(source, index, sources.size, request.copy(englishTranslation = true)).getOrNull()
-            }
+        val translators = sources.withIndex().filter { (_, source) -> onlineLyricsProviders[source]?.translatesOnRequest == true }
+        if (translators.isEmpty()) return found
+        val questions = translators.map { (index, source) ->
+            question { token -> fetchProvider(source, index, sources.size, request.copy(englishTranslation = true, cancellationToken = token)) }
+        }
+        val english = askTogether(questions, request.cancellationToken)
         return LyricsCombiner(aids).complete(found, english)
+    }
+
+    private companion object {
+        fun question(ask: Question): Question = ask
+
+        val askers: ExecutorService = Executors.newCachedThreadPool { task ->
+            Thread(task, "AirLyrics-Source").apply { isDaemon = true }
+        }
     }
 
     private fun lookupFallback(

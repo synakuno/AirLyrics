@@ -75,6 +75,7 @@
           "symbols": [
             "lyrics.LyricsLookupErrorType",
             "lyrics.LyricsLookupException",
+            "lyrics.LyricsSources",
             "lyrics.storage.LyricsStorage"
           ],
           "reason": "Format lyric error/source values and storage facade data types; other lyric implementations remain private to their consumers."

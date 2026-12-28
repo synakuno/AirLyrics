@@ -24,7 +24,7 @@ static MUSIXMATCH_CLIENT: OnceLock<Musixmatch> = OnceLock::new();
 static TRANSLATION_MATCH_SEPARATOR: OnceLock<Regex> = OnceLock::new();
 
 const MUSIXMATCH_LOOKUP_TIMEOUT: Duration = Duration::from_secs(15);
-const MUSIXMATCH_TRANSLATION_TIMEOUT: Duration = Duration::from_secs(5);
+const MUSIXMATCH_TRANSLATION_TIMEOUT: Duration = Duration::from_secs(10);
 const MUSIXMATCH_REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 const MUSIXMATCH_CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const MUSIXMATCH_CANCELLATION_POLL_INTERVAL: Duration = Duration::from_millis(50);

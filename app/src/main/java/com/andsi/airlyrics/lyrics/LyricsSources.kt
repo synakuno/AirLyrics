@@ -1,4 +1,4 @@
-package com.andsi.airlyrics.core.model
+package com.andsi.airlyrics.lyrics
 
 /**
  * Where each part of some lyrics comes from. When several sources are put together, this is saved in the place of the

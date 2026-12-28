@@ -1,6 +1,5 @@
 package com.andsi.airlyrics.lyrics
 
-import com.andsi.airlyrics.core.model.LyricsSources
 import com.andsi.airlyrics.lyrics.parser.LrcLine
 import java.text.Normalizer
 import java.util.Locale
