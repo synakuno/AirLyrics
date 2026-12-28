@@ -39,17 +39,25 @@ internal object WordTimingUpgrade {
         spotifyTrackId: String?,
         found: LyricsProviderResult,
     ) {
-        if (!settings.autoSearchOnline || !settings.autoSaveLocal || !found.canBeUpgraded()) return
+        if (!settings.autoSearchOnline || !settings.autoSaveLocal) return
+        if (found.manualLocal || found.selectedManually) {
+            LyricsSearchReport.last = LyricsSearchReport(song, isProtected = true)
+        }
+        if (!found.canBeUpgraded()) return
         val options = settings.effectiveSearchOptions
         val aids = if (options.preferReadingAids) ReadingAids(AppLanguage.code(context), options.acceptEnglishTranslation) else null
         val shown = if (aids == null) found else found.withStoredSource(context, song)
         val lacksWords = settings.wordByWordLyricsEnabled && shown.precision == LyricsPrecision.LINE
-        if (!lacksWords && (aids == null || aids.score(shown) == ReadingAids.BEST)) return
+        if (!lacksWords && (aids == null || aids.rank(shown) == ReadingAids.TOP)) return
         val key = attemptKey(song, settings.lyricsSearchSources, aids)
         if (!isDue(context, key)) return
         worker.execute {
-            val isAnswered = runCatching { upgrade(context, providers, settings, song, spotifyTrackId, shown, aids) }.getOrDefault(false)
-            if (isAnswered) remember(context, key, RETRY_AFTER_MS)
+            val isAnswered = runCatching { upgrade(context, providers, settings, song, spotifyTrackId, shown, aids) }
+            when {
+                // The user opened the search for this song meanwhile, so it was not really tried.
+                isAnswered.exceptionOrNull() is CancellationException -> remember(context, key, 0L)
+                isAnswered.getOrDefault(false) -> remember(context, key, RETRY_AFTER_MS)
+            }
         }
     }
 
@@ -66,13 +74,14 @@ internal object WordTimingUpgrade {
     internal fun LyricsProviderResult.improves(shown: LyricsProviderResult, aids: ReadingAids?): Boolean {
         val gainsWords = precision == LyricsPrecision.WORD && shown.precision == LyricsPrecision.LINE
         if (aids == null) return gainsWords
-        val gain = aids.score(this) - aids.score(shown)
         val losesWords = precision != LyricsPrecision.WORD && shown.precision == LyricsPrecision.WORD
-        return !isUntimed && !losesWords && (gain > 0 || (gain == 0 && gainsWords))
+        if (isUntimed || losesWords) return false
+        val gain = aids.rank(this) - aids.rank(shown)
+        return if (gainsWords) wordByWordLines.haveVoices || aids.score(this) >= aids.score(shown) else gain > 0
     }
 
     private fun attemptKey(song: SongIdentity, sources: List<LyricsSearchSource>, aids: ReadingAids?): String =
-        song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|") + aids?.let { "|${it.key}+4" }.orEmpty()
+        song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|") + aids?.let { "|${it.key}+5" }.orEmpty()
 
     /** True if the song has not been tried lately. Until all the sources answer, it counts as tried only for a while. */
     private fun isDue(context: Context, key: String): Boolean {
@@ -111,15 +120,22 @@ internal object WordTimingUpgrade {
                 settingsReader = { settings },
                 wordByWordLyricsReader = { _, _, _, _, _ -> emptyList() },
                 commitOnlineResult = { _, result ->
-                    if (result.improves(shown, aids)) committer.commitUpgrade(lease, song, result)
+                    if (result.improves(shown, aids)) {
+                        committer.commitUpgrade(lease, song, result)
+                        LyricsSearchReport.last = LyricsSearchReport.last?.takeIf { it.song == song }?.copy(isSaved = true)
+                    }
                     result
                 },
                 lookupLogger = AndroidLyricsLookupLogger,
                 patient = true,
                 onUnanswered = { isAnswered = false },
+                onReport = { LyricsSearchReport.last = it },
             ).lookupLyricsForPlayback(
                 context, song.title, song.artist, song.album, song.durationMs, token, spotifyTrackId,
-            ).onFailure { isAnswered = isAnswered && !it.isLyricsNetworkFailure() && it !is CancellationException }
+            ).onFailure {
+                if (it is CancellationException) throw it
+                isAnswered = isAnswered && !it.isLyricsNetworkFailure()
+            }
         }
         return isAnswered
     }

@@ -49,6 +49,11 @@
     <string name="provider_automatic">Automatic</string>
     <string name="ui_accept_english_translation">If there is none in my language, use English</string>
     <string name="ui_recommended_source_order">Use the recommended order</string>
+    <string name="ui_last_search">Latest search</string>
+    <string name="ui_last_search_none">Nothing has been looked for yet. Play a song with the option to prefer romaji and a translation turned on, and wait half a minute.</string>
+    <string name="ui_last_search_protected">You chose, imported or edited the lyrics of this song, so they are not replaced.</string>
+    <string name="ui_source_no_lyrics">no lyrics</string>
+    <string name="ui_last_search_kept">What the song already had was as good or better.</string>
     <string name="ui_available">Available</string>
     <string name="ui_available_local_word_by_word_lyrics">Available · local word-by-word lyrics</string>
     <string name="ui_back_to_edit">Back to edit</string>

@@ -52,7 +52,9 @@ internal class LrcRedProvider(
             optString("title"), optString("artist"), optString("album"),
             (optDouble("duration", 0.0) * 1_000).toLong().coerceAtLeast(0L),
         )
-        val score = SongMatch.score(song, listOf(found.title), listOf(found.artist), listOf(found.album)) ?: return null
+        val score = SongMatch.score(song, listOf(found.title), listOf(found.artist), listOf(found.album))
+            ?: SongMatch.scoreBySound(song, listOf(found.title), listOf(found.artist))
+            ?: return null
         // Timing made by a model gives way to timing made by people.
         return Match(isrc, found, if (optBoolean("byModel")) score - MODEL_PENALTY else score)
     }

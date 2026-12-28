@@ -1,14 +1,40 @@
-v2.3.0 - 2026-12-28
+v2.5.0 - 2026-12-28
 
 Añadido
-- Tres fuentes de letras más: lrc.red, Better Lyrics y LiriQo. Empiezan apagadas y se activan en las fuentes de letras.
-- Opción para preferir letras con romaji y traducción al idioma de la app, en la estrategia de búsqueda. Si ninguna fuente lo tiene todo, se junta la letra de una con el romaji y la traducción de otras. Un segundo interruptor acepta la traducción al inglés cuando ninguna tiene la tuya.
+- Entre las letras palabra a palabra, van primero las que distinguen las voces: cantantes, estribillos y coros. Después se les suma el romaji y la traducción de otras fuentes.
 - Las canciones japonesas sin romaji en ninguna fuente reciben uno escrito en el móvil, como última opción.
+- Última búsqueda, en la estrategia de búsqueda, cuenta qué ha respondido cada fuente para la canción.
+
+Mejorado
+- Las canciones se encuentran por cómo suena su nombre: «Seishun Complex» y «青春コンプレックス» son la misma en todas las fuentes.
+- Se pregunta a todas las fuentes, unas pocas a la vez, y las que fallan tienen pronto otra oportunidad.
+- Si una fuente conoce la canción por otro nombre, también se busca con él en las demás.
+- Musixmatch busca la edición que tiene palabra a palabra antes de conformarse con líneas enteras.
+- Los versos que dos fuentes cortan en sitios distintos se emparejan con su traducción.
+
+Arreglado
+- Los estribillos repetidos conservan la traducción de Musixmatch siempre, y no solo la primera vez.
+- Las últimas fuentes de la lista podían quedarse sin preguntar.
+
+
+v2.4.0 - 2026-12-28
+
+Añadido
+- Opción para preferir letras con romaji y traducción al idioma de la app, en la estrategia de búsqueda. Si ninguna fuente lo tiene todo, se junta la letra de una con el romaji y la traducción de otras.
+- Un segundo interruptor acepta la traducción al inglés cuando ninguna fuente tiene la tuya.
 - Las letras locales recientes dicen de qué fuente sale la letra, el romaji y la traducción.
 
 Mejorado
 - Apple Music trae la traducción al idioma de la app, con romaji y voces separadas.
-- Las fuentes de letras tienen un orden recomendado. Quien las ordenó a mano conserva el suyo.
+
+
+v2.3.0 - 2026-12-28
+
+Añadido
+- Tres fuentes de letras más: lrc.red, Better Lyrics y LiriQo. Empiezan apagadas y se activan en las fuentes de letras.
+
+Mejorado
+- Las fuentes de letras tienen un orden recomendado. Quien las ordenó a mano conserva el suyo, y un botón recupera el recomendado.
 
 Arreglado
 - El inicio de sesión de Apple Music se abre en el idioma de la app y ya no en chino.

@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.andsi.airlyrics.R
 import com.andsi.airlyrics.lyrics.LyricsLookupErrorType
 import com.andsi.airlyrics.lyrics.LyricsLookupException
+import com.andsi.airlyrics.lyrics.LyricsSearchReport
 import com.andsi.airlyrics.lyrics.LyricsSources
 import com.andsi.airlyrics.lyrics.storage.LyricsStorage
 import java.text.SimpleDateFormat
@@ -114,4 +115,27 @@ internal fun Context.localizedLyricsLookupMessage(error: LyricsLookupException):
         LyricsLookupErrorType.Unknown -> R.string.lyrics_lookup_failed
     }
     return getString(messageRes, providerName)
+}
+
+/** What each source answered the last time that better lyrics were looked for. */
+internal fun Context.localizedLastSearch(): String {
+    val report = LyricsSearchReport.last ?: return getString(R.string.ui_last_search_none)
+    val song = listOf(report.song.title, report.song.artist).filter { it.isNotBlank() }.joinToString(" · ")
+    if (report.isProtected) return "$song\n\n${getString(R.string.ui_last_search_protected)}"
+    val answers = report.answers.joinToString("\n") { answer ->
+        val error = answer.error
+        val found = when {
+            error != null && error.errorType != LyricsLookupErrorType.NotFound -> localizedLyricsLookupMessage(error)
+            !answer.hasLyrics -> getString(R.string.ui_source_no_lyrics)
+            else -> listOfNotNull(
+                if (answer.hasWords) R.string.ui_word_by_word else R.string.ui_plain,
+                R.string.ui_separate_voices.takeIf { answer.hasVoices },
+                R.string.ui_card_romaji.takeIf { answer.hasRomaji },
+                R.string.ui_card_translation.takeIf { answer.hasTranslation },
+            ).joinToString(" · ") { getString(it) }
+        }
+        "${localizedLyricsProviderName(answer.source.key)}: $found"
+    }
+    val chosen = report.chosen?.let { if (report.isSaved) localizedLyricsProviderName(it) else getString(R.string.ui_last_search_kept) }
+    return listOfNotNull(song, answers, chosen?.let { "→ $it" }).joinToString("\n\n")
 }

@@ -1035,6 +1035,52 @@ class LyricsRepositoryEngineTest {
         }
     }
 
+    @Test
+    fun theOtherNameOfTheSongAndASecondChanceReachTheSourcesThatDidNotAnswer() {
+        context.getSharedPreferences(AppLanguage.PREFS, Context.MODE_PRIVATE).edit().putString(AppLanguage.KEY_MODE, "es").commit()
+        val japanese = "\u541b\u306e\u540d\u524d"
+        fun words(voice: String) = listOf("v1", voice).mapIndexed { index, id ->
+            val start = index * 1_000L + 1_000L
+            WordByWordLine(
+                start, start + 900, japanese, listOf(WordByWordSegment(japanese, start, start + 900)),
+                romanizedText = "kimi no namae", voice = LyricVoice(id),
+            )
+        }
+        val lrc = "[00:01.00]$japanese\n[00:02.00]$japanese"
+        val named = result("musixmatch", lrc).copy(matchedTitle = "\u9752\u6625", matchedArtist = "\u7d50\u675f", matchedDurationMs = 181_000L)
+        val voices = result("amll", lrc).copy(wordByWordLines = words("v2"))
+        val translated = result("lrclib", "[00:01.00]$japanese / digo tu nombre y te vi\n[00:02.00]$japanese / digo tu nombre y te vi")
+        val names = mutableListOf<String>()
+        var tries = 0
+        var unanswered = 0
+        var report: LyricsSearchReport? = null
+        val best = engine(
+            onlineProviders = mapOf(
+                LyricsSearchSource.AMLL to FakePlainLyricsProvider("amll") {
+                    names += it.title
+                    Result.success(voices.takeIf { _ -> it.title == "\u9752\u6625" })
+                },
+                LyricsSearchSource.LRCLIB to FakePlainLyricsProvider("lrclib") {
+                    if (tries++ == 0) Result.failure(java.net.SocketTimeoutException()) else Result.success(translated)
+                },
+                LyricsSearchSource.MUSIXMATCH to FakePlainLyricsProvider("musixmatch", Result.success(named)),
+            ),
+            settings = settings(
+                lyricsSearchSources = listOf(LyricsSearchSource.AMLL, LyricsSearchSource.LRCLIB, LyricsSearchSource.MUSIXMATCH),
+                wordByWordLyricsEnabled = true,
+            ).copy(searchOptions = LyricsSearchOptions(preferReadingAids = true)),
+            patient = true,
+            onUnanswered = { unanswered++ },
+            onReport = { report = it },
+        ).lookupLyricsForPlayback(context, "Seishun", "Kessoku", durationMs = 180_000L).getOrThrow()
+
+        assertEquals(listOf("Seishun", "\u9752\u6625"), names)
+        assertEquals("amll+romaji:amll+translation:lrclib", best?.providerId)
+        assertEquals(0, unanswered)
+        assertEquals(listOf(true, false, false), report?.answers?.map { it.hasWords })
+        assertEquals(best?.providerId, report?.chosen)
+    }
+
     private fun spicyResult() = result("spicy", "[00:01.00]word").copy(
         wordByWordLines = listOf(WordByWordLine(1000, 2000, "word", listOf(WordByWordSegment("word", 1000, 2000)))),
         access = LyricsAccess(1, Long.MAX_VALUE, "key", com.andsi.airlyrics.core.model.LyricsAttribution("Spicy Lyrics", emptyList())),
@@ -1053,6 +1099,7 @@ class LyricsRepositoryEngineTest {
         timeSource: TimeSource = TimeSource.Monotonic,
         patient: Boolean = false,
         together: Int = 1,
+        onReport: (LyricsSearchReport) -> Unit = {},
         onUnanswered: () -> Unit = {},
     ): LyricsRepositoryEngine {
         return LyricsRepositoryEngine(
@@ -1067,6 +1114,7 @@ class LyricsRepositoryEngineTest {
             patient = patient,
             together = together,
             onUnanswered = onUnanswered,
+            onReport = onReport,
         )
     }
 

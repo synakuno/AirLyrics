@@ -75,6 +75,7 @@
           "symbols": [
             "lyrics.LyricsLookupErrorType",
             "lyrics.LyricsLookupException",
+            "lyrics.LyricsSearchReport",
             "lyrics.LyricsSources",
             "lyrics.storage.LyricsStorage"
           ],

@@ -29,6 +29,7 @@ object MusixmatchLyricsProvider : LyricsProvider {
     override val id: String = "musixmatch"
     override val name: String = "Musixmatch"
     override val supportsWordTiming = true
+    private const val TRANSLATION_UNAVAILABLE = "TranslationUnavailable"
     override val translatesOnRequest = true
 
     override fun fetch(request: LyricsLookupRequest): Result<LyricsProviderResult?> {
@@ -193,6 +194,7 @@ object MusixmatchLyricsProvider : LyricsProvider {
                 matchedArtist = it.artist,
                 matchedAlbum = it.album,
                 matchedDurationMs = it.durationMs,
+                translationPending = it.errorType == TRANSLATION_UNAVAILABLE,
             )
         }
     }

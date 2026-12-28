@@ -116,4 +116,15 @@ class WebLyricsProvidersTest {
         now += 30_000L
         assertEquals("ok", client.get("https://example.com/a", null))
     }
+
+    @Test
+    fun namesThatSoundLikeTheSameAreTheSameSong() {
+        val wanted = SongIdentity("seisyun complex", "kessoku band", "", 203_000L)
+        val sounds = mapOf("seisyun complex" to "\u9752\u6625", "kessoku band" to "\u7d50\u675f")
+        fun score(title: String, artist: String) =
+            SongMatch.scoreBySound(wanted, listOf(title), listOf(artist)) { left, right -> sounds[left] == right }
+        assertTrue(requireNotNull(score("\u9752\u6625 (TV size)", "\u7d50\u675f")) > 0)
+        assertNull(score("\u9752\u6625", "\u5225"))
+        assertNull(score("\u5225", "\u7d50\u675f"))
+    }
 }

@@ -16,6 +16,8 @@ data class LyricsProviderResult(
     val pendingSpicyLyrics: PendingSpicyLyrics? = null,
     val untimedLyrics: UntimedLyrics? = null,
     val unisonOrigin: UnisonLyricsOrigin? = null,
+    /** The source has the lyrics but did not manage to answer about their translation. */
+    val translationPending: Boolean = false,
 ) {
     init {
         require(untimedLyrics == null || (lineLrc.isEmpty() && translatedLrc.isNullOrEmpty() && wordByWordLines.isEmpty())) {

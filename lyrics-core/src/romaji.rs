@@ -3,6 +3,8 @@
 
 use flate2::read::ZlibDecoder;
 use std::io::Read;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 static DICTIONARY: &[u8] = include_bytes!("../assets/japanese.dic");
 
@@ -179,6 +181,7 @@ fn is_foreign(letter: char) -> bool {
         && (letter.is_alphanumeric() || matches!(letter, '\'' | '’' | '-'))
 }
 
+const KEEP_FOR: Duration = Duration::from_secs(60);
 const LONGEST_WORD: usize = 16;
 
 /// The words of a stretch without spaces, with what is known of each.
@@ -553,6 +556,30 @@ fn romanize_line(dictionary: &Dictionary, line: &str) -> String {
     result.trim().to_owned()
 }
 
+/// The dictionary takes some 12 MB, so it is only kept while songs are being looked for.
+fn shared() -> Option<Arc<Dictionary>> {
+    static KEPT: Mutex<Option<(Arc<Dictionary>, Instant)>> = Mutex::new(None);
+    let mut kept = KEPT.lock().ok()?;
+    if let Some((dictionary, used)) = kept.as_mut() {
+        *used = Instant::now();
+        return Some(dictionary.clone());
+    }
+    let dictionary = Arc::new(Dictionary::load()?);
+    *kept = Some((dictionary.clone(), Instant::now()));
+    std::thread::spawn(|| loop {
+        std::thread::sleep(KEEP_FOR);
+        let Ok(mut kept) = KEPT.lock() else { return };
+        if kept
+            .as_ref()
+            .is_none_or(|(_, used)| used.elapsed() >= KEEP_FOR)
+        {
+            *kept = None;
+            return;
+        }
+    });
+    Some(dictionary)
+}
+
 /// One line of romaji for each line. Those without Japanese come back empty.
 pub(crate) fn romanize(lines: &[&str]) -> Vec<String> {
     use unicode_normalization::UnicodeNormalization;
@@ -563,7 +590,7 @@ pub(crate) fn romanize(lines: &[&str]) -> Vec<String> {
     if !lines.iter().any(|line| is_japanese(line)) {
         return vec![String::new(); lines.len()];
     }
-    let Some(dictionary) = Dictionary::load() else {
+    let Some(dictionary) = shared() else {
         return vec![String::new(); lines.len()];
     };
     lines

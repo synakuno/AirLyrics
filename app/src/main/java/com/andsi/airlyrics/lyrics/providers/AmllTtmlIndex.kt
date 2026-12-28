@@ -13,8 +13,11 @@ internal class AmllTtmlIndex(private val entries: List<Entry>) {
     /** Best first. Songs need the title and also the artist or the album, since the title alone is often shared. */
     fun search(song: SongIdentity): List<Match> {
         if (song.title.isBlank()) return emptyList()
-        return entries.mapNotNull { entry ->
+        val written = entries.mapNotNull { entry ->
             SongMatch.score(song, entry.titles, entry.artists, entry.albums)?.let { Match(entry, it) }
+        }
+        return written.ifEmpty {
+            entries.mapNotNull { entry -> SongMatch.scoreBySound(song, entry.titles, entry.artists)?.let { Match(entry, it) } }
             // File names start with the date, so among equals the newest correction wins.
         }.sortedWith(compareByDescending<Match> { it.score }.thenByDescending { it.entry.file })
     }

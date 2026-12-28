@@ -11,19 +11,15 @@ import kotlin.math.abs
  * with another timing also helps, and one that says something else is left out.
  */
 internal class LyricsCombiner(private val aids: ReadingAids) {
-    class Choice(val lyrics: LyricsProviderResult, val score: Int)
-
-    /** The most readable version that can be made. In a tie the first one found wins. Null if there is none to start from. */
-    fun best(found: List<LyricsProviderResult>, onlyWords: Boolean): Choice? {
-        val bases = found.filter { !onlyWords || it.precision == LyricsPrecision.WORD }
-        fun choice(lyrics: LyricsProviderResult): Choice {
-            val isComplete = !onlyWords || lyrics.wordByWordLines.none { it.isLineOnly && !it.isBackground }
-            return Choice(lyrics, aids.score(lyrics) * 2 + if (isComplete) 1 else 0)
-        }
-        // One that has everything on its own needs no help.
-        bases.map(::choice).firstOrNull { it.score == PERFECT }?.let { return it }
-        return bases.map { choice(complete(it, found)) }.maxByOrNull { it.score }
-    }
+    /**
+     * The best version that can be made, by [ReadingAids.rank]. In a tie, one that has everything on its own goes first,
+     * and then the first one found. Null if there is none to start from.
+     */
+    fun best(found: List<LyricsProviderResult>, onlyWords: Boolean): LyricsProviderResult? = found
+        .filter { !onlyWords || it.precision == LyricsPrecision.WORD }
+        .map { base -> if (aids.score(base) == ReadingAids.BEST) base else complete(base, found) }
+        .sortedByDescending { LyricsSources.decode(it.providerId).isCombined.not() }
+        .maxByOrNull(aids::rank)
 
     /** [base] with the romaji and the translation it lacks, as far as the [others] have them. */
     fun complete(base: LyricsProviderResult, others: List<LyricsProviderResult>): LyricsProviderResult {
@@ -85,6 +81,7 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
         val known = Lines(
             lender.lyricLines().map { Line(it.timeMs, it.text, it.translation.orEmpty()) } +
                 backing.map { Line(it.startMs, it.text, it.translatedText) },
+            sharesLongLines = true,
         )
         val pairing = known.pair(lines.map { Line(it.timeMs, it.text) }) ?: return null
         return base.copy(
@@ -126,7 +123,7 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
     }
 
     /** The lines of a lender with what they carry, which can be nothing. */
-    private class Lines(lines: List<Line>) {
+    private class Lines(lines: List<Line>, private val sharesLongLines: Boolean = false) {
         private val lines = lines.filter { it.key.isNotEmpty() }
         private val byText = this.lines.groupBy { it.key }
         private val byLead = this.lines.groupBy { it.leadKey }
@@ -136,13 +133,28 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
             val asked = wanted.filter { it.key.isNotEmpty() }
             if (asked.isEmpty() || lines.none { it.value.isNotBlank() }) return null
             val shifts = asked.mapNotNull { line -> byText[line.key]?.singleOrNull()?.let { it.timeMs - line.timeMs } }.sorted()
-            val pairing = Pairing(shifts.getOrNull(shifts.size / 2))
+            val pairing = Pairing(shifts.getOrNull(shifts.size / 2), if (sharesLongLines) piecesOf(asked) else emptyMap())
             val answers = asked.map(pairing::find)
             val isSameSong = answers.count { it != null } * 5 >= asked.size * 4
             return pairing.takeIf { isSameSong && answers.count { !it.isNullOrBlank() } * 2 >= asked.size }
         }
 
-        inner class Pairing(private val shiftMs: Long?) {
+        /** A line that the lender has whole and here is cut in two or three: each part takes what the whole one carries. */
+        private fun piecesOf(asked: List<Line>): Map<String, Line> {
+            val whole = byText - asked.mapTo(mutableSetOf()) { it.key }
+            val pieces = mutableMapOf<String, Line>()
+            for (start in asked.indices) {
+                if (asked[start].key in byText) continue
+                for (size in 2..MAX_PIECES) {
+                    val part = asked.drop(start).take(size).takeIf { it.size == size } ?: break
+                    val line = whole[part.joinToString("") { it.key }]?.first() ?: continue
+                    part.forEach { pieces.putIfAbsent(it.key, line) }
+                }
+            }
+            return pieces
+        }
+
+        inner class Pairing(private val shiftMs: Long?, private val pieces: Map<String, Line>) {
             fun valueFor(line: Line): String? = find(line)?.takeIf { it.isNotBlank() }
 
             /** Null if the line is not here, and empty if it is but carries nothing. */
@@ -150,7 +162,7 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
                 if (line.key.isEmpty()) return null
                 byText[line.key]?.let { return nearest(it, line).value.trim() }
                 byLead[line.leadKey]?.let { return nearest(it, line).leadValue.trim() }
-                return joined(line) ?: similar(line)
+                return joined(line) ?: pieces[line.key]?.value?.trim() ?: similar(line)
             }
 
             private fun nearest(same: List<Line>, line: Line): Line =
@@ -188,7 +200,6 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
     }
 
     companion object {
-        const val PERFECT = ReadingAids.BEST * 2 + 1
         private const val MAX_PIECES = 3
         private val parentheses = Regex("""\([^)]*\)""")
         private val spaces = Regex("""\s+""")

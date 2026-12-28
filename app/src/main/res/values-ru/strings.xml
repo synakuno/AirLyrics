@@ -50,6 +50,11 @@
     <string name="provider_automatic">Автоматически</string>
     <string name="ui_accept_english_translation">Если перевода на мой язык нет, использовать английский</string>
     <string name="ui_recommended_source_order">Использовать рекомендуемый порядок</string>
+    <string name="ui_last_search">Последний поиск</string>
+    <string name="ui_last_search_none">Пока ничего не искали. Включите предпочтение ромадзи и перевода, запустите песню и подождите полминуты.</string>
+    <string name="ui_last_search_protected">Текст этой песни выбран, импортирован или изменён вами, поэтому он не заменяется.</string>
+    <string name="ui_source_no_lyrics">нет текста</string>
+    <string name="ui_last_search_kept">То, что уже было у песни, не хуже или лучше.</string>
     <string name="ui_available">Доступно</string>
     <string name="ui_available_local_word_by_word_lyrics">Доступно · локальный пословный текст</string>
     <string name="ui_back_to_edit">Вернуться к правке</string>

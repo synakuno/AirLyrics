@@ -13,6 +13,10 @@ data class WordByWordLine(
     val voice: LyricVoice? = null,
 )
 
+/** True if the lyrics say who sings each line, or which are the backing voices. */
+internal val List<WordByWordLine>.haveVoices: Boolean
+    get() = any { it.isBackground || it.voice?.isGroup == true } || mapNotNullTo(mutableSetOf()) { it.voice?.id }.size > 1
+
 /** Who sings a line. The name can be empty when the file does not give one. */
 data class LyricVoice(
     val id: String,

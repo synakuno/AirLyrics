@@ -511,6 +511,16 @@ pub(crate) fn text_similarity(left: &str, right: &str) -> f64 {
     char_score.max(token_score)
 }
 
+/// By the letters and, if they say little, by the sound: catalogues romanize Japanese names in their own way.
+fn name_similarity(left: &str, right: &str) -> f64 {
+    let written = text_similarity(left, right);
+    if written >= 0.85 {
+        written
+    } else {
+        written.max(crate::phonetic::similarity(left, right))
+    }
+}
+
 fn title_similarity(query_title: &str, candidate_title: &str) -> f64 {
     let query_titles = title_variants(query_title);
     let candidate_titles = title_variants(candidate_title);
@@ -519,7 +529,7 @@ fn title_similarity(query_title: &str, candidate_title: &str) -> f64 {
         .flat_map(|left| {
             candidate_titles
                 .iter()
-                .map(move |right| text_similarity(left, right))
+                .map(move |right| name_similarity(left, right))
         })
         .fold(0.0, f64::max)
 }
@@ -531,7 +541,7 @@ fn compare_artists(left: &str, right: &str) -> Option<f64> {
         .flat_map(|left| {
             right
                 .split([';', ',', '、', '，'])
-                .map(move |right| text_similarity(left, right))
+                .map(move |right| name_similarity(left.trim(), right.trim()))
         })
         .fold(full, f64::max);
     // A catalogue-learned romanization of the same performer is a known identity, not a text

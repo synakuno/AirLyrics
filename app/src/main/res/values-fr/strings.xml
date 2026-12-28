@@ -50,6 +50,11 @@
     <string name="provider_automatic">Automatique</string>
     <string name="ui_accept_english_translation">À défaut, utiliser la traduction en anglais</string>
     <string name="ui_recommended_source_order">Utiliser l’ordre recommandé</string>
+    <string name="ui_last_search">Dernière recherche</string>
+    <string name="ui_last_search_none">Rien n’a encore été cherché. Lancez un titre avec la préférence pour le romaji et la traduction activée et attendez une demi-minute.</string>
+    <string name="ui_last_search_protected">Vous avez choisi, importé ou modifié les paroles de ce titre, elles ne sont donc pas remplacées.</string>
+    <string name="ui_source_no_lyrics">pas de paroles</string>
+    <string name="ui_last_search_kept">Ce que le titre avait déjà était aussi bien ou mieux.</string>
     <string name="ui_available">Disponible</string>
     <string name="ui_available_local_word_by_word_lyrics">Disponible · paroles locales mot à mot</string>
     <string name="ui_back_to_edit">Revenir à l’édition</string>

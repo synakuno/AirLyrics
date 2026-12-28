@@ -56,14 +56,14 @@ class LyricsCombinerTest {
     fun wordsRomajiAndTranslationComeFromThreeSources() {
         val timed = lyrics("apple")
         val found = listOf(timed, lyrics("amll", romaji = romaji, shiftMs = 700L), lyrics("musixmatch", translations = spanish, words = false))
-        val choice = requireNotNull(combiner.best(found, onlyWords = true))
-        assertEquals(LyricsCombiner.PERFECT, choice.score)
-        assertEquals("apple+romaji:amll+translation:musixmatch", choice.lyrics.providerId)
-        assertEquals("The timing is not touched", timed.wordByWordLines.map { it.segments }, choice.lyrics.wordByWordLines.map { it.segments })
-        assertEquals(romaji, choice.lyrics.wordByWordLines.map { it.romanizedText })
-        assertEquals(spanish, choice.lyrics.translations())
+        val best = requireNotNull(combiner.best(found, onlyWords = true))
+        assertEquals(ReadingAids.BEST, aids.score(best))
+        assertEquals("apple+romaji:amll+translation:musixmatch", best.providerId)
+        assertEquals("The timing is not touched", timed.wordByWordLines.map { it.segments }, best.wordByWordLines.map { it.segments })
+        assertEquals(romaji, best.wordByWordLines.map { it.romanizedText })
+        assertEquals(spanish, best.translations())
 
-        val card = LyricsCardTimeline.of(LrcParser.parse(choice.lyrics.lineLrc), choice.lyrics.wordByWordLines)
+        val card = LyricsCardTimeline.of(LrcParser.parse(best.lineLrc), best.wordByWordLines)
         val line = requireNotNull(card.at(14_500L).main)
         assertEquals(romaji[1] to spanish[1], line.romaji to line.translation)
     }
@@ -71,7 +71,7 @@ class LyricsCombinerTest {
     @Test
     fun aSourceWithEverythingIsLeftAsItIs() {
         val whole = lyrics("apple", romaji = romaji, translations = spanish)
-        assertSame(whole, requireNotNull(combiner.best(listOf(whole, lyrics("amll")), onlyWords = true)).lyrics)
+        assertSame(whole, combiner.best(listOf(whole, lyrics("amll")), onlyWords = true))
     }
 
     @Test
@@ -122,7 +122,7 @@ class LyricsCombinerTest {
             .copy(access = LyricsAccess(1, Long.MAX_VALUE, "key", LyricsAttribution("Spicy Lyrics", emptyList())))
         assertSame(base, combiner.complete(base, listOf(lent)))
         assertNull(combiner.best(listOf(lyrics("lrclib", words = false)), onlyWords = true))
-        assertTrue(requireNotNull(combiner.best(listOf(lyrics("lrclib", words = false)), onlyWords = false)).score > 0)
+        assertEquals("lrclib", combiner.best(listOf(lyrics("lrclib", words = false)), onlyWords = false)?.providerId)
     }
 
     private val realApple: LyricsProviderResult by lazy {
@@ -214,5 +214,31 @@ class LyricsCombinerTest {
         val own = combiner.complete(lyrics("amll", romaji = romaji), listOf(lyrics("musixmatch", translations = spanish)))
         assertEquals("What a source already had is also said", "amll+romaji:amll+translation:musixmatch", own.providerId)
         assertEquals(LyricsSources("amll", "amll", "musixmatch"), LyricsSources.decode(own.providerId))
+    }
+
+    @Test
+    fun voicesGoFirstAndThenTakeWhatTheOthersHave() {
+        val whole = lyrics("musixmatch", romaji = romaji, translations = spanish)
+        val voices = lyrics("amll").let { result ->
+            result.copy(wordByWordLines = result.wordByWordLines.mapIndexed { index, line -> line.copy(voice = LyricVoice("v${index % 2 + 1}")) })
+        }
+        val best = requireNotNull(combiner.best(listOf(whole, voices), onlyWords = true))
+        assertEquals("amll+romaji:musixmatch+translation:musixmatch", best.providerId)
+        assertEquals(listOf("v1", "v2", "v1", "v2"), best.wordByWordLines.map { it.voice?.id })
+        assertEquals(spanish, best.translations())
+        assertEquals(ReadingAids.TOP, aids.rank(best))
+
+        val solo = lyrics("apple").let { it.copy(wordByWordLines = it.wordByWordLines.map { line -> line.copy(voice = LyricVoice("v1")) }) }
+        assertEquals("One singer is not several voices", "musixmatch", combiner.best(listOf(solo, whole), onlyWords = true)?.providerId)
+    }
+
+    @Test
+    fun aLineCutInTwoTakesTheTranslationOfTheWholeOne() {
+        val whole = lyrics("musixmatch", texts = listOf(song[0] + song[1], song[2]), translations = listOf("digo tu nombre y te vi en un sue\u00f1o", spanish[2]))
+        val combined = combiner.complete(lyrics("apple", texts = song.take(3)), listOf(whole))
+        assertEquals(
+            listOf("digo tu nombre y te vi en un sue\u00f1o", "digo tu nombre y te vi en un sue\u00f1o", spanish[2]),
+            combined.translations(),
+        )
     }
 }

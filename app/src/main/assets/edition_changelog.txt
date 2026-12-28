@@ -1,14 +1,40 @@
-v2.3.0 - 2026-12-28
+v2.5.0 - 2026-12-28
 
 Added
-- Three more lyrics sources: lrc.red, Better Lyrics, and LiriQo. They start off and are turned on in the lyrics sources.
-- An option to prefer lyrics with romaji and a translation into the language of the app, in the search strategy. If no source has everything, the words of one are put together with the romaji and the translation of others. A second switch accepts the English translation when no source has yours.
+- Among lyrics timed word by word, those that tell the voices apart go first: singers, choruses, and backing voices. The romaji and the translation of other sources are then added to them.
 - Japanese songs without romaji in any source get one written on the phone, as a last resort.
+- Latest search, in the search strategy, tells what each source answered for the song.
+
+Improved
+- Songs are found by how their name sounds, so "Seishun Complex" and "青春コンプレックス" are the same one in every source.
+- Every source is asked, a few at a time, and those that fail get another chance soon.
+- If a source knows the song by another name, the others are asked for it too.
+- Musixmatch looks for the release that is timed word by word before settling for whole lines.
+- Lines that two sources cut in different places are paired with their translation.
+
+Fixed
+- Choruses that are repeated keep the Musixmatch translation every time and not only the first.
+- The last sources of the list could be left without being asked.
+
+
+v2.4.0 - 2026-12-28
+
+Added
+- An option to prefer lyrics with romaji and a translation into the language of the app, in the search strategy. If no source has everything, the words of one are put together with the romaji and the translation of others.
+- A second switch accepts the English translation when no source has yours.
 - Recent local lyrics say which source gave the lyrics, the romaji, and the translation.
 
 Improved
 - Apple Music brings the translation into the language of the app, with romaji and separate voices.
-- The lyrics sources have a recommended order. Whoever arranged them by hand keeps theirs.
+
+
+v2.3.0 - 2026-12-28
+
+Added
+- Three more lyrics sources: lrc.red, Better Lyrics, and LiriQo. They start off and are turned on in the lyrics sources.
+
+Improved
+- The lyrics sources have a recommended order. Whoever arranged them by hand keeps theirs, and a button brings the recommended one back.
 
 Fixed
 - The Apple Music sign-in page opens in the language of the app and no longer in Chinese.

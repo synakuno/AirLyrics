@@ -16,6 +16,17 @@ internal class ReadingAids(val language: String, val acceptsEnglish: Boolean = f
         return romajiScore(result, lines.map { it.text }) + translationScore(lines)
     }
 
+    /**
+     * Which of several versions to prefer. Among those timed word by word, first the ones that tell the voices apart,
+     * since nobody else can lend them; then those that are easier to follow; and then those without gaps.
+     */
+    fun rank(result: LyricsProviderResult): Int {
+        val isWord = result.precision == LyricsPrecision.WORD
+        val voices = if (isWord && result.wordByWordLines.haveVoices) VOICES else 0
+        val complete = if (!isWord || result.wordByWordLines.none { it.isLineOnly && !it.isBackground }) 1 else 0
+        return voices + score(result) * 2 + complete
+    }
+
     fun lacksRomaji(result: LyricsProviderResult): Boolean {
         val texts = result.lyricLines().map { it.text }
         return texts.isNotEmpty() && !LanguageGuess.isIn(texts, language) && romajiScore(result, texts) == 0
@@ -52,6 +63,10 @@ internal class ReadingAids(val language: String, val acceptsEnglish: Boolean = f
 
     companion object {
         const val BEST = 4
+
+        /** The [rank] of lyrics that cannot be improved. */
+        const val TOP = 109
+        private const val VOICES = 100
         const val ENGLISH = "en"
         private const val FULL = 2
         private const val HALF = 1

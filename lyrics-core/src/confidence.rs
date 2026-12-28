@@ -471,4 +471,43 @@ mod tests {
         assert_eq!(hit.title, "电台情歌");
         crate::aliases::clear_runtime();
     }
+
+    #[test]
+    fn a_japanese_song_is_found_under_its_other_names() {
+        let song = |title, artist, seconds: u64| MatchMetadata {
+            title,
+            artist,
+            album: "",
+            duration_ms: Some(seconds * 1_000),
+        };
+        let names = [
+            ("seisyun complex", "kessoku band"),
+            ("Seishun Complex", "Kessoku Band"),
+            ("青春コンプレックス", "結束バンド"),
+            ("Seishun Complex", "結束バンド"),
+        ];
+        let decision = |query, candidate| {
+            evaluate_with(query, candidate, None, &Thresholds::default()).decision
+        };
+        for wanted in names {
+            for found in names {
+                assert_eq!(
+                    decision(song(wanted.0, wanted.1, 203), song(found.0, found.1, 204)),
+                    Decision::Accept,
+                    "{wanted:?} / {found:?}"
+                );
+            }
+        }
+        // Another song by the same band, another band, and another recording.
+        for found in [
+            song("ひとりぼっち東京", "結束バンド", 231),
+            song("青春コンプレックス", "ギターカバー", 262),
+            song("青春コンプレックス (Live)", "結束バンド", 203),
+        ] {
+            assert_ne!(
+                decision(song("seisyun complex", "kessoku band", 203), found),
+                Decision::Accept
+            );
+        }
+    }
 }

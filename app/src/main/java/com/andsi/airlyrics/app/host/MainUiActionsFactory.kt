@@ -1,12 +1,15 @@
 package com.andsi.airlyrics.app.host
 
+import com.andsi.airlyrics.R
+import com.andsi.airlyrics.app.MainGraph
 import com.andsi.airlyrics.app.search.LyricsSearchActivity
+import com.andsi.airlyrics.i18n.lyrics.localizedLastSearch
 import com.andsi.airlyrics.media.CurrentMediaReader
 import com.andsi.airlyrics.media.MediaSourceStore
 import com.andsi.airlyrics.media.toSongIdentity
-import com.andsi.airlyrics.app.MainGraph
 import com.andsi.airlyrics.settings.store.LyricsSettingsStore
 import com.andsi.airlyrics.ui.components.playTinyPulse
+import com.andsi.airlyrics.ui.components.showFullText
 import com.andsi.airlyrics.ui.model.MainUiActions
 
 internal fun MainGraph.createMainUiActions(): MainUiActions {
@@ -56,7 +59,13 @@ internal fun MainGraph.createMainUiActions(): MainUiActions {
             LyricsSettingsStore.setAutoSaveLocalEnabled(activity, enabled)
             enabled
         },
-        setSearchOptions = { LyricsSettingsStore.setSearchOptions(activity, it) },
+        setSearchOptions = {
+            LyricsSettingsStore.setSearchOptions(activity, it)
+            floatingController.reloadLyrics()
+        },
+        showLastSearch = {
+            uiHost.showFullText(uiHost.getString(R.string.ui_last_search), uiHost.localizedLastSearch(), allowScroll = true)
+        },
         setLyricsSources = { lyricsSearchSources ->
             LyricsSettingsStore.setLyricsSearchSources(activity, lyricsSearchSources)
             floatingController.reloadLyrics()

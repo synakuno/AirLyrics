@@ -34,6 +34,8 @@ const MUSIXMATCH_MAX_TRACK_ATTEMPTS: usize = 3;
 const MUSIXMATCH_MAX_EARLY_TRACK_ATTEMPTS: usize = 2;
 const MUSIXMATCH_MAX_MATCHER_SUBTITLE_REQUESTS: usize = 4;
 const MUSIXMATCH_MATCHER_REQUEST_RESERVE: usize = 2;
+/// The first match may not have the words, or may lose them, and another release of the song have them.
+const MUSIXMATCH_MAX_RICHSYNC_REQUESTS: usize = 3;
 const MUSIXMATCH_SEARCH_PAGE_SIZE: u8 = 15;
 
 #[derive(Clone, Debug)]
@@ -267,6 +269,8 @@ struct CandidateBatchStats {
 #[derive(Default)]
 struct CandidatePool {
     tracks: HashMap<u64, ScoredTrack>,
+    /// Among good matches, those timed word by word go first.
+    prefers_words: bool,
 }
 
 impl CandidatePool {
@@ -330,8 +334,20 @@ impl CandidatePool {
 
     fn ranked(&self) -> Vec<ScoredTrack> {
         let mut ranked = self.tracks.values().cloned().collect::<Vec<_>>();
-        ranked.sort_by(compare_scored_tracks);
+        ranked.sort_by(|left, right| self.compare(left, right));
         ranked
+    }
+
+    fn compare(&self, left: &ScoredTrack, right: &ScoredTrack) -> Ordering {
+        let lacks_words = |candidate: &ScoredTrack| {
+            !(candidate.confident_early_match && candidate.track.has_richsync)
+        };
+        let words = if self.prefers_words {
+            lacks_words(left).cmp(&lacks_words(right))
+        } else {
+            Ordering::Equal
+        };
+        words.then_with(|| compare_scored_tracks(left, right))
     }
 
     fn ranked_unselected(&self, selected_track_ids: &HashSet<u64>) -> Vec<ScoredTrack> {
@@ -434,6 +450,8 @@ pub(crate) fn fetch_best_lyrics(
             };
 
             check_cancelled(lookup_id)?;
+            // The lyrics are good, but it is worth asking for their translation again.
+            let mut translation_failed = false;
             let mut translation_budget =
                 RequestBudget::new(MUSIXMATCH_MAX_TRANSLATION_REQUESTS);
             let translated_lrc = if translation_language.is_empty() {
@@ -466,6 +484,7 @@ pub(crate) fn fetch_best_lyrics(
                     }
                     Ok(Err(error)) if error.kind == FailureKind::Cancelled => return Err(error),
                     Ok(Err(error)) => {
+                        translation_failed = error.kind != FailureKind::NotFound;
                         trace.event(
                             "translation",
                             format_args!(
@@ -477,6 +496,7 @@ pub(crate) fn fetch_best_lyrics(
                         None
                     }
                     Err(_) => {
+                        translation_failed = true;
                         trace.event(
                             "translation",
                             format_args!(
@@ -545,7 +565,7 @@ pub(crate) fn fetch_best_lyrics(
                 translated_lrc,
                 merged_lrc: Some(merged_lrc),
                 untimed_text: None,
-                error_type: None,
+                error_type: translation_failed.then_some("TranslationUnavailable"),
                 error: None,
             })
         })
@@ -569,12 +589,20 @@ async fn find_usable_lyrics_with_backend<B: MusixmatchBackend>(
     let duration_seconds = duration_ms
         .filter(|value| *value > 0)
         .map(|value| value as f32 / 1000.0);
-    let mut pool = CandidatePool::default();
+    let mut pool = CandidatePool {
+        prefers_words: want_words,
+        ..CandidatePool::default()
+    };
     let mut failures = FailureLog::default();
     let mut selected_track_ids = Vec::<u64>::new();
     let mut selected_track_set = HashSet::<u64>::new();
     let mut requests = CandidateRequests {
-        richsync_available: want_words,
+        richsync_left: if want_words {
+            MUSIXMATCH_MAX_RICHSYNC_REQUESTS
+        } else {
+            0
+        },
+        richsync_asked: HashSet::new(),
         subtitles: HashSet::new(),
     };
     let search_attempts = build_search_queries(title, artist);
@@ -612,21 +640,30 @@ async fn find_usable_lyrics_with_backend<B: MusixmatchBackend>(
         }
     }
 
-    if let Some(found) = try_next_early_candidate(
-        backend,
-        &pool,
-        duration_seconds,
-        search_attempts.len(),
-        budget,
-        &mut selected_track_ids,
-        &mut selected_track_set,
-        &mut requests,
-        &mut failures,
-        trace,
-    )
-    .await?
-    {
-        return Ok(found);
+    // Musixmatch has several releases of many songs, and only some are timed word by word. If the first one it names is
+    // not, the search shows the rest before settling for whole lines.
+    let may_find_words = want_words
+        && !search_attempts.is_empty()
+        && !pool
+            .best()
+            .is_some_and(|candidate| requests.wants_richsync(&candidate));
+    if !may_find_words {
+        if let Some(found) = try_next_early_candidate(
+            backend,
+            &pool,
+            duration_seconds,
+            search_attempts.len(),
+            budget,
+            &mut selected_track_ids,
+            &mut selected_track_set,
+            &mut requests,
+            &mut failures,
+            trace,
+        )
+        .await?
+        {
+            return Ok(found);
+        }
     }
 
     for (index, attempt) in search_attempts.iter().enumerate() {
@@ -701,7 +738,7 @@ async fn find_usable_lyrics_with_backend<B: MusixmatchBackend>(
         .iter()
         .filter_map(|track_id| pool.get(*track_id))
         .collect::<Vec<_>>();
-    selected.sort_by(compare_scored_tracks);
+    selected.sort_by(|left, right| pool.compare(left, right));
     trace.event(
         "candidate_selection",
         format_args!(
@@ -975,13 +1012,15 @@ fn candidate_subtitle_requests(
 }
 
 struct CandidateRequests {
-    richsync_available: bool,
+    richsync_left: usize,
+    richsync_asked: HashSet<u64>,
     subtitles: HashSet<SubtitleRequestKey>,
 }
 
 impl CandidateRequests {
     fn wants_richsync(&self, candidate: &ScoredTrack) -> bool {
-        self.richsync_available
+        self.richsync_left > 0
+            && !self.richsync_asked.contains(&candidate.track.track_id)
             && candidate.confident_early_match
             && candidate.track.has_richsync
             && candidate.track.track_id != 0
@@ -1059,7 +1098,8 @@ async fn try_candidate_subtitle_request<B: MusixmatchBackend>(
     }
 
     if requested.wants_richsync(candidate) && budget.can_spend_reserving(reserve + 1) {
-        requested.richsync_available = false;
+        requested.richsync_left -= 1;
+        requested.richsync_asked.insert(candidate.track.track_id);
         budget.spend("track.richsync")?;
         let started = Instant::now();
         let result = fetch_richsync(backend, candidate.track.track_id).await;
@@ -1567,9 +1607,14 @@ fn translation_list_to_lrc(
     let mut matched_count = 0_usize;
     for (time_ms, text) in original_lines {
         let key = normalize_translation_match_key(&text);
-        let translated = translations
-            .get_mut(&key)
-            .and_then(|items| items.pop_front());
+        // A chorus is often translated only once, however many times it is sung.
+        let translated = translations.get_mut(&key).and_then(|items| {
+            if items.len() > 1 {
+                items.pop_front()
+            } else {
+                items.front().cloned()
+            }
+        });
 
         if let Some(translated) = translated {
             if !translated.trim().is_empty() {
@@ -1988,7 +2033,7 @@ mod tests {
             track.has_richsync = has_richsync;
             let backend = FakeMusixmatchBackend::new(
                 Ok(track),
-                [],
+                [Ok(vec![])],
                 [(
                     SubtitleRequestKey::TrackWithDuration(7),
                     Ok(test_subtitle(7, "[00:01.00]regular")),
@@ -2001,7 +2046,8 @@ mod tests {
             let found = result.expect("regular subtitle");
             assert_eq!(found.lrc, "[00:01.00]regular");
             assert!(found.word_by_word.is_empty());
-            assert_eq!(budget.used(), 2);
+            // Without words in the first match, the other releases are looked at once.
+            assert_eq!(budget.used(), if want_words { 3 } else { 2 });
             assert!(!backend
                 .calls()
                 .iter()
@@ -2078,7 +2124,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn richsync_is_tried_once_and_never_attached_to_an_unidentified_matcher_subtitle() {
+    async fn richsync_is_tried_once_per_track_and_never_attached_to_an_unidentified_matcher_subtitle(
+    ) {
         let backend = FakeMusixmatchBackend::new(
             Ok(richsync_track(7)),
             [Ok(vec![richsync_track(7), richsync_track(8)]), Ok(vec![])],
@@ -2098,8 +2145,44 @@ mod tests {
                 .iter()
                 .filter(|call| call.starts_with("richsync:"))
                 .count(),
-            1
+            2
         );
+    }
+
+    #[tokio::test]
+    async fn another_release_with_words_goes_before_the_first_match_without_them() {
+        let mut plain = richsync_track(7);
+        plain.has_richsync = false;
+        let backend = FakeMusixmatchBackend::new(
+            Ok(plain),
+            [Ok(vec![richsync_track(8)]), Ok(vec![])],
+            [(
+                SubtitleRequestKey::TrackWithDuration(7),
+                Ok(test_subtitle(7, "[00:01.00]regular")),
+            )],
+            [],
+        );
+        backend.richsync.lock().unwrap().insert(
+            8,
+            Ok(test_richsync(
+                r#"[{"ts":1,"te":3,"x":"two words","l":[{"c":"two ","o":0},{"c":"words","o":1}]}]"#,
+            )),
+        );
+        let (result, _) = run_fake_lookup(&backend, "Song", "Artist", Some(180_000)).await;
+        let found = result.expect("words");
+        assert_eq!(found.track.expect("track").track_id, 8);
+        assert_eq!(found.word_by_word.len(), 1);
+    }
+
+    #[test]
+    fn a_chorus_translated_once_is_translated_every_time() {
+        let list: TranslationList = serde_json::from_value(json!({"lang": "es", "lines": [
+            {"matched_line": "Chorus", "description": "Estribillo",
+             "created_date": "2024-01-01T00:00:00Z", "last_updated": "2024-01-01T00:00:00Z"},
+        ]}))
+        .unwrap();
+        let lrc = translation_list_to_lrc("[00:01.00]Chorus\n[00:05.00]Chorus", &list).unwrap();
+        assert_eq!(lrc.matches("Estribillo").count(), 2);
     }
 
     #[tokio::test]

@@ -80,6 +80,12 @@ internal class LyricsSourcePopup(private val host: MainUiHost) {
                         popup?.dismiss()
                     },
                 )
+                addView(
+                    actionButton(host, getString(R.string.ui_last_search)) {
+                        popup?.dismiss()
+                        uiActions.showLastSearch()
+                    },
+                )
             } else {
                 addSourceControls(source, settings.searchOptions)
             }

@@ -48,6 +48,11 @@
     <string name="provider_automatic">Automático</string>
     <string name="ui_accept_english_translation">Si no hay en mi idioma, usar la traducción al inglés</string>
     <string name="ui_recommended_source_order">Usar el orden recomendado</string>
+    <string name="ui_last_search">Última búsqueda</string>
+    <string name="ui_last_search_none">Todavía no se ha buscado nada. Pon una canción con la opción de preferir romaji y traducción encendida y espera medio minuto.</string>
+    <string name="ui_last_search_protected">La letra de esta canción la has elegido, importado o editado tú, así que no se cambia.</string>
+    <string name="ui_source_no_lyrics">sin letra</string>
+    <string name="ui_last_search_kept">Lo que ya tenía la canción era igual de bueno o mejor.</string>
     <string name="ui_auto_hide">Ocultar automáticamente</string>
     <string name="ui_auto_hide_when_paused">Cuando la reproducción está pausada</string>
     <string name="ui_auto_hide_when_lyrics_unavailable">Cuando no se encuentran letras utilizables</string>

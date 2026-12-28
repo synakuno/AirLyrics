@@ -105,8 +105,8 @@ android {
         //noinspection OldTargetApi
         targetSdk = 36
         // Major, minor and patch with two digits each. The version is the first one in edition_changelog.txt.
-        versionCode = 20300
-        versionName = "2.3.0"
+        versionCode = 20500
+        versionName = "2.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {

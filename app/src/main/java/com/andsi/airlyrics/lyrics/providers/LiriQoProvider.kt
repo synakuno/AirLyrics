@@ -66,7 +66,8 @@ internal class LiriQoProvider(
 
     /** Titles are often written in another script, so the same artist and length are also enough. */
     private fun isSameSong(wanted: SongIdentity, found: SongIdentity): Boolean {
-        val sameTitle = SongMatch.score(wanted, listOf(found.title), listOf(found.artist), listOf(found.album)) != null
+        val sameTitle = SongMatch.score(wanted, listOf(found.title), listOf(found.artist), listOf(found.album)) != null ||
+            SongMatch.scoreBySound(wanted, listOf(found.title), listOf(found.artist)) != null
         if (sameTitle) return SongMatch.sameDuration(wanted.durationMs, found.durationMs)
         return wanted.durationMs > 0L && found.durationMs > 0L && SongMatch.sameArtist(wanted.artist, listOf(found.artist)) &&
             SongMatch.sameDuration(wanted.durationMs, found.durationMs, CLOSE_MS)

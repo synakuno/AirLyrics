@@ -266,6 +266,19 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNati
         .unwrap_or(std::ptr::null_mut())
 }
 
+/// How much two names sound like the same, from 0 to 1, when they are written in different scripts.
+#[no_mangle]
+pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_RomajiNative_likeness(
+    mut env: JNIEnv,
+    _this: JObject,
+    left: JString,
+    right: JString,
+) -> jni::sys::jdouble {
+    let left = jstring_to_string(&mut env, left);
+    let right = jstring_to_string(&mut env, right);
+    std::panic::catch_unwind(|| phonetic::similarity(&left, &right)).unwrap_or(0.0)
+}
+
 /// Romaji for each line of the text. Lines without Japanese come back empty.
 #[no_mangle]
 pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_RomajiNative_romanize(
@@ -1729,6 +1742,7 @@ mod netease_tests {
     }
 }
 
+mod phonetic;
 mod romaji;
 #[cfg(test)]
 mod test_http;

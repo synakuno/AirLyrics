@@ -50,6 +50,11 @@
     <string name="provider_automatic">Automatisch</string>
     <string name="ui_accept_english_translation">Sonst die englische Übersetzung verwenden</string>
     <string name="ui_recommended_source_order">Empfohlene Reihenfolge verwenden</string>
+    <string name="ui_last_search">Letzte Suche</string>
+    <string name="ui_last_search_none">Es wurde noch nichts gesucht. Spiele ein Lied mit aktivierter Bevorzugung von Romaji und Übersetzung und warte eine halbe Minute.</string>
+    <string name="ui_last_search_protected">Den Text dieses Liedes hast du ausgewählt, importiert oder bearbeitet, daher wird er nicht ersetzt.</string>
+    <string name="ui_source_no_lyrics">kein Text</string>
+    <string name="ui_last_search_kept">Was das Lied schon hatte, war genauso gut oder besser.</string>
     <string name="ui_available">Verfügbar</string>
     <string name="ui_available_local_word_by_word_lyrics">Verfügbar · lokaler Songtext Wort für Wort</string>
     <string name="ui_back_to_edit">Zurück zum Bearbeiten</string>

@@ -27,6 +27,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -136,6 +137,7 @@ object LyricsRepository {
 }
 
 private const val SOURCES_AT_ONCE = 3
+private const val SAME_RECORDING_MS = 3_000L
 private typealias Question = (LyricsLookupCancellationToken?) -> Result<LyricsProviderResult?>
 
 internal val wordLookupStartBudget = 4.seconds
@@ -153,6 +155,7 @@ internal class LyricsRepositoryEngine(
     private val patient: Boolean = false,
     private val together: Int = SOURCES_AT_ONCE,
     private val onUnanswered: () -> Unit = {},
+    private val onReport: (LyricsSearchReport) -> Unit = {},
     private val automaticRomaji: AutomaticRomaji = AutomaticRomaji(),
 ) {
     fun lookupLyricsForPlayback(
@@ -244,7 +247,8 @@ internal class LyricsRepositoryEngine(
 
     /**
      * Asks every source, a few at a time, so that a slow one does not leave the last ones without their turn. It ends
-     * early only when there is nothing left to improve.
+     * early only when there is nothing left to improve. Those that failed get a second chance, and those that did not
+     * know the song are asked again if another one calls it by a different name.
      */
     private fun mostReadable(
         sources: List<LyricsSearchSource>,
@@ -253,27 +257,70 @@ internal class LyricsRepositoryEngine(
         aids: ReadingAids,
     ): LyricsProviderResult? {
         val combiner = LyricsCombiner(aids)
-        val found = mutableListOf<LyricsProviderResult>()
-        for (group in sources.withIndex().chunked(together)) {
-            val questions = group.map { (index, source) ->
-                question { token -> fetchProvider(source, index, sources.size, request.copy(wantWords = source in wordSources, cancellationToken = token)) }
+        val answers = linkedMapOf<LyricsSearchSource, Result<LyricsProviderResult?>>()
+        fun ask(asked: List<LyricsSearchSource>, request: LyricsLookupRequest) {
+            for (group in asked.chunked(together)) {
+                if (best(combiner, answers)?.let(aids::rank) == ReadingAids.TOP) return
+                val found = askTogether(
+                    group.map { source ->
+                        question { token ->
+                            fetchProvider(
+                                source, sources.indexOf(source), sources.size,
+                                request.copy(wantWords = source in wordSources, cancellationToken = token),
+                            )
+                        }
+                    },
+                    request.cancellationToken,
+                )
+                // A second answer only counts if it says more than the first.
+                group.zip(found).forEach { (source, answer) ->
+                    if (answer.getOrNull() != null || source !in answers) answers[source] = answer
+                }
             }
-            found += askTogether(questions, request.cancellationToken)
-            val choice = combiner.best(found, onlyWords = true)
-            if (choice?.score == LyricsCombiner.PERFECT) return choice.lyrics
         }
-        val best = combiner.best(found, onlyWords = true) ?: combiner.best(found, onlyWords = false) ?: return null
-        val readable = withEnglish(best.lyrics, aids, sources, request.copy(wantWords = true))
-        return if (aids.lacksRomaji(readable)) automaticRomaji.addTo(readable) else readable
+        ask(sources, request)
+        ask(sources.filter { answers[it]?.mayImproveSoon() == true }, request)
+        otherName(request, answers.values.mapNotNull { it.getOrNull() })?.let { (title, artist) ->
+            val unaware = sources.filter { source -> answers[source]?.let { it.isSuccess && it.getOrNull() == null } == true }
+            ask(unaware, request.copy(title = title, artist = artist))
+        }
+        if (answers.values.any { it.mayImproveSoon() }) onUnanswered()
+
+        val best = best(combiner, answers)
+        val readable = best?.let { withEnglish(it, aids, sources, request.copy(wantWords = true)) }
+        val chosen = readable?.let { if (aids.lacksRomaji(it)) automaticRomaji.addTo(it) else it }
+        onReport(
+            LyricsSearchReport(
+                SongIdentity(request.title, request.artist, request.album, request.durationMs),
+                answers.map { (source, answer) -> LyricsSearchReport.answer(source, answer) }, chosen?.providerId,
+            ),
+        )
+        return chosen
     }
 
-    /** What each one finds, in the same order. */
-    private fun askTogether(
-        questions: List<Question>,
-        token: LyricsLookupCancellationToken?,
-    ): List<LyricsProviderResult> {
-        val answers = if (questions.size == 1) {
-            listOf(questions.single()(token))
+    private fun best(
+        combiner: LyricsCombiner,
+        answers: Map<LyricsSearchSource, Result<LyricsProviderResult?>>,
+    ): LyricsProviderResult? {
+        val found = answers.values.mapNotNull { it.getOrNull() }.filter { !it.isUntimed }
+        return combiner.best(found, onlyWords = true) ?: combiner.best(found, onlyWords = false)
+    }
+
+    /** The title and the artist of the same recording in another script, as in "Seishun Complex" and "青春コンプレックス". */
+    private fun otherName(request: LyricsLookupRequest, found: List<LyricsProviderResult>): Pair<String, String>? {
+        if (request.durationMs <= 0L) return null
+        fun String.isForeign() = LanguageGuess.needsRomanization(this)
+        return found.firstOrNull { lyrics ->
+            abs(lyrics.matchedDurationMs - request.durationMs) <= SAME_RECORDING_MS && lyrics.matchedArtist.isNotBlank() &&
+                lyrics.matchedTitle.isNotBlank() &&
+                (lyrics.matchedTitle.isForeign() != request.title.isForeign() || lyrics.matchedArtist.isForeign() != request.artist.isForeign())
+        }?.let { it.matchedTitle to it.matchedArtist }
+    }
+
+    /** What each one answers, in the same order. */
+    private fun askTogether(questions: List<Question>, token: LyricsLookupCancellationToken?): List<Result<LyricsProviderResult?>> {
+        val answers = if (questions.size <= 1) {
+            questions.map { it(token) }
         } else {
             // Each one is cancelled on its own, since a source that ends would clear the cancellation of the others.
             val children = questions.map { LyricsLookupCancellationToken(token?.requestKey.orEmpty(), token?.generation ?: 0L) }
@@ -287,12 +334,21 @@ internal class LyricsRepositoryEngine(
             }
         }
         token?.throwIfCancellationRequested()
-        if (answers.any { it.exceptionOrNull()?.mayPassSoon() == true }) onUnanswered()
-        return answers.mapNotNull { answer -> answer.getOrNull()?.takeIf { !it.isUntimed && it.hasUsableLyrics() } }
+        return answers
     }
 
-    private fun Throwable.mayPassSoon(): Boolean = isLyricsNetworkFailure() ||
-        (this is LyricsLookupException && errorType in setOf(LyricsLookupErrorType.HttpError, LyricsLookupErrorType.RateLimited))
+    /** It failed for a reason that passes, or left its translation for later. */
+    private fun Result<LyricsProviderResult?>.mayImproveSoon(): Boolean {
+        val error = exceptionOrNull() ?: return getOrNull()?.translationPending == true
+        return error.isLyricsNetworkFailure() || (
+            error is LyricsLookupException && when (error.errorType) {
+                LyricsLookupErrorType.HttpError, LyricsLookupErrorType.RateLimited -> true
+                // Musixmatch hands out its own keys and renews them.
+                LyricsLookupErrorType.NeedCredential -> error.providerId == LyricsSearchSource.MUSIXMATCH.key
+                else -> false
+            }
+        )
+    }
 
     /** Asks the sources that translate into one language at a time for the English one, if it is welcome and still missing. */
     private fun withEnglish(
@@ -307,7 +363,7 @@ internal class LyricsRepositoryEngine(
         val questions = translators.map { (index, source) ->
             question { token -> fetchProvider(source, index, sources.size, request.copy(englishTranslation = true, cancellationToken = token)) }
         }
-        val english = askTogether(questions, request.cancellationToken)
+        val english = askTogether(questions, request.cancellationToken).mapNotNull { it.getOrNull() }
         return LyricsCombiner(aids).complete(found, english)
     }
 
@@ -342,7 +398,7 @@ internal class LyricsRepositoryEngine(
             }
             if (textFallback == null) textFallback = result
         }
-        (aids?.let { LyricsCombiner(it).best(found, onlyWords = false)?.lyrics } ?: textFallback)?.let { return it }
+        (aids?.let { LyricsCombiner(it).best(found, onlyWords = false) } ?: textFallback)?.let { return it }
         lookupError?.let { throw it }
         return null
     }
@@ -367,14 +423,14 @@ internal class LyricsRepositoryEngine(
                 // Lyrics that only time whole lines can still lend their translation.
                 found += result
                 val choice = LyricsCombiner(aids).best(found, onlyWords = true)
-                if (choice?.score == LyricsCombiner.PERFECT) return choice.lyrics
+                if (choice != null && aids.score(choice) == ReadingAids.BEST) return choice
                 continue
             }
             if (result.precision != LyricsPrecision.WORD) continue
             if (result.wordByWordLines.none { it.isLineOnly && !it.isBackground }) return result
             if (mixed == null) mixed = result
         }
-        return if (aids == null) mixed else LyricsCombiner(aids).best(found, onlyWords = true)?.lyrics
+        return if (aids == null) mixed else LyricsCombiner(aids).best(found, onlyWords = true)
     }
 
     private fun fetchProvider(
