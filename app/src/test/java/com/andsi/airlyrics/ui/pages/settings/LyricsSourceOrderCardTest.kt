@@ -192,7 +192,7 @@ class LyricsSourceOrderCardTest {
             card.requireSourceButton(source)
         }
 
-        assertEquals(LyricsSearchSource.onlineSources, sourceRow.displayedSources())
+        assertEquals(startingWith(LyricsSearchSource.NETEASE), sourceRow.displayedSources())
         assertPriorityButton(originalButtons.getValue(LyricsSearchSource.NETEASE), host, 1)
 
         val lrclibButton = originalButtons.getValue(LyricsSearchSource.LRCLIB)
@@ -352,12 +352,12 @@ class LyricsSourceOrderCardTest {
         val card = createLyricsSourceOrderCard(
             host,
             host.lyricsSettingsState().copy(
-                selectedLyricsSources = listOf(LyricsSearchSource.NETEASE, LyricsSearchSource.LRCLIB),
+                selectedLyricsSources = listOf(LyricsSearchSource.APPLE, LyricsSearchSource.LRCLIB),
             ),
         )
         activity.setContentView(card)
         advance(320)
-        val first = card.requireSourceButton(LyricsSearchSource.NETEASE)
+        val first = card.requireSourceButton(LyricsSearchSource.APPLE)
         val second = card.requireSourceButton(LyricsSearchSource.LRCLIB)
         val row = card.requireSourceOrderRow()
         row.savePreview("source-before")
