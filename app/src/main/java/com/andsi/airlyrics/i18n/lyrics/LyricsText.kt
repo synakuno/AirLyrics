@@ -3,6 +3,7 @@ package com.andsi.airlyrics.i18n.lyrics
 import android.content.Context
 import androidx.annotation.StringRes
 import com.andsi.airlyrics.R
+import com.andsi.airlyrics.core.model.LyricsSources
 import com.andsi.airlyrics.lyrics.LyricsLookupErrorType
 import com.andsi.airlyrics.lyrics.LyricsLookupException
 import com.andsi.airlyrics.lyrics.storage.LyricsStorage
@@ -11,8 +12,11 @@ import java.util.Date
 import java.util.Locale
 
 internal fun Context.localizedLyricsProviderName(plainProviderIdOrName: String): String {
-    if ('+' in plainProviderIdOrName) {
-        return plainProviderIdOrName.split('+').joinToString(" + ") { localizedLyricsProviderName(it) }
+    val sources = LyricsSources.decode(plainProviderIdOrName)
+    if (sources.isCombined) {
+        return listOf(
+            R.string.ui_lyrics to sources.words, R.string.ui_card_romaji to sources.romaji, R.string.ui_card_translation to sources.translation,
+        ).mapNotNull { (part, source) -> source?.let { "${getString(part)}: ${localizedLyricsProviderName(it)}" } }.joinToString(" · ")
     }
     // LiriQo gathers lyrics from other services, which are named after it.
     val upstream = plainProviderIdOrName.trim().substringAfter("liriqo:", "")
@@ -23,6 +27,7 @@ internal fun Context.localizedLyricsProviderName(plainProviderIdOrName: String):
         "kugou" -> R.string.provider_kugou
         "qq", "qq music", "qqmusic" -> R.string.provider_qq_music
         "musixmatch" -> R.string.provider_musixmatch
+        "apple" -> R.string.provider_apple
         "lrclib" -> R.string.provider_lrclib
         "spicy" -> R.string.provider_spicy
         "unison" -> R.string.provider_unison

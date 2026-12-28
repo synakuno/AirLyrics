@@ -1,6 +1,10 @@
 package com.andsi.airlyrics.lyrics
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import com.andsi.airlyrics.core.model.LyricsAttribution
+import com.andsi.airlyrics.core.model.LyricsSources
+import com.andsi.airlyrics.i18n.lyrics.localizedLyricsProviderName
 import com.andsi.airlyrics.lyrics.display.LyricsCardTimeline
 import com.andsi.airlyrics.lyrics.parser.LrcParser
 import com.andsi.airlyrics.lyrics.providers.AppleLyricsProvider
@@ -55,7 +59,7 @@ class LyricsCombinerTest {
         val found = listOf(timed, lyrics("amll", romaji = romaji, shiftMs = 700L), lyrics("musixmatch", translations = spanish, words = false))
         val choice = requireNotNull(combiner.best(found, onlyWords = true))
         assertEquals(LyricsCombiner.PERFECT, choice.score)
-        assertEquals("apple+amll+musixmatch", choice.lyrics.providerId)
+        assertEquals("apple+romaji:amll+translation:musixmatch", choice.lyrics.providerId)
         assertEquals("The timing is not touched", timed.wordByWordLines.map { it.segments }, choice.lyrics.wordByWordLines.map { it.segments })
         assertEquals(romaji, choice.lyrics.wordByWordLines.map { it.romanizedText })
         assertEquals(spanish, choice.lyrics.translations())
@@ -147,7 +151,7 @@ class LyricsCombinerTest {
     @Test
     fun aRealAppleDocumentTakesTheTranslationOfAnotherSource() {
         val combined = combiner.complete(realApple, listOf(otherService("musixmatch", words = false, translated = true)))
-        assertEquals("apple+musixmatch", combined.providerId)
+        assertEquals("apple+translation:musixmatch", combined.providerId)
         assertEquals(realApple.wordByWordLines.map { it.segments }, combined.wordByWordLines.map { it.segments })
         assertEquals(realApple.wordByWordLines.count { it.isBackground }, combined.wordByWordLines.count { it.isBackground })
         val main = combined.wordByWordLines.filter { !it.isBackground }
@@ -165,7 +169,7 @@ class LyricsCombinerTest {
         val kugou = otherService("kugou", words = true, translated = false)
         val apple = combiner.complete(realApple, listOf(otherService("x", words = false, translated = true))).copy(providerId = "apple")
         val combined = combiner.complete(kugou, listOf(apple))
-        assertEquals("kugou+apple", combined.providerId)
+        assertEquals("kugou+translation:apple", combined.providerId)
         assertEquals(kugou.wordByWordLines.map { it.segments }, combined.wordByWordLines.map { it.segments })
         assertTrue(combined.wordByWordLines.all { it.translatedText.startsWith("y te digo que no ") })
     }
@@ -196,5 +200,20 @@ class LyricsCombinerTest {
         val combined = combiner.complete(duet, listOf(lender))
         assertEquals(spanishLines, combined.wordByWordLines.map { it.translatedText })
         assertEquals(spanishLines, combined.translations())
+    }
+
+    @Test
+    fun savedSongsSayWhatComesFromEachSource() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals(
+            "Lyrics: Apple Music \u00b7 Romaji: AMLL TTML DB \u00b7 Translation: Musixmatch",
+            context.localizedLyricsProviderName("apple+romaji:amll+translation:musixmatch"),
+        )
+        assertEquals("Lyrics: Musixmatch \u00b7 Translation: LiriQo \u00b7 PetitLyrics", context.localizedLyricsProviderName("musixmatch+translation:liriqo:PetitLyrics"))
+        assertEquals("Apple Music", context.localizedLyricsProviderName("apple"))
+
+        val own = combiner.complete(lyrics("amll", romaji = romaji), listOf(lyrics("musixmatch", translations = spanish)))
+        assertEquals("What a source already had is also said", "amll+romaji:amll+translation:musixmatch", own.providerId)
+        assertEquals(LyricsSources("amll", "amll", "musixmatch"), LyricsSources.decode(own.providerId))
     }
 }

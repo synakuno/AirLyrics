@@ -1,5 +1,6 @@
 package com.andsi.airlyrics.lyrics
 
+import com.andsi.airlyrics.core.model.LyricsSources
 import com.andsi.airlyrics.lyrics.parser.LrcLine
 import java.text.Normalizer
 import java.util.Locale
@@ -28,18 +29,40 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
     /** [base] with the romaji and the translation it lacks, as far as the [others] have them. */
     fun complete(base: LyricsProviderResult, others: List<LyricsProviderResult>): LyricsProviderResult {
         if (!base.canBeShared()) return base
-        var lyrics = base
         val lenders = others.filter { it !== base && it.canBeShared() }
-        for (addTo in listOf(::withRomaji, ::withTranslation)) {
-            var best = lyrics
-            for (lender in lenders) {
-                if (aids.score(best) == ReadingAids.BEST) break
-                val richer = addTo(lyrics, lender) ?: continue
-                if (aids.score(richer) > aids.score(best)) best = richer.copy(providerId = (lyrics.providerId.split(SEPARATOR) + lender.providerId).distinct().joinToString(SEPARATOR))
+        val known = LyricsSources.decode(base.providerId)
+        val (withRomaji, romajiFrom) = lend(base, lenders, ::withRomaji)
+        val (lyrics, translationFrom) = lend(withRomaji, lenders, ::withTranslation)
+        if (romajiFrom == null && translationFrom == null) return base
+        val hasRomaji = base.wordByWordLines.any { it.romanizedText.isNotBlank() }
+        val hasTranslation = base.lyricLines().any { !it.translation.isNullOrBlank() }
+        return lyrics.copy(
+            providerId = LyricsSources(
+                words = known.words,
+                romaji = romajiFrom ?: known.romaji ?: known.words.takeIf { hasRomaji },
+                translation = translationFrom ?: known.translation ?: known.words.takeIf { hasTranslation },
+            ).encode(),
+        )
+    }
+
+    /** What the best lender adds, and who that is. */
+    private fun lend(
+        base: LyricsProviderResult,
+        lenders: List<LyricsProviderResult>,
+        add: (LyricsProviderResult, LyricsProviderResult) -> LyricsProviderResult?,
+    ): Pair<LyricsProviderResult, String?> {
+        var best = base
+        var from: String? = null
+        for (lender in lenders) {
+            val score = aids.score(best)
+            if (score == ReadingAids.BEST) break
+            val richer = add(base, lender) ?: continue
+            if (aids.score(richer) > score) {
+                best = richer
+                from = LyricsSources.decode(lender.providerId).words
             }
-            lyrics = best
         }
-        return lyrics
+        return best to from
     }
 
     /** Some lyrics have conditions of their own, such as an expiry date or an attribution that goes with them. */
@@ -167,9 +190,6 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
 
     companion object {
         const val PERFECT = ReadingAids.BEST * 2 + 1
-
-        /** Between the sources of lyrics put together, the first of which has the words. */
-        const val SEPARATOR = "+"
         private const val MAX_PIECES = 3
         private val parentheses = Regex("""\([^)]*\)""")
         private val spaces = Regex("""\s+""")
