@@ -1116,6 +1116,38 @@ class LyricsRepositoryEngineTest {
         assertEquals(listOf(true), report?.english?.map { it.hasTranslation })
     }
 
+    @Test
+    fun theOtherNameOfAppleFindsTheTranslationInTheRest() {
+        context.getSharedPreferences(AppLanguage.PREFS, Context.MODE_PRIVATE).edit().putString(AppLanguage.KEY_MODE, "es").commit()
+        val japanese = "\u5D50\u306B\u602F\u3048\u3066\u308B"
+        val title = "\u9752\u6625\u30B3\u30F3\u30D7\u30EC\u30C3\u30AF\u30B9"
+        val apple = result("apple", "[00:01.00]$japanese").copy(
+            matchedTitle = title, matchedArtist = "kessoku band", matchedDurationMs = 203_000L,
+            otherNames = listOf("Another" to "Name", "seisyun complex" to "kessoku band"),
+            wordByWordLines = listOf(
+                WordByWordLine(1_000, 2_000, japanese, listOf(WordByWordSegment(japanese, 1_000, 2_000)), romanizedText = "arashi ni obieteru"),
+            ),
+        )
+        val spanish = "Fing\u00ED que me asustaba la tormenta y el cielo"
+        val asked = mutableListOf<String>()
+        val best = engine(
+            onlineProviders = mapOf(
+                LyricsSearchSource.APPLE to FakePlainLyricsProvider("apple", Result.success(apple)).apply { supportsWordTiming = true },
+                LyricsSearchSource.MUSIXMATCH to FakePlainLyricsProvider("musixmatch") { request ->
+                    asked += request.title
+                    Result.success(result("musixmatch", "[00:01.00]$japanese / $spanish").takeIf { request.title == "seisyun complex" })
+                },
+            ),
+            settings = settings(
+                lyricsSearchSources = listOf(LyricsSearchSource.APPLE, LyricsSearchSource.MUSIXMATCH), wordByWordLyricsEnabled = true,
+            ).copy(searchOptions = LyricsSearchOptions(preferReadingAids = true)),
+            patient = true,
+        ).lookupLyricsForPlayback(context, title, "kessoku band", durationMs = 203_000L).getOrThrow()
+
+        assertEquals(listOf(title, "Another", "seisyun complex"), asked)
+        assertEquals(spanish, best?.wordByWordLines?.single()?.translatedText)
+    }
+
     private fun spicyResult() = result("spicy", "[00:01.00]word").copy(
         wordByWordLines = listOf(WordByWordLine(1000, 2000, "word", listOf(WordByWordSegment("word", 1000, 2000)))),
         access = LyricsAccess(1, Long.MAX_VALUE, "key", com.andsi.airlyrics.core.model.LyricsAttribution("Spicy Lyrics", emptyList())),

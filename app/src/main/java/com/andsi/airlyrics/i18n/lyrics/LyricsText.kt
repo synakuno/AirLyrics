@@ -125,7 +125,8 @@ internal fun Context.localizedLyricsLookupMessage(error: LyricsLookupException):
 /** What each source answered the last time that better lyrics were looked for. */
 internal fun Context.localizedLastSearch(): String {
     val report = LyricsSearchReport.last ?: return getString(R.string.ui_last_search_none)
-    val song = listOf(report.song.title, report.song.artist).filter { it.isNotBlank() }.joinToString(" · ")
+    val song = listOf(report.song.title, report.song.artist).filter { it.isNotBlank() }.joinToString(" · ") +
+        report.otherTitles.distinct().joinToString("") { "\n\u2248 $it" }
     if (report.isProtected) return "$song\n\n${getString(R.string.ui_last_search_protected)}"
     fun describe(answer: LyricsSearchReport.Answer): String {
         val error = answer.error

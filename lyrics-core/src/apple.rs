@@ -491,9 +491,17 @@ async fn resolve(
     let Some((&first, others)) = releases.split_first() else {
         return Ok(failure("NotFound", "Apple catalogue has no reliable match"));
     };
-    let result = client
+    let mut result = client
         .lyrics(&candidates[first], album, lookup_id, false)
         .await?;
+    if !client.language.starts_with("en") {
+        let names = client
+            .other_names(&candidates, &releases, title, artist)
+            .await;
+        if !names.is_empty() {
+            result["other_names"] = json!(names);
+        }
+    }
     // A single and an album have their own lyrics, and sometimes only one of them is translated. This is worth the
     // extra questions in English, the language that Apple translates into most.
     let lacks_translation = result["ttml"]
@@ -517,6 +525,8 @@ async fn resolve(
 }
 
 const MAX_OTHER_RELEASES: usize = 2;
+const MAX_NAMED_RELEASES: usize = 5;
+const OTHER_NAMES_TIMEOUT: Duration = Duration::from_secs(4);
 
 struct AppleClient<'a> {
     client: reqwest::Client,
@@ -586,6 +596,85 @@ impl<'a> AppleClient<'a> {
             .header("Origin", "https://music.apple.com")
             .header("User-Agent", UA)
             .header("Accept", "application/json")
+    }
+
+    /// How else the song is called: Apple has the same recording as "青春コンプレックス" in the album and as
+    /// "seisyun complex" elsewhere, and other catalogues only know one of them. Never fails, since it is only a help.
+    async fn other_names(
+        &self,
+        candidates: &[Candidate],
+        releases: &[usize],
+        title: &str,
+        artist: &str,
+    ) -> Vec<(String, String)> {
+        let releases: Vec<&Candidate> = releases
+            .iter()
+            .take(MAX_NAMED_RELEASES)
+            .map(|&index| &candidates[index])
+            .collect();
+        let mut names: Vec<(String, String)> = Vec::new();
+        let mut add = |name: &str, performer: &str| {
+            let same =
+                |left: &str, right: &str| left.trim().to_lowercase() == right.trim().to_lowercase();
+            let is_known = same(name, title) && same(performer, artist)
+                || names
+                    .iter()
+                    .any(|known| same(&known.0, name) && same(&known.1, performer));
+            if !is_known {
+                names.push((name.to_string(), performer.to_string()));
+            }
+        };
+        let is_foreign = crate::matching::has_cjk(title)
+            || releases
+                .iter()
+                .any(|release| crate::matching::has_cjk(&release.title));
+        if is_foreign {
+            let ids: Vec<&str> = releases.iter().map(|release| release.id.as_str()).collect();
+            let ask = async {
+                for tag in ["en-GB", "en-US"] {
+                    let found = self.names_in(&ids.join(","), tag).await.unwrap_or_default();
+                    if !found.is_empty() {
+                        return found;
+                    }
+                }
+                Vec::new()
+            };
+            for (name, performer) in tokio::time::timeout(OTHER_NAMES_TIMEOUT, ask)
+                .await
+                .unwrap_or_default()
+            {
+                add(&name, &performer);
+            }
+        }
+        for release in releases {
+            add(&release.title, &release.artist);
+        }
+        names
+    }
+
+    async fn names_in(&self, ids: &str, tag: &str) -> Option<Vec<(String, String)>> {
+        let url = format!("{}/v1/catalog/{}/songs", self.api, self.storefront);
+        let response = self
+            .headers(self.client.get(url))
+            .query(&[("ids", ids), ("l", tag)])
+            .send()
+            .await
+            .ok()?;
+        check_status(&response).ok()?;
+        let body: Value = response.json().await.ok()?;
+        let songs = body.get("data")?.as_array()?;
+        Some(
+            songs
+                .iter()
+                .filter_map(|song| {
+                    let attributes = song.get("attributes")?;
+                    Some((
+                        attributes.get("name")?.as_str()?.to_string(),
+                        attributes.get("artistName")?.as_str()?.to_string(),
+                    ))
+                })
+                .collect(),
+        )
     }
 
     async fn search(
@@ -1642,6 +1731,41 @@ mod tests {
         let result = resolve_english(server.url.clone()).await;
         assert_eq!(result["id"], "2");
         assert_eq!(server.requests().len(), 4);
+        server.finish();
+    }
+
+    #[tokio::test]
+    async fn the_name_in_english_comes_with_the_lyrics() {
+        let song = |id: &str, name: &str| json!({"id":id,"attributes":{"name":name,"artistName":"kessoku band","albumName":"","durationInMillis":203_000}});
+        let server = crate::test_http::Server::new(vec![
+            http_json(json!({"results":{"songs":{"data":[song("1", "青春コンプレックス")]}}})),
+            document(SAMPLE),
+            http_json(json!({"data":[song("1", "seisyun complex")]})),
+        ]);
+        let result = resolve(
+            "青春コンプレックス",
+            "kessoku band",
+            "",
+            203_000,
+            "user",
+            "developer",
+            "es",
+            "zh-Hans",
+            0,
+            &server.url,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["ok"], true);
+        assert_eq!(
+            result["other_names"],
+            json!([["seisyun complex", "kessoku band"]])
+        );
+        let requests = server.requests();
+        assert!(
+            requests[2].contains("ids=1") && requests[2].contains("l=en-GB"),
+            "{requests:?}"
+        );
         server.finish();
     }
 }

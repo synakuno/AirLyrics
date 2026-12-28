@@ -138,6 +138,7 @@ object LyricsRepository {
 
 private const val SOURCES_AT_ONCE = 3
 private const val SAME_RECORDING_MS = 3_000L
+private const val MAX_OTHER_NAMES = 3
 private typealias Question = (LyricsLookupCancellationToken?) -> Result<LyricsProviderResult?>
 
 internal val wordLookupStartBudget = 4.seconds
@@ -282,8 +283,11 @@ internal class LyricsRepositoryEngine(
         ask(sources.filter { answers[it]?.mayImproveSoon() == true }, request)
         // The name that each source knows the song by, if it is not the one of the player.
         val renamed = mutableMapOf<LyricsSearchSource, LyricsLookupRequest>()
-        otherName(request, answers.values.mapNotNull { it.getOrNull() })?.let { (title, artist) ->
+        val otherTitles = mutableListOf<String>()
+        for ((title, artist) in otherNames(request, answers.values.mapNotNull { it.getOrNull() })) {
             val unaware = sources.filter { source -> answers[source]?.let { it.isSuccess && it.getOrNull() == null } == true }
+            if (unaware.isEmpty()) break
+            otherTitles += title
             val other = request.copy(title = title, artist = artist)
             ask(unaware, other)
             unaware.filter { answers[it]?.getOrNull() != null }.forEach { renamed[it] = other }
@@ -302,7 +306,7 @@ internal class LyricsRepositoryEngine(
             LyricsSearchReport(
                 SongIdentity(request.title, request.artist, request.album, request.durationMs),
                 answers.map { (source, answer) -> LyricsSearchReport.answer(source, answer, aids.language) }, chosen?.providerId,
-                english = english,
+                english = english, otherTitles = otherTitles,
             ),
         )
         return chosen
@@ -316,15 +320,19 @@ internal class LyricsRepositoryEngine(
         return combiner.best(found, onlyWords = true) ?: combiner.best(found, onlyWords = false)
     }
 
-    /** The title and the artist of the same recording in another script, as in "Seishun Complex" and "青春コンプレックス". */
-    private fun otherName(request: LyricsLookupRequest, found: List<LyricsProviderResult>): Pair<String, String>? {
-        if (request.durationMs <= 0L) return null
+    /** The titles and artists of the same recording in another script, as in "Seishun Complex" and "青春コンプレックス". */
+    private fun otherNames(request: LyricsLookupRequest, found: List<LyricsProviderResult>): List<Pair<String, String>> {
+        if (request.durationMs <= 0L) return emptyList()
         fun String.isForeign() = LanguageGuess.needsRomanization(this)
-        return found.firstOrNull { lyrics ->
+        val matched = found.filter { lyrics ->
             abs(lyrics.matchedDurationMs - request.durationMs) <= SAME_RECORDING_MS && lyrics.matchedArtist.isNotBlank() &&
                 lyrics.matchedTitle.isNotBlank() &&
                 (lyrics.matchedTitle.isForeign() != request.title.isForeign() || lyrics.matchedArtist.isForeign() != request.artist.isForeign())
-        }?.let { it.matchedTitle to it.matchedArtist }
+        }.map { it.matchedTitle to it.matchedArtist }
+        return (found.flatMap { it.otherNames } + matched)
+            .distinctBy { (title, artist) -> title.lowercase() to artist.lowercase() }
+            .filterNot { (title, artist) -> title.equals(request.title, ignoreCase = true) && artist.equals(request.artist, ignoreCase = true) }
+            .take(MAX_OTHER_NAMES)
     }
 
     /** What each one answers, in the same order. */

@@ -66,7 +66,7 @@ object AppleLyricsProvider : LyricsProvider {
             fallbackArtist = request.artist,
             fallbackAlbum = request.album,
             fallbackDurationMs = request.durationMs,
-        )
+        )?.copy(otherNames = otherNames(jsonText))
         if (BuildConfig.DEBUG) {
             android.util.Log.d(
                 "AirLyricsLyrics",
@@ -135,6 +135,12 @@ object AppleLyricsProvider : LyricsProvider {
             matchedAlbum = json.optString("album", fallbackAlbum),
             matchedDurationMs = json.optLong("duration_ms", fallbackDurationMs),
         )
+    }
+
+    internal fun otherNames(jsonText: String): List<Pair<String, String>> {
+        val names = JSONObject(jsonText).optJSONArray("other_names") ?: return emptyList()
+        return List(names.length()) { names.optJSONArray(it) }.mapNotNull { name -> name?.let { it.optString(0) to it.optString(1) } }
+            .filter { (title, artist) -> title.isNotBlank() && artist.isNotBlank() }
     }
 
     private fun parseWordByWord(json: JSONObject, translatedLrc: String?): List<WordByWordLine> {

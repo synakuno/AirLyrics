@@ -6,6 +6,7 @@ Added
 
 Improved
 - The classic mode and the Now Bar also show the romaji as it is sung.
+- Apple Music tells the English name of the song too, and the other sources are tried with it: "青春コンプレックス" and "seisyun complex" give the same lyrics.
 
 Fixed
 - Songs that already had saved lyrics timed word by word did not get the romaji, the translation, or the voices that were found later.

@@ -6,6 +6,7 @@ Añadido
 
 Mejorado
 - El modo clásico y la Now Bar también muestran el romaji a medida que se canta.
+- Apple Music dice cómo se llama también la canción en inglés, y las demás fuentes se prueban con ese nombre: «青春コンプレックス» y «seisyun complex» dan la misma letra.
 
 Arreglado
 - Las canciones que ya tenían guardada una letra palabra a palabra no recibían después el romaji, la traducción ni las voces que se encontraban.

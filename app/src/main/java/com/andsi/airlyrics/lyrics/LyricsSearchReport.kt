@@ -15,6 +15,8 @@ internal data class LyricsSearchReport(
     val isProtected: Boolean = false,
     /** What was answered when the English translation was asked for, after nobody had the one of the app. */
     val english: List<Answer> = emptyList(),
+    /** The other titles that the sources without lyrics were asked for. */
+    val otherTitles: List<String> = emptyList(),
 ) {
     data class Answer(
         val source: LyricsSearchSource,

@@ -178,7 +178,7 @@ fn match_text(text: &str) -> String {
         .collect()
 }
 
-fn has_cjk(value: &str) -> bool {
+pub(crate) fn has_cjk(value: &str) -> bool {
     value
         .chars()
         .any(|c| matches!(c, '\u{3040}'..='\u{30ff}' | '\u{3400}'..='\u{9fff}'))
