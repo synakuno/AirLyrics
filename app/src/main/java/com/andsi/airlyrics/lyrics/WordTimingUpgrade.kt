@@ -29,7 +29,8 @@ internal object WordTimingUpgrade {
         shown: LyricsProviderResult,
     ) {
         if (!settings.autoSearchOnline || !settings.autoSaveLocal || !shown.canBeUpgraded()) return
-        val aids = if (settings.effectiveSearchOptions.preferReadingAids) ReadingAids(AppLanguage.code(context)) else null
+        val options = settings.effectiveSearchOptions
+        val aids = if (options.preferReadingAids) ReadingAids(AppLanguage.code(context), options.acceptEnglishTranslation) else null
         val lacksWords = settings.wordByWordLyricsEnabled && shown.precision == LyricsPrecision.LINE
         if (!lacksWords && (aids == null || aids.score(shown) == ReadingAids.BEST)) return
         if (!remember(context, song, settings.lyricsSearchSources, aids)) return
@@ -53,7 +54,7 @@ internal object WordTimingUpgrade {
         val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         val key = song.storageKey() + sources.map { it.key }.sorted().joinToString(",", prefix = "|") +
-            aids?.let { "|${it.language}+" }.orEmpty()
+            aids?.let { "|${it.key}+2" }.orEmpty()
         if (now - preferences.getLong(key, 0L) in 0 until RETRY_AFTER_MS) return false
         preferences.edit {
             if (preferences.all.size >= MAX_REMEMBERED) clear()

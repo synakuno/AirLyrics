@@ -1,7 +1,6 @@
 package com.andsi.airlyrics.lyrics
 
 import com.andsi.airlyrics.lyrics.parser.LrcLine
-import com.andsi.airlyrics.lyrics.parser.LrcParser
 import java.text.Normalizer
 import java.util.Locale
 import kotlin.math.abs
@@ -36,7 +35,7 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
             for (lender in lenders) {
                 if (aids.score(best) == ReadingAids.BEST) break
                 val richer = addTo(lyrics, lender) ?: continue
-                if (aids.score(richer) > aids.score(best)) best = richer.copy(providerId = "${lyrics.providerId}$SEPARATOR${lender.providerId}")
+                if (aids.score(richer) > aids.score(best)) best = richer.copy(providerId = (lyrics.providerId.split(SEPARATOR) + lender.providerId).distinct().joinToString(SEPARATOR))
             }
             lyrics = best
         }
@@ -59,7 +58,7 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
     }
 
     private fun withTranslation(base: LyricsProviderResult, lender: LyricsProviderResult): LyricsProviderResult? {
-        val lines = base.lyricLines()
+        val lines = base.linesToTranslate()
         val backing = lender.wordByWordLines.filter { it.isBackground && it.text.isNotBlank() }
         val known = Lines(
             lender.lyricLines().map { Line(it.timeMs, it.text, it.translation.orEmpty()) } +
@@ -80,17 +79,35 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
         )
     }
 
-    private fun LyricsProviderResult.lyricLines(): List<LrcLine> =
-        LrcParser.parseWithTranslation(lineLrc, translatedLrc).filter { !it.isMetadata && it.text.isNotBlank() }
+    /**
+     * The words know every line, while in line by line lyrics two singers who start together look like a line and its
+     * translation. For the same reason, no two lines keep exactly the same time.
+     */
+    private fun LyricsProviderResult.linesToTranslate(): List<LrcLine> {
+        val plain = lyricLines()
+        val words = wordByWordLines.filter { !it.isBackground && it.text.isNotBlank() }
+        val lines = if (words.size < plain.size) plain else words.sortedBy { it.startMs }.map { LrcLine(it.startMs, it.text.trim()) }
+        var lastTime = -1L
+        return lines.map { line ->
+            lastTime = maxOf(line.timeMs / 10, lastTime + 1)
+            line.copy(timeMs = lastTime * 10)
+        }
+    }
 
     private class Line(val timeMs: Long, text: String, val value: String = "") {
-        val key = Normalizer.normalize(text, Normalizer.Form.NFKC).lowercase(Locale.ROOT).filter(Char::isLetterOrDigit)
+        private val plain = Normalizer.normalize(text, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
+        val key = plain.filter(Char::isLetterOrDigit)
+
+        /** Some write the backing voices in parentheses after the line, and others apart or not at all. */
+        val leadKey = plain.replace(parentheses, "").filter(Char::isLetterOrDigit).ifEmpty { key }
+        val leadValue: String get() = if (leadKey == key) value else value.replace(parentheses, " ").replace(spaces, " ")
     }
 
     /** The lines of a lender with what they carry, which can be nothing. */
     private class Lines(lines: List<Line>) {
         private val lines = lines.filter { it.key.isNotEmpty() }
         private val byText = this.lines.groupBy { it.key }
+        private val byLead = this.lines.groupBy { it.leadKey }
 
         /** Null unless nearly every line of the song is also here, and at least half of them bring something. */
         fun pair(wanted: List<Line>): Pairing? {
@@ -109,9 +126,13 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
             /** Null if the line is not here, and empty if it is but carries nothing. */
             fun find(line: Line): String? {
                 if (line.key.isEmpty()) return null
-                val same = byText[line.key] ?: return joined(line) ?: similar(line)
-                return (same.filter { it.value.isNotBlank() }.minByOrNull { distance(it, line) } ?: same.first()).value.trim()
+                byText[line.key]?.let { return nearest(it, line).value.trim() }
+                byLead[line.leadKey]?.let { return nearest(it, line).leadValue.trim() }
+                return joined(line) ?: similar(line)
             }
+
+            private fun nearest(same: List<Line>, line: Line): Line =
+                same.filter { it.value.isNotBlank() }.minByOrNull { distance(it, line) } ?: same.first()
 
             /** Versions often cut a long line in two or three. */
             private fun joined(line: Line): String? = lines.indices.firstNotNullOfOrNull { start ->
@@ -150,6 +171,8 @@ internal class LyricsCombiner(private val aids: ReadingAids) {
         /** Between the sources of lyrics put together, the first of which has the words. */
         const val SEPARATOR = "+"
         private const val MAX_PIECES = 3
+        private val parentheses = Regex("""\([^)]*\)""")
+        private val spaces = Regex("""\s+""")
         private const val SAME_MOMENT_MS = 1_500L
         private const val MIN_LIKENESS = .7
     }

@@ -24,6 +24,7 @@ object AppleLyricsProvider : LyricsProvider {
     override val id = "apple"
     override val name = "Apple Music"
     override val supportsWordTiming = true
+    override val translatesOnRequest = true
 
     private const val CACHE_LIMIT = 32
     private val cache = object : LinkedHashMap<String, LyricsProviderResult?>(CACHE_LIMIT, 0.75f, true) {
@@ -54,7 +55,7 @@ object AppleLyricsProvider : LyricsProvider {
                 mediaUserToken = session.mediaUserToken,
                 developerToken = developerToken,
                 storefront = session.storefront,
-                language = AppleMusicLocale.lyricsLanguage(AppLanguage.code(request.context)),
+                language = AppleMusicLocale.lyricsLanguage(request.language()),
                 lookupId = lookupId,
             )
         }
@@ -253,6 +254,8 @@ object AppleLyricsProvider : LyricsProvider {
     private fun isHan(character: Char): Boolean =
         character.code in 0x3400..0x9FFF || character.code in 0xF900..0xFAFF
 
+    private fun LyricsLookupRequest.language() = if (englishTranslation) "en" else AppLanguage.code(context)
+
     private fun key(request: LyricsLookupRequest) =
-        listOf(request.title, request.artist, request.durationMs, AppLanguage.code(request.context)).joinToString("\u0000")
+        listOf(request.title, request.artist, request.durationMs, request.language()).joinToString("\u0000")
 }

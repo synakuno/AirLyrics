@@ -1,17 +1,27 @@
 package com.andsi.airlyrics.lyrics
 
-import com.andsi.airlyrics.lyrics.display.isChinese
+import com.andsi.airlyrics.lyrics.parser.LrcLine
 import com.andsi.airlyrics.lyrics.parser.LrcParser
 
 /** Tells how well a version of a song can be followed by somebody who uses the app in the [language]. */
-internal class ReadingAids(val language: String) {
-    /** From 0 to [BEST]. Romaji and a translation into the language weigh the same; another translation, half. */
+internal class ReadingAids(val language: String, val acceptsEnglish: Boolean = false) {
+    /** What the results depend on, to know when it is worth looking again. */
+    val key = if (acceptsEnglish) "$language,$ENGLISH" else language
+
+    /** From 0 to [BEST]. Romaji and a translation into the language weigh the same; one into English, half, if it is welcome. */
     fun score(result: LyricsProviderResult): Int {
-        val lines = LrcParser.parseWithTranslation(result.lineLrc, result.translatedLrc).filter { !it.isMetadata && it.text.isNotBlank() }
+        val lines = result.lyricLines()
         if (lines.isEmpty()) return 0
         if (LanguageGuess.isIn(lines.map { it.text }, language)) return BEST
-        val translations = lines.mapNotNull { line -> line.translation?.takeIf { it.isNotBlank() } }
-        return romajiScore(result, lines.map { it.text }) + translationScore(translations, lines.size)
+        return romajiScore(result, lines.map { it.text }) + translationScore(lines)
+    }
+
+    /** True if asking for the English translation can still add something. */
+    fun wantsEnglish(result: LyricsProviderResult): Boolean {
+        val lines = result.lyricLines()
+        val texts = lines.map { it.text }
+        return acceptsEnglish && texts.isNotEmpty() && translationScore(lines) == 0 &&
+            !LanguageGuess.isIn(texts, language) && !LanguageGuess.isIn(texts, ENGLISH)
     }
 
     private fun romajiScore(result: LyricsProviderResult, texts: List<String>): Int {
@@ -20,21 +30,26 @@ internal class ReadingAids(val language: String) {
         return if (foreign.isNotEmpty() && foreign.count { it.romanizedText.isNotBlank() } * 2 >= foreign.size) FULL else 0
     }
 
-    private fun translationScore(translations: List<String>, total: Int): Int {
+    private fun translationScore(lines: List<LrcLine>): Int {
+        val translations = lines.mapNotNull { line -> line.translation?.takeIf { it.isNotBlank() } }
         // Lines that are already understood, such as those in English inside a Japanese song, often go without one.
-        if (translations.size * 2 < total) return 0
+        if (translations.size * 2 < lines.size) return 0
         val parts = translations.flatMap { it.split(" / ", "\n") }
         return when {
             LanguageGuess.isIn(parts, language) -> FULL
-            // Chinese services add theirs to everything, so it says nothing good about the lyrics.
-            parts.count { it.isChinese() } * 2 >= parts.size -> 0
-            else -> HALF
+            acceptsEnglish && LanguageGuess.isIn(parts, ENGLISH) -> HALF
+            else -> 0
         }
     }
 
     companion object {
         const val BEST = 4
+        const val ENGLISH = "en"
         private const val FULL = 2
         private const val HALF = 1
     }
 }
+
+/** The sung lines with their translation, without credits. */
+internal fun LyricsProviderResult.lyricLines(): List<LrcLine> =
+    LrcParser.parseWithTranslation(lineLrc, translatedLrc).filter { !it.isMetadata && it.text.isNotBlank() }

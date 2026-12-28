@@ -612,12 +612,12 @@ impl<'a> AppleClient<'a> {
     }
 
     /// None when there is no language to ask for or Apple does not answer; the general request follows.
-    async fn localized_ttml(&self, song_url: &str) -> Option<String> {
+    async fn localized_ttml(&self, song_url: &str, kind: &str) -> Option<String> {
         if self.language.is_empty() {
             return None;
         }
         let response = self
-            .headers(self.client.get(format!("{song_url}/syllable-lyrics")))
+            .headers(self.client.get(format!("{song_url}/{kind}")))
             .query(&[
                 ("l[lyrics]", self.language),
                 ("l[script]", "en-Latn"),
@@ -653,7 +653,10 @@ impl<'a> AppleClient<'a> {
         );
         // The languages that Apple's own player asks for: translation, singers, and romanization
         // come in the same document, which is handed over whole.
-        if let Some(ttml) = self.localized_ttml(&song_url).await {
+        for kind in ["syllable-lyrics", "lyrics"] {
+            let Some(ttml) = self.localized_ttml(&song_url, kind).await else {
+                continue;
+            };
             let (mut result, _) = parse_native(&ttml);
             if result["ok"] == true {
                 describe(&mut result, candidate, album);
@@ -730,6 +733,13 @@ impl<'a> AppleClient<'a> {
         }
         if result["ok"] == true {
             describe(&mut result, candidate, album);
+            // The general request always brings the Chinese translation, of no use in other languages.
+            if !self.language.is_empty() {
+                result["translated_lrc"] = Value::Null;
+                for line in result["word_by_word"].as_array_mut().into_iter().flatten() {
+                    line["translated_text"] = Value::Null;
+                }
+            }
         }
         Ok(result)
     }
@@ -1481,6 +1491,7 @@ mod tests {
 
         let server = crate::test_http::Server::new(vec![
             "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
             http_json(details("42", Some(SAMPLE))),
         ]);
         let result = manual_request(
@@ -1496,7 +1507,8 @@ mod tests {
         .unwrap();
         assert_eq!(result["ok"], true);
         assert!(result.get("ttml").is_none());
-        assert_eq!(server.requests().len(), 2);
+        assert!(result["translated_lrc"].is_null());
+        assert_eq!(server.requests().len(), 3);
         server.finish();
     }
 }

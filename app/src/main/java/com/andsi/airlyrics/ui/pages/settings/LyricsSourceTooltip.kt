@@ -61,11 +61,19 @@ internal class LyricsSourcePopup(private val host: MainUiHost) {
                         uiActions.toggleLyricsAutoSave()
                     },
                 )
+                val english = ExpandableSection(
+                    panelSwitch(host, getString(R.string.ui_accept_english_translation), settings.searchOptions.acceptEnglishTranslation) {
+                        uiActions.setSearchOptions(lyricsSettingsState().searchOptions.copy(acceptEnglishTranslation = it))
+                    },
+                    initiallyExpanded = settings.searchOptions.preferReadingAids,
+                )
                 addView(
                     panelSwitch(host, getString(R.string.ui_prefer_reading_aids), settings.searchOptions.preferReadingAids) {
                         uiActions.setSearchOptions(lyricsSettingsState().searchOptions.copy(preferReadingAids = it))
+                        english.setExpanded(it)
                     },
                 )
+                if (resources.configuration.locales[0].language != "en") addView(english)
                 addView(
                     actionButton(host, getString(R.string.ui_recommended_source_order)) {
                         onRecommendedOrder()

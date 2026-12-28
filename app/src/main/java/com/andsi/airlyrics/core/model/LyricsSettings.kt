@@ -28,6 +28,8 @@ data class LyricsSearchOptions(
     val wordSources: List<WordLyricsSource> = listOf(WordLyricsSource.NETEASE),
     /** Romaji and a translation into the language of the app count more than the order of the sources. */
     val preferReadingAids: Boolean = false,
+    /** With [preferReadingAids], an English translation when no source has one into the language of the app. */
+    val acceptEnglishTranslation: Boolean = false,
 )
 
 enum class WordLyricsSource(val key: String) {

@@ -8,11 +8,11 @@ internal object LanguageGuess {
     private const val MIN_SHARE = .08
 
     private val commonWords = mapOf(
-        "es" to "que el la los las un una y en es por con para mi tu se lo me te no de del al yo si como más pero cuando está soy eres",
+        "es" to "que el la los las un una y en es por con para mi tu se lo me te no de del al yo si como más pero cuando está soy eres a ti tú su le nos ya qué sin",
         "en" to "the and you i to of in is it my that me for on your with be we are was this not have but what when i'm don't it's",
         "fr" to "le la les un une et est je tu que qui dans pour pas ne des du de mon ton ma ce il elle nous vous sur avec mais c'est j'ai",
         "de" to "der die das und ich du ist nicht ein eine zu in den mit mir dir es wir sie auf so wie wenn mein dein für von dem bin",
-        "it" to "il lo la gli le un una e che di non per con mi ti è sono io tu nel del della come ma se si più questo quando mia mio",
+        "it" to "il lo la gli le un una e che di non per con mi ti è sono io tu nel del della come ma se si più questo quando mia mio a su ma",
         "pt" to "que o a os as um uma e em é por com para meu minha você não de do da eu se como mais mas quando está sou no na",
     ).mapValues { (_, words) -> words.split(' ').toSet() }
 

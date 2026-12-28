@@ -3,6 +3,8 @@ package com.andsi.airlyrics.lyrics
 import com.andsi.airlyrics.core.model.LyricsAttribution
 import com.andsi.airlyrics.lyrics.display.LyricsCardTimeline
 import com.andsi.airlyrics.lyrics.parser.LrcParser
+import com.andsi.airlyrics.lyrics.providers.AppleLyricsProvider
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -118,5 +120,81 @@ class LyricsCombinerTest {
         assertSame(base, combiner.complete(base, listOf(lent)))
         assertNull(combiner.best(listOf(lyrics("lrclib", words = false)), onlyWords = true))
         assertTrue(requireNotNull(combiner.best(listOf(lyrics("lrclib", words = false)), onlyWords = false)).score > 0)
+    }
+
+    private val realApple: LyricsProviderResult by lazy {
+        val ttml = requireNotNull(javaClass.getResource("/apple/rainbow-tr-zh-Hans.ttml")).readText()
+            .replace(Regex("<translations>.*</translations>"), "")
+        val json = JSONObject().put("ok", true).put("ttml", ttml).put("title", "Song").toString()
+        requireNotNull(AppleLyricsProvider.parse(json, "", "", "", 0L))
+    }
+
+    private val realTexts by lazy { realApple.wordByWordLines.filter { !it.isBackground }.map { it.text } }
+
+    /** The same song as another service would write it, with its own times and a translation numbered by line. */
+    private fun otherService(id: String, words: Boolean, translated: Boolean) = LyricsProviderResult(
+        providerId = id,
+        providerName = id,
+        lineLrc = realTexts.mapIndexed { index, text ->
+            "[%02d:%02d.00]%s%s".format((index * 5 + 9) / 60, (index * 5 + 9) % 60, text, if (translated) " / y te digo que no $index" else "")
+        }.joinToString("\n"),
+        wordByWordLines = if (!words) emptyList() else realTexts.mapIndexed { index, text ->
+            val start = (index * 5 + 9) * 1_000L
+            WordByWordLine(start, start + 4_000, text, listOf(WordByWordSegment(text, start, start + 4_000)))
+        },
+    )
+
+    @Test
+    fun aRealAppleDocumentTakesTheTranslationOfAnotherSource() {
+        val combined = combiner.complete(realApple, listOf(otherService("musixmatch", words = false, translated = true)))
+        assertEquals("apple+musixmatch", combined.providerId)
+        assertEquals(realApple.wordByWordLines.map { it.segments }, combined.wordByWordLines.map { it.segments })
+        assertEquals(realApple.wordByWordLines.count { it.isBackground }, combined.wordByWordLines.count { it.isBackground })
+        val main = combined.wordByWordLines.filter { !it.isBackground }
+        main.forEach { line ->
+            val number = line.translatedText.removePrefix("y te digo que no ").toInt()
+            assertEquals("Each line keeps its own translation", line.text, realTexts[number])
+        }
+        assertEquals(realTexts.size, main.size)
+        val card = LyricsCardTimeline.of(LrcParser.parse(combined.lineLrc), combined.wordByWordLines)
+        assertTrue(card.lines.filter { !it.isBackground }.all { it.translation.isNotEmpty() })
+    }
+
+    @Test
+    fun anotherSourceTakesTheTranslationOfARealAppleDocument() {
+        val kugou = otherService("kugou", words = true, translated = false)
+        val apple = combiner.complete(realApple, listOf(otherService("x", words = false, translated = true))).copy(providerId = "apple")
+        val combined = combiner.complete(kugou, listOf(apple))
+        assertEquals("kugou+apple", combined.providerId)
+        assertEquals(kugou.wordByWordLines.map { it.segments }, combined.wordByWordLines.map { it.segments })
+        assertTrue(combined.wordByWordLines.all { it.translatedText.startsWith("y te digo que no ") })
+    }
+
+    @Test
+    fun backingVoicesInParenthesesDoNotGetInTheWay() {
+        val base = lyrics("apple", texts = listOf("I will wait (I will wait)", "for you tonight", "and nobody else"))
+        val lender = lyrics(
+            "musixmatch",
+            texts = listOf("I will wait", "For you, tonight (oh)", "and nobody else"),
+            translations = listOf("te voy a esperar", "a ti en la noche (oh)", "y a nadie m\u00e1s que a ti"),
+        )
+        assertEquals(
+            listOf("te voy a esperar", "a ti en la noche", "y a nadie m\u00e1s que a ti"),
+            combiner.complete(base, listOf(lender)).wordByWordLines.map { it.translatedText },
+        )
+    }
+
+    @Test
+    fun singersWhoStartTogetherKeepTheirOwnLines() {
+        val base = lyrics("apple", texts = listOf("stay with me", "never let me go", "until the morning"))
+        val duet = base.copy(
+            lineLrc = "[00:10.00]stay with me\n[00:10.00]never let me go\n[00:18.00]until the morning",
+            wordByWordLines = base.wordByWordLines.mapIndexed { index, line -> if (index == 1) line.copy(startMs = 10_000L) else line },
+        )
+        val spanishLines = listOf("qu\u00e9date con mi amor", "no me dejes", "hasta que est\u00e9 el sol")
+        val lender = lyrics("musixmatch", texts = base.wordByWordLines.map { it.text }, translations = spanishLines)
+        val combined = combiner.complete(duet, listOf(lender))
+        assertEquals(spanishLines, combined.wordByWordLines.map { it.translatedText })
+        assertEquals(spanishLines, combined.translations())
     }
 }

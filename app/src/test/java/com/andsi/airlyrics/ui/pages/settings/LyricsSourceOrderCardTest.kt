@@ -1031,7 +1031,7 @@ class LyricsSourceOrderCardTest {
         val popup = requireNotNull(shadowOf(activity.application).latestPopupWindow)
         assertTrue(popup.isShowing)
         val switches = popup.contentView.descendantsAndSelf().filterIsInstance<CompoundButton>().toList()
-        assertEquals(3, switches.size)
+        assertEquals("The one about English is only for other languages", 3, switches.size)
         switches.single { it.text == host.getString(R.string.ui_prefer_reading_aids) }.performClick()
         assertTrue(LyricsSettingsStore.getSearchOptions(context).preferReadingAids)
         switches.single { it.text == host.getString(R.string.ui_auto_search) }.performClick()

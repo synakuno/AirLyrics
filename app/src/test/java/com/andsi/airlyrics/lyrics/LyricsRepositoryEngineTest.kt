@@ -949,6 +949,49 @@ class LyricsRepositoryEngineTest {
         assertEquals("Nothing can be replaced later", "spicy", lookup(preferred = true, patient = false, autoSave = false))
     }
 
+    @Test
+    fun englishIsAskedForOnlyWhenNoSourceHasTheLanguageOfTheApp() {
+        context.getSharedPreferences(AppLanguage.PREFS, Context.MODE_PRIVATE).edit().putString(AppLanguage.KEY_MODE, "es").commit()
+        val korean = "\ub108\uc758 \uc774\ub984\uc744 \ubd80\ub978\ub2e4"
+        val word = listOf(
+            WordByWordLine(1_000, 2_000, korean, listOf(WordByWordSegment(korean, 1_000, 2_000)), romanizedText = "neoui ireumeul"),
+        )
+        val plain = result("musixmatch", "[00:01.00]$korean").copy(wordByWordLines = word)
+        val english = plain.copy(lineLrc = "[00:01.00]$korean / and I call your name in the night")
+        val spanish = result("lrclib", "[00:01.00]$korean / y te llamo en la noche")
+        val order = mutableListOf<String>()
+        fun lookup(accepted: Boolean, last: LyricsProviderResult?): String? {
+            order.clear()
+            return engine(
+                onlineProviders = mapOf(
+                    LyricsSearchSource.MUSIXMATCH to FakePlainLyricsProvider("musixmatch") { request ->
+                        order += if (request.englishTranslation) "english" else "musixmatch"
+                        Result.success(if (request.englishTranslation) english else plain)
+                    }.apply {
+                        supportsWordTiming = true
+                        translatesOnRequest = true
+                    },
+                    LyricsSearchSource.LRCLIB to FakePlainLyricsProvider("lrclib") {
+                        order += "lrclib"
+                        Result.success(last)
+                    }.apply { supportsWordTiming = true },
+                ),
+                settings = settings(
+                    lyricsSearchSources = listOf(LyricsSearchSource.MUSIXMATCH, LyricsSearchSource.LRCLIB), wordByWordLyricsEnabled = true,
+                ).copy(searchOptions = LyricsSearchOptions(preferReadingAids = true, acceptEnglishTranslation = accepted)),
+                patient = true,
+            ).lookupLyricsForPlayback(context, "Song", "Artist", durationMs = 180_000L).getOrThrow()
+                ?.wordByWordLines?.single()?.translatedText
+        }
+
+        assertEquals("and I call your name in the night", lookup(accepted = true, last = null))
+        assertEquals(listOf("musixmatch", "lrclib", "english"), order)
+        assertEquals("y te llamo en la noche", lookup(accepted = true, last = spanish))
+        assertEquals(listOf("musixmatch", "lrclib"), order)
+        assertEquals("", lookup(accepted = false, last = null))
+        assertEquals(listOf("musixmatch", "lrclib"), order)
+    }
+
     private fun spicyResult() = result("spicy", "[00:01.00]word").copy(
         wordByWordLines = listOf(WordByWordLine(1000, 2000, "word", listOf(WordByWordSegment("word", 1000, 2000)))),
         access = LyricsAccess(1, Long.MAX_VALUE, "key", com.andsi.airlyrics.core.model.LyricsAttribution("Spicy Lyrics", emptyList())),
@@ -1022,6 +1065,7 @@ class LyricsRepositoryEngineTest {
 
         override val name: String = id
         override var supportsWordTiming: Boolean = id == "spicy" || id == "apple"
+        override var translatesOnRequest: Boolean = false
         private val requests = mutableListOf<LyricsLookupRequest>()
         val calls: Int
             get() = requests.size

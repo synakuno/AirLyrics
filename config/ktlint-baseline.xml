@@ -148,12 +148,12 @@
         <error line="76" column="21" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/core/model/LyricsSettings.kt">
-        <error line="76" column="21" source="standard:trailing-comma-on-declaration-site" />
-        <error line="108" column="59" source="standard:trailing-comma-on-declaration-site" />
-        <error line="130" column="17" source="standard:trailing-comma-on-declaration-site" />
-        <error line="145" column="51" source="standard:trailing-comma-on-declaration-site" />
-        <error line="159" column="19" source="standard:trailing-comma-on-declaration-site" />
-        <error line="174" column="27" source="standard:trailing-comma-on-declaration-site" />
+        <error line="78" column="21" source="standard:trailing-comma-on-declaration-site" />
+        <error line="110" column="59" source="standard:trailing-comma-on-declaration-site" />
+        <error line="132" column="17" source="standard:trailing-comma-on-declaration-site" />
+        <error line="147" column="51" source="standard:trailing-comma-on-declaration-site" />
+        <error line="161" column="19" source="standard:trailing-comma-on-declaration-site" />
+        <error line="176" column="27" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/core/model/ThemeAccent.kt">
         <error line="8" column="21" source="standard:trailing-comma-on-declaration-site" />
@@ -219,7 +219,7 @@
         <error line="26" column="12" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/lyrics/LyricsRepository.kt">
-        <error line="378" column="28" source="standard:trailing-comma-on-declaration-site" />
+        <error line="395" column="28" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/lyrics/exporter/BatchLyricsExporter.kt">
         <error line="36" column="94" source="standard:wrapping" />
@@ -241,7 +241,7 @@
         <error line="113" column="9" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/lyrics/providers/MusixmatchLyricsProvider.kt">
-        <error line="47" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="51" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/lyrics/search/AutomaticWordLyrics.kt">
         <error line="80" column="10" source="standard:wrapping" />
@@ -321,7 +321,7 @@
         <error line="670" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/settings/store/LyricsSettingsStore.kt">
-        <error line="183" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="184" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/andsi/airlyrics/ui/components/AirTonalButtonStyle.kt">
         <error line="25" column="11" source="standard:trailing-comma-on-declaration-site" />

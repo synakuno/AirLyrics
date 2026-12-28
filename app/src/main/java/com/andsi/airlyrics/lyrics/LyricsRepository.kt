@@ -192,7 +192,7 @@ internal class LyricsRepositoryEngine(
             val wordRequest = request.copy(wantWords = true)
             // Comparing takes longer than keeping the first one, so it is left for later if the result can be replaced.
             val aids = if (options.preferReadingAids && (patient || !settings.autoSaveLocal)) {
-                ReadingAids(AppLanguage.code(context))
+                ReadingAids(AppLanguage.code(context), options.acceptEnglishTranslation)
             } else null
 
             val cached = bestWordLyrics(wordSources, aids) { (_, source) ->
@@ -214,9 +214,11 @@ internal class LyricsRepositoryEngine(
                 prefetched[source] = attempt
                 attempt.getOrNull()
             }
-            words?.let { return@runCatching commit(it) }
+            // English only comes in once every source has been asked for the language of the app.
+            val askedAll = wordSources.all { (_, source) -> source in prefetched }
+            words?.let { return@runCatching commit(if (askedAll) withEnglish(it, aids, sources, wordRequest) else it) }
 
-            val selected = lookupFallback(sources, request, prefetched, aids)
+            val selected = lookupFallback(sources, request, prefetched, aids)?.let { withEnglish(it, aids, sources, request) }
             cancellationToken?.throwIfCancellationRequested()
             selected?.let {
                 attachLocalWordByWordLyricsIfAvailable(
@@ -224,6 +226,21 @@ internal class LyricsRepositoryEngine(
                 )
             }
         }
+    }
+
+    /** Asks the sources that translate into one language at a time for the English one, if it is welcome and still missing. */
+    private fun withEnglish(
+        found: LyricsProviderResult,
+        aids: ReadingAids?,
+        sources: List<LyricsSearchSource>,
+        request: LyricsLookupRequest,
+    ): LyricsProviderResult {
+        if (aids == null || !aids.wantsEnglish(found)) return found
+        val english = sources.withIndex().filter { (_, source) -> onlineLyricsProviders[source]?.translatesOnRequest == true }
+            .mapNotNull { (index, source) ->
+                fetchProvider(source, index, sources.size, request.copy(englishTranslation = true)).getOrNull()
+            }
+        return LyricsCombiner(aids).complete(found, english)
     }
 
     private fun lookupFallback(
