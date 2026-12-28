@@ -66,7 +66,7 @@ class VideoPicturesTest {
             )
             ShadowSettings.setCanDrawOverlays(allowed)
             shoot(if (allowed) "system-on" else "system-off") {
-                it.graph.viewModel.openSettingsSubPage(SettingsSubPage.SYSTEM)
+                it.graph.viewModel.selectPage(Page.SETTINGS); it.graph.viewModel.openSettingsSubPage(SettingsSubPage.SYSTEM)
             }
         }
         val session = MediaSession(context, "video")
@@ -92,16 +92,14 @@ class VideoPicturesTest {
         shoot("floating") { it.graph.viewModel.selectPage(Page.FLOATING) }
         shoot("floating-end", scroll = 1f) { it.graph.viewModel.selectPage(Page.FLOATING) }
         shoot("floating-middle", scroll = .5f) { it.graph.viewModel.selectPage(Page.FLOATING) }
-        shoot("settings") { it.graph.viewModel.openSettingsSubPage(SettingsSubPage.HOME) }
-        shoot("lyrics") { it.graph.viewModel.openSettingsSubPage(SettingsSubPage.LYRICS) }
-        shoot("lyrics-end", scroll = 1f) { it.graph.viewModel.openSettingsSubPage(SettingsSubPage.LYRICS) }
-        shoot("about") { it.graph.viewModel.openSettingsSubPage(SettingsSubPage.ABOUT) }
-        shoot("classic", before = { activity ->
-            activity.graph.viewModel.selectPage(Page.FLOATING)
-            settle(20)
-            descendants(activity.window.decorView).filterIsInstance<TextView>()
-                .last { it.isShown && it.text.toString() == "Flotante" && it.isClickable }.performClick()
-        }) { }
+        shoot("settings") { it.graph.viewModel.selectPage(Page.SETTINGS); it.graph.viewModel.openSettingsSubPage(SettingsSubPage.HOME) }
+        shoot("lyrics") { it.graph.viewModel.selectPage(Page.SETTINGS); it.graph.viewModel.openSettingsSubPage(SettingsSubPage.LYRICS) }
+        shoot("lyrics-end", scroll = 1f) { it.graph.viewModel.selectPage(Page.SETTINGS); it.graph.viewModel.openSettingsSubPage(SettingsSubPage.LYRICS) }
+        shoot("about") { it.graph.viewModel.selectPage(Page.SETTINGS); it.graph.viewModel.openSettingsSubPage(SettingsSubPage.ABOUT) }
+        for (extra in 1..4) shoot("floating-$extra", wait = 35 + extra * 7) { it.graph.viewModel.selectPage(Page.FLOATING) }
+        com.andsi.airlyrics.settings.store.FloatingLyricsStyleStore.setLyricsCardEnabled(context, false)
+        shoot("classic") { it.graph.viewModel.selectPage(Page.FLOATING) }
+        shoot("classic-2", wait = 50) { it.graph.viewModel.selectPage(Page.FLOATING) }
     }
 
     private fun settle(times: Int) = repeat(times) {
@@ -109,14 +107,14 @@ class VideoPicturesTest {
         Thread.sleep(15)
     }
 
-    private fun shoot(name: String, scroll: Float = 0f, before: (MainActivity) -> Unit = {}, open: (MainActivity) -> Unit) {
+    private fun shoot(name: String, scroll: Float = 0f, wait: Int = 35, before: (MainActivity) -> Unit = {}, open: (MainActivity) -> Unit) {
         try {
             Robolectric.buildActivity(MainActivity::class.java).setup().visible().use { holder ->
                 val activity = holder.get()
                 settle(10)
                 before(activity)
                 open(activity)
-                settle(35)
+                settle(wait)
                 val root = activity.window.decorView
                 if (scroll > 0f) {
                     val pane = descendants(root).filter { it.isShown && it is ViewGroup && it.canScrollVertically(1) }

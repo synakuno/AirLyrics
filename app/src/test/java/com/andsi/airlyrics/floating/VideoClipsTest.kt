@@ -166,7 +166,7 @@ class VideoClipsTest {
     private inner class Writer(val name: String, width: Int, height: Int, fps: Int) {
         private val buffer = ByteBuffer.allocate(width * height * 4)
         private val process = ProcessBuilder(
-            "ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "${width}x$height", "-r", "$fps", "-i", "-",
+            "ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", "${width}x$height", "-r", "$fps", "-i", "-",
             "-filter_complex", "split[a][b];[a]format=rgb24[c];[b]alphaextract,format=rgb24[d];[c][d]vstack,format=yuv444p",
             "-c:v", "libx264", "-preset", "medium", "-crf", "12", File(out, "$name.mp4").absolutePath,
         ).redirectErrorStream(true).redirectOutput(File(out, "$name.log")).start()
@@ -242,8 +242,8 @@ class VideoClipsTest {
     fun classic() {
         for (code in listOf("en", "es")) {
             language(code)
-            clip("classic-a-$code", 11.0, listOf(city(.5), wait(4.0), back(7.0, .6)), Look(Color.rgb(255, 160, 60), WordByWordAnimationMode.SPICY, bubble = true))
-            clip("classic-b-$code", 9.0, listOf(night(.5, .6, 1.2), lights(4.2, .5)), Look(Color.rgb(255, 110, 160), WordByWordAnimationMode.SCALE_POP_IN, bubble = false))
+            clip("classic-a-$code", 11.0, listOf(city(.02, .55), wait(3.9), back(6.9, .6)), Look(Color.rgb(255, 160, 60), WordByWordAnimationMode.SPICY, bubble = true))
+            clip("classic-b-$code", 10.0, listOf(night(.02, .55, 1.0), lights(3.4, .45), hold(7.0, 1.8)), Look(Color.rgb(255, 110, 160), WordByWordAnimationMode.SCALE_POP_IN, bubble = false))
         }
     }
 
@@ -254,7 +254,7 @@ class VideoClipsTest {
         val everyone = context.getString(R.string.ui_voice_everyone)
         val view = FloatingLyricsTextView(context).apply {
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            textSize = 25f
+            textSize = 21f
             FloatingLyricsFontStore.applyTypeface(this, FloatingLyricsFontFamily.SYSTEM_DEFAULT, 700, null)
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_GRAVITY
@@ -326,7 +326,7 @@ class VideoClipsTest {
         const val WIDTH = 387 * 3
         const val FRAME_WIDTH = 1200
         const val CARD_HEIGHT = 1040
-        const val CLASSIC_HEIGHT = 620
+        const val CLASSIC_HEIGHT = 700
         const val TOP = 20f
     }
 }
