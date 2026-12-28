@@ -2,6 +2,7 @@ v2.3.0 - 2026-12-28
 
 Añadido
 - Tres fuentes de letras más: lrc.red, Better Lyrics y LiriQo. Empiezan apagadas y se activan en las fuentes de letras.
+- Opción para preferir letras con romaji y traducción al idioma de la app, en la estrategia de búsqueda.
 
 Cambiado
 - Al pausar la música, la letra se quita de la pantalla de bloqueo y de la Now Bar, y vuelve cuando sigue sonando.

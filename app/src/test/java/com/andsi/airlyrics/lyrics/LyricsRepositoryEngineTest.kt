@@ -10,6 +10,7 @@ import com.andsi.airlyrics.core.model.MusixmatchTranslation
 import com.andsi.airlyrics.core.model.WordLyricsSource
 import com.andsi.airlyrics.core.model.LyricsSettings
 import com.andsi.airlyrics.core.model.LyricsSwitchAnimationMode
+import com.andsi.airlyrics.core.prefs.AppLanguage
 import java.util.concurrent.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
@@ -924,6 +925,30 @@ class LyricsRepositoryEngineTest {
         }
     }
 
+    @Test
+    fun readingAidsBeatTheOrderOnlyWhenAskedForAndWithTime() {
+        context.getSharedPreferences(AppLanguage.PREFS, Context.MODE_PRIVATE).edit().putString(AppLanguage.KEY_MODE, "es").commit()
+        val word = listOf(WordByWordLine(1_000, 2_000, "word", listOf(WordByWordSegment("word", 1_000, 2_000))))
+        val lrc = "[00:01.00]and you were in my dream"
+        val plain = result("apple", lrc).copy(wordByWordLines = word)
+        val translated = result("spicy", lrc, "[00:01.00]y te vi en un sue\u00f1o que no se va").copy(wordByWordLines = word)
+        val sources = listOf(LyricsSearchSource.APPLE, LyricsSearchSource.SPICY)
+        fun lookup(preferred: Boolean, patient: Boolean, autoSave: Boolean = true) = engine(
+            onlineProviders = mapOf(
+                LyricsSearchSource.APPLE to FakePlainLyricsProvider("apple", Result.success(plain)),
+                LyricsSearchSource.SPICY to FakePlainLyricsProvider("spicy", Result.success(translated)),
+            ),
+            settings = settings(lyricsSearchSources = sources, autoSaveLocal = autoSave, wordByWordLyricsEnabled = true)
+                .copy(searchOptions = LyricsSearchOptions(preferReadingAids = preferred)),
+            patient = patient,
+        ).lookupLyricsForPlayback(context, "Song", "Artist", durationMs = 180_000L).getOrThrow()?.providerId
+
+        assertEquals("apple", lookup(preferred = false, patient = true))
+        assertEquals("The first one is shown without waiting", "apple", lookup(preferred = true, patient = false))
+        assertEquals("spicy", lookup(preferred = true, patient = true))
+        assertEquals("Nothing can be replaced later", "spicy", lookup(preferred = true, patient = false, autoSave = false))
+    }
+
     private fun spicyResult() = result("spicy", "[00:01.00]word").copy(
         wordByWordLines = listOf(WordByWordLine(1000, 2000, "word", listOf(WordByWordSegment("word", 1000, 2000)))),
         access = LyricsAccess(1, Long.MAX_VALUE, "key", com.andsi.airlyrics.core.model.LyricsAttribution("Spicy Lyrics", emptyList())),
@@ -940,6 +965,7 @@ class LyricsRepositoryEngineTest {
         cachedOnlineLyricsReader: (LyricsProvider, LyricsLookupRequest) -> LyricsProviderResult? = { _, _ -> null },
         lookupLogger: LyricsLookupLogger = RecordingLogger(),
         timeSource: TimeSource = TimeSource.Monotonic,
+        patient: Boolean = false,
     ): LyricsRepositoryEngine {
         return LyricsRepositoryEngine(
             localLyricsProvider = local,
@@ -950,6 +976,7 @@ class LyricsRepositoryEngineTest {
             cachedOnlineLyricsReader = cachedOnlineLyricsReader,
             lookupLogger = lookupLogger,
             timeSource = timeSource,
+            patient = patient,
         )
     }
 

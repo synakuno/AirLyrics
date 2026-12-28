@@ -60,6 +60,11 @@ internal class LyricsSourcePopup(private val host: MainUiHost) {
                         uiActions.toggleLyricsAutoSave()
                     },
                 )
+                addView(
+                    panelSwitch(host, getString(R.string.ui_prefer_reading_aids), settings.searchOptions.preferReadingAids) {
+                        uiActions.setSearchOptions(lyricsSettingsState().searchOptions.copy(preferReadingAids = it))
+                    },
+                )
             } else {
                 addSourceControls(source, settings.searchOptions)
             }

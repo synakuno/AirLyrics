@@ -37,6 +37,7 @@ object LyricsSettingsStore {
     private const val KEY_WORD_BY_WORD_ANIMATION_MODE = "word_by_word_animation_mode"
     private const val KEY_HIDE_UNSUNG_WORDS = "hide_unsung_words"
     private const val KEY_HIDE_CHINESE_TRANSLATIONS = "hide_chinese_translations"
+    private const val KEY_PREFER_READING_AIDS = "prefer_reading_aids"
     private const val KEY_ADOPTED_SOURCES = "adopted_sources_version"
     private const val ARCHIVE_LANGUAGE = "es"
     private const val KEY_USES_ARCHIVE = "uses_github_archive"
@@ -302,6 +303,7 @@ object LyricsSettingsStore {
             translation = MusixmatchTranslation.entries.firstOrNull { it.languageCode == language }
                 ?: MusixmatchTranslation.APP,
             wordSources = order.ifEmpty { listOf(WordLyricsSource.NETEASE) },
+            preferReadingAids = preferences.getBoolean(KEY_PREFER_READING_AIDS, defaultValue = false),
         )
     }
 
@@ -312,6 +314,7 @@ object LyricsSettingsStore {
             putString(KEY_MUSIXMATCH_TRANSLATION, options.translation.languageCode)
             val order = options.wordSources.asSequence().distinct().joinToString(LYRICS_SOURCE_SEPARATOR) { it.key }
             putString(KEY_NETEASE_WORD_ORDER, order)
+            putBoolean(KEY_PREFER_READING_AIDS, options.preferReadingAids)
         }
     }
 

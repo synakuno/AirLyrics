@@ -20,6 +20,7 @@ import com.andsi.airlyrics.lyrics.providers.UnisonLyricsClient
 import com.andsi.airlyrics.lyrics.storage.LyricsStorage
 import com.andsi.airlyrics.lyrics.storage.SongAliasStore
 import com.andsi.airlyrics.core.model.SongIdentity
+import com.andsi.airlyrics.core.prefs.AppLanguage
 import com.andsi.airlyrics.core.model.LyricsSearchSource
 import com.andsi.airlyrics.core.model.LyricsSettings
 import java.util.concurrent.CancellationException
@@ -189,14 +190,18 @@ internal class LyricsRepositoryEngine(
                 source in options.words && onlineLyricsProviders[source]?.supportsWordTiming == true
             }
             val wordRequest = request.copy(wantWords = true)
+            // Comparing takes longer than keeping the first one, so it is left for later if the result can be replaced.
+            val aids = if (options.preferReadingAids && (patient || !settings.autoSaveLocal)) {
+                ReadingAids(AppLanguage.code(context))
+            } else null
 
-            val cached = bestWordLyrics(wordSources) { (_, source) ->
+            val cached = bestWordLyrics(wordSources, aids) { (_, source) ->
                 cancellationToken?.throwIfCancellationRequested()
                 cachedOnlineLyricsReader(onlineLyricsProviders.getValue(source), wordRequest)
                     .also { cancellationToken?.throwIfCancellationRequested() }
             }
             if (!settings.autoSearchOnline) return@runCatching cached
-            cached?.let { result ->
+            cached?.takeIf { aids == null || aids.score(it) == ReadingAids.BEST }?.let { result ->
                 if (!settings.autoSaveLocal || (result.access != null)) return@runCatching result
                 return@runCatching commit(result)
             }
@@ -204,14 +209,14 @@ internal class LyricsRepositoryEngine(
             cancellationToken?.throwIfCancellationRequested()
             onOnlineLookup?.invoke()
             val prefetched = mutableMapOf<LyricsSearchSource, Result<LyricsProviderResult?>>()
-            val words = bestWordLyrics(wordSources, limitUpgradeTime = true) { (index, source) ->
+            val words = bestWordLyrics(wordSources, aids, limitUpgradeTime = true) { (index, source) ->
                 val attempt = fetchProvider(source, index, sources.size, wordRequest)
                 prefetched[source] = attempt
                 attempt.getOrNull()
             }
             words?.let { return@runCatching commit(it) }
 
-            val selected = lookupFallback(sources, request, prefetched)
+            val selected = lookupFallback(sources, request, prefetched, aids)
             cancellationToken?.throwIfCancellationRequested()
             selected?.let {
                 attachLocalWordByWordLyricsIfAvailable(
@@ -225,7 +230,10 @@ internal class LyricsRepositoryEngine(
         sources: List<LyricsSearchSource>,
         request: LyricsLookupRequest,
         prefetched: Map<LyricsSearchSource, Result<LyricsProviderResult?>>,
+        aids: ReadingAids?,
     ): LyricsProviderResult? {
+        var best: LyricsProviderResult? = null
+        var bestScore = -1
         var lookupError: Throwable? = null
         var textFallback: LyricsProviderResult? = null
         for ((index, source) in sources.withIndex()) {
@@ -235,33 +243,49 @@ internal class LyricsRepositoryEngine(
                 if (lookupError?.isLyricsNetworkFailure() != true) lookupError = error
             }
             val result = attempt.getOrNull() ?: continue
-            if (!result.isUntimed) return result
+            if (!result.isUntimed) {
+                val score = aids?.score(result) ?: return result
+                if (score == ReadingAids.BEST) return result
+                if (score > bestScore) {
+                    best = result
+                    bestScore = score
+                }
+                continue
+            }
             if (textFallback == null) textFallback = result
         }
-        textFallback?.let { return it }
+        (best ?: textFallback)?.let { return it }
         lookupError?.let { throw it }
         return null
     }
 
     private inline fun bestWordLyrics(
         sources: Sequence<IndexedValue<LyricsSearchSource>>,
+        aids: ReadingAids?,
         limitUpgradeTime: Boolean = false,
         lookup: (IndexedValue<LyricsSearchSource>) -> LyricsProviderResult?,
     ): LyricsProviderResult? {
         val wordBudget = if (patient) patientWordLookupBudget else wordLookupStartBudget
         val start = if (limitUpgradeTime) timeSource.markNow() else null
         var hasTimedLyrics = false
-        var mixed: LyricsProviderResult? = null
+        var best: LyricsProviderResult? = null
+        var bestScore = -1
         for (source in sources) {
             if (hasTimedLyrics && start != null && start.elapsedNow() >= wordBudget) break
             val result = lookup(source) ?: continue
             if (result.isUntimed || !result.hasUsableLyrics()) continue
             hasTimedLyrics = true
             if (result.precision != LyricsPrecision.WORD) continue
-            if (result.wordByWordLines.none { it.isLineOnly && !it.isBackground }) return result
-            if (mixed == null) mixed = result
+            val isComplete = result.wordByWordLines.none { it.isLineOnly && !it.isBackground }
+            val readable = aids?.score(result) ?: ReadingAids.BEST
+            if (isComplete && readable == ReadingAids.BEST) return result
+            val score = readable * 2 + if (isComplete) 1 else 0
+            if (score > bestScore) {
+                best = result
+                bestScore = score
+            }
         }
-        return mixed
+        return best
     }
 
     private fun fetchProvider(

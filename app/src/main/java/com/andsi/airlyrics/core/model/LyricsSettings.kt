@@ -26,6 +26,8 @@ data class LyricsSearchOptions(
     val useSpotifyId: Boolean = true,
     val translation: MusixmatchTranslation = MusixmatchTranslation.APP,
     val wordSources: List<WordLyricsSource> = listOf(WordLyricsSource.NETEASE),
+    /** Romaji and a translation into the language of the app count more than the order of the sources. */
+    val preferReadingAids: Boolean = false,
 )
 
 enum class WordLyricsSource(val key: String) {

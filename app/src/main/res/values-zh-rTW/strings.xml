@@ -47,6 +47,7 @@
     <string name="ui_auto_hide_when_paused">暫停播放時</string>
     <string name="ui_auto_hide_when_lyrics_unavailable">未找到可用歌詞時</string>
     <string name="ui_auto_save">自動儲存</string>
+    <string name="ui_prefer_reading_aids">優先選擇帶羅馬音和我的語言翻譯的歌詞</string>
     <string name="ui_available">可選擇</string>
     <string name="ui_available_local_word_by_word_lyrics">可用 · 本機逐字歌詞</string>
     <string name="ui_back_to_edit">返回編輯</string>

@@ -46,6 +46,7 @@
     <string name="ui_auto_hide_when_paused">Wenn die Wiedergabe pausiert ist</string>
     <string name="ui_auto_hide_when_lyrics_unavailable">Wenn kein brauchbarer Songtext gefunden wird</string>
     <string name="ui_auto_save">Automatisch speichern</string>
+    <string name="ui_prefer_reading_aids">Romaji und Übersetzung in meine Sprache bevorzugen</string>
     <string name="ui_available">Verfügbar</string>
     <string name="ui_available_local_word_by_word_lyrics">Verfügbar · lokaler Songtext Wort für Wort</string>
     <string name="ui_back_to_edit">Zurück zum Bearbeiten</string>
