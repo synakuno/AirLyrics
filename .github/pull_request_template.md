@@ -1,4 +1,4 @@
-<!-- See /docs/CONTRIBUTING.md before submitting. -->
+<!-- See /docs/CONTRIBUTING.md before submitting. · Antes de enviarlo, conviene leer /docs/CONTRIBUTING.es.md. -->
 
 ## Summary
 

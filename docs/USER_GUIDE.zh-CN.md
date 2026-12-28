@@ -2,6 +2,8 @@
 
 [English](USER_GUIDE.md) · [简体中文](USER_GUIDE.zh-CN.md)
 
+> 本说明书来自原版 [AirLyrics](https://github.com/AirLyrics/AirLyrics)，介绍悬浮窗。歌词卡片、锁屏等 AirLyrics+ 功能见其 [README](../README.md#usage)。
+
 ## 目录
 
 1. [首次启动](#首次启动)
@@ -114,6 +116,6 @@ Unison、LRCLIB、Musixmatch、Spicy Lyrics 和 Apple Music 也支持逐字歌�
 
 如果 **显示范围** 仍不稳定，在 Android 设置中将 AirLyrics 的电量使用设为 **不受限制**。
 
-其他已知问题可在 [GitHub Issues](https://github.com/AirLyrics/AirLyrics/issues) 中搜索。
+其他已知问题可在 [GitHub Issues](https://github.com/synakuno/AirLyrics-Plus/issues) 中搜索。
 
 感谢您阅读这份说明书

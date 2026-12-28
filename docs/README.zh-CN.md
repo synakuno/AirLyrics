@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-> 这些文档来自原版 [AirLyrics](https://github.com/AirLyrics/AirLyrics)。AirLyrics+ 新增的内容见其 [README](../README.md)。
+> 这些文档大多来自原版 [AirLyrics](https://github.com/AirLyrics/AirLyrics)。AirLyrics+ 新增的内容见其 [README](../README.md)。
 
 | 文档 | 内容 |
 | --- | --- |

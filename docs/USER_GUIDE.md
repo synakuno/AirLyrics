@@ -2,6 +2,8 @@
 
 [English](USER_GUIDE.md) · [简体中文](USER_GUIDE.zh-CN.md)
 
+> This guide comes from the original [AirLyrics](https://github.com/AirLyrics/AirLyrics) and covers the floating window. For the card, the lock screen, and the rest of AirLyrics+, see its [README](../README.md#usage).
+
 ## Table of contents
 
 1. [First launch](#first-launch)
@@ -153,6 +155,6 @@ AirLyrics shows this status when floating lyrics are enabled and the window is h
 If **Display scope** still behaves inconsistently, set AirLyrics battery usage to **Unrestricted**
 in Android settings.
 
-For other known issues, search [GitHub Issues](https://github.com/AirLyrics/AirLyrics/issues).
+For other known issues, search [GitHub Issues](https://github.com/synakuno/AirLyrics-Plus/issues).
 
 Thanks for reading this guide.

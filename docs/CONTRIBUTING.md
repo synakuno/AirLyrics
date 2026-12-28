@@ -1,66 +1,70 @@
-# Contributing
+# Contributing to AirLyrics+
 
-[English](CONTRIBUTING.md) · [简体中文](CONTRIBUTING.zh-CN.md)
+[English](CONTRIBUTING.md) · [Español](CONTRIBUTING.es.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 
-AirLyrics is actively maintained, with updates focused on stability and compatibility.
+AirLyrics+ is an unofficial edition of [AirLyrics](https://github.com/AirLyrics/AirLyrics). It is a personal
+project, maintained as time allows. Bug reports, ideas, and corrections are welcome, in English or Spanish.
 
-## Share feedback
+## Where to write
 
-Bug reports and suggestions are welcome on [GitHub Issues](https://github.com/AirLyrics/AirLyrics/issues).
-If an issue already covers your case, you can add any new details there.
+| About | Where |
+| --- | --- |
+| A problem or an idea for AirLyrics+ | [Issues in this repository](https://github.com/synakuno/AirLyrics-Plus/issues) |
+| A mistake in the lyrics of the GitHub archive | [Issues in ttml-archive-es](https://github.com/synakuno/ttml-archive-es/issues) |
+| A problem that also happens in the original app | [Issues in AirLyrics](https://github.com/AirLyrics/AirLyrics/issues), after checking it there |
 
-- When reporting a bug or compatibility issue, include your AirLyrics version, device model, Android
-  version, steps to reproduce, and the expected and actual behavior. Add the music app, lyrics source,
-  a screenshot, or a short recording when relevant.
-- When suggesting an improvement, describe your use case and what you want to achieve.
-- When reporting a translation or documentation problem, include the language, the screen or document,
-  and the text that needs correction.
+Please do not report problems with this edition to the original project. If an issue already covers your case,
+add the new details there.
 
-## Localization contributors
+## What to include
 
-Thanks to everyone who has contributed to AirLyrics localization!
+- **Bugs:** the version of AirLyrics+, the phone model, the Android version, the steps, what you expected, and
+  what happened. A screenshot or a short recording helps.
+- **Lyrics problems:** also the song, the artist, the music app, and the moment. The result of
+  **Settings > Lyrics > ⚙️ > Latest search** says what each source answered.
+- **Ideas:** when you would use it and how it should work.
+- **Translations of the app:** the language, the screen, and the text to correct. Japanese, Korean, French,
+  German, Italian, and Russian have not been reviewed by native speakers, so they need it the most.
+
+Do not attach passwords, access tokens, or full copyrighted lyrics.
+
+<a name="before-submitting-a-pr"></a>
+
+## Before submitting a pull request
+
+For a large change, open an issue first to talk about it. Changes that are not specific to this edition may fit
+better in the original AirLyrics.
+
+Review the whole diff yourself and check that it works, including any AI-generated code. New texts need a version
+in every language of the app.
+
+Use JDK 17 for the Gradle checks:
+
+```bash
+./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true
+bash scripts/check_android_lint.sh
+bash scripts/check_localization.sh
+bash scripts/check_architecture_boundaries.sh
+```
+
+If you touch the lyrics search, written in Rust:
+
+```bash
+cd lyrics-core
+cargo fmt --check
+cargo clippy --all-targets
+cargo test
+```
+
+For lyrics parsing, storage, imports, or permissions, there are also [tests on a device](instrumentation-tests.md).
+Use one whose AirLyrics+ data can be deleted.
+
+## Thanks
+
+This edition starts from the work of AndSi-327 and everyone who contributed to AirLyrics. These translations come
+from there:
 
 | Language | Contributor |
 | --- | --- |
 | Traditional Chinese (Taiwan, `zh-TW`) | [bingxyz](https://github.com/bingxyz) |
 | Spanish (`es`) | [NokiaXP](https://github.com/NokiaXP) |
-
-<a name="before-submitting-a-pr"></a>
-
-## Maintenance checks
-
-Before submitting a PR, review the entire diff yourself and verify that the changes work as intended.
-This includes any AI-generated code. See Simon Willison's [Anti-patterns](https://simonwillison.net/guides/agentic-engineering-patterns/anti-patterns/).
-
-Android lint uses the project script.
-
-```bash
-bash scripts/check_android_lint.sh
-```
-
-Use JDK 17 for the Gradle checks.
-
-```bash
-./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true
-./scripts/check_localization.sh
-./scripts/check_architecture_boundaries.sh
-```
-
-The debug APK build can skip rebuilding Rust.
-
-```bash
-./gradlew :app:assembleDebug -Pairlyrics.skipRustBuild=true
-```
-
-The Rust lyrics core has its own formatting, lint, and test checks.
-
-```bash
-cd lyrics-core
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
-```
-
-For verification involving lyrics parsing, storage, imports, permissions, or SAF behavior, use the
-`--fast` device suite. Use a test device whose AirLyrics installation and data can be replaced.
-[Instrumentation test suites](instrumentation-tests.md)

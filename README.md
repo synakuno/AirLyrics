@@ -359,7 +359,7 @@ No server, accounts, ads, or analytics. The app only contacts the lyrics service
 
 ### 🐛 Bugs and suggestions
 
-Open an [Issue](https://github.com/synakuno/AirLyrics-Plus/issues) with your phone model, Android version, and music app. For lyrics problems, add the song and the moment. This is a personal project, maintained as time allows.
+Open an [Issue](https://github.com/synakuno/AirLyrics-Plus/issues) with your phone model, Android version, and music app. For lyrics problems, add the song and the moment. The [contributing guide](docs/CONTRIBUTING.md) also covers ideas, translations, and code. This is a personal project, maintained as time allows.
 
 <a name="building"></a>
 
@@ -748,7 +748,7 @@ Sin servidor, cuentas, publicidad ni analíticas. La app solo contacta con las f
 
 ### 🐛 Fallos y sugerencias
 
-Se pueden enviar en un [Issue](https://github.com/synakuno/AirLyrics-Plus/issues) con el modelo del móvil, la versión de Android y la app de música. Si el problema es de una letra, conviene añadir la canción y el momento. Es un proyecto personal, mantenido según el tiempo disponible.
+Se pueden enviar en un [Issue](https://github.com/synakuno/AirLyrics-Plus/issues) con el modelo del móvil, la versión de Android y la app de música. Si el problema es de una letra, conviene añadir la canción y el momento. La [guía para colaborar](docs/CONTRIBUTING.es.md) explica también cómo enviar ideas, traducciones y código. Es un proyecto personal, mantenido según el tiempo disponible.
 
 <a name="compilar"></a>
 
