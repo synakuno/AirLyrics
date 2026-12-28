@@ -17,12 +17,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: |
           chmod +x ./gradlew
-          for i in 1 2 3; do ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --tests '*VideoPicturesTest*' && break; sleep 40; done
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg) >/dev/null
+          for i in 1 2 3; do ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true -x checkKotlinQuality --tests '*VideoPicturesTest*' --tests '*VideoClipsTest*' && break; sleep 40; done
       - if: always()
         run: grep -rhE -A6 '<failure message|SHOT' app/build/test-results/testDebugUnitTest | cut -c1-600 | head -200
       - if: always()
         run: |
-          for f in $(find app/build/video-shots -type f); do
+          for f in $(find app/build/video-shots -type f -size +0); do
             echo "FILE:$(basename "$f")"
             base64 -w 30000 "$f" | sed 's/^/PICTURE:/'
           done
