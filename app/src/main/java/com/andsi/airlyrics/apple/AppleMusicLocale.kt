@@ -17,9 +17,10 @@ object AppleMusicLocale {
         "zh" to listOf("cn", "tw", "hk", "mo"),
     )
 
+    /** Each shop has its own names for the languages, so all of them are tried. */
     private val lyricsTags = mapOf(
-        "es" to "es-ES", "en" to "en-US", "fr" to "fr-FR", "de" to "de-DE", "it" to "it-IT",
-        "pt" to "pt-BR", "ja" to "ja-JP", "ko" to "ko-KR", "ru" to "ru-RU",
+        "es" to "es-ES,es-MX", "en" to ENGLISH, "fr" to "fr-FR,fr-CA", "de" to "de-DE", "it" to "it-IT",
+        "pt" to "pt-BR,pt-PT", "ja" to "ja", "ko" to "ko", "ru" to "ru",
     )
 
     /** The page takes its language from the shop, and once signed in Apple moves on to the one of the account. */
@@ -33,6 +34,8 @@ object AppleMusicLocale {
         return "https://music.apple.com/$shop/login"
     }
 
-    /** Language of the translations to ask for. Empty for Chinese, which has a request of its own. */
-    fun lyricsLanguage(appLanguage: String): String = if (appLanguage == "zh") "" else lyricsTags[appLanguage] ?: "en-US"
+    private const val ENGLISH = "en-GB,en-US"
+
+    /** Languages of the translations to ask for, best first. Empty for Chinese, which has a request of its own. */
+    fun lyricsLanguage(appLanguage: String): String = if (appLanguage == "zh") "" else lyricsTags[appLanguage] ?: ENGLISH
 }

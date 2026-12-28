@@ -12,6 +12,8 @@ internal data class LyricsSearchReport(
     val isSaved: Boolean = false,
     /** The lyrics were chosen, imported or edited by the user, so nothing was looked for. */
     val isProtected: Boolean = false,
+    /** What was answered when the English translation was asked for, after nobody had the one of the app. */
+    val english: List<Answer> = emptyList(),
 ) {
     data class Answer(
         val source: LyricsSearchSource,

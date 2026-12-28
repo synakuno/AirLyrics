@@ -280,19 +280,29 @@ internal class LyricsRepositoryEngine(
         }
         ask(sources, request)
         ask(sources.filter { answers[it]?.mayImproveSoon() == true }, request)
+        // The name that each source knows the song by, if it is not the one of the player.
+        val renamed = mutableMapOf<LyricsSearchSource, LyricsLookupRequest>()
         otherName(request, answers.values.mapNotNull { it.getOrNull() })?.let { (title, artist) ->
             val unaware = sources.filter { source -> answers[source]?.let { it.isSuccess && it.getOrNull() == null } == true }
-            ask(unaware, request.copy(title = title, artist = artist))
+            val other = request.copy(title = title, artist = artist)
+            ask(unaware, other)
+            unaware.filter { answers[it]?.getOrNull() != null }.forEach { renamed[it] = other }
         }
         if (answers.values.any { it.mayImproveSoon() }) onUnanswered()
 
         val best = best(combiner, answers)
-        val readable = best?.let { withEnglish(it, aids, sources, request.copy(wantWords = true)) }
+        val english = mutableListOf<LyricsSearchReport.Answer>()
+        val readable = best?.let {
+            withEnglish(it, aids, sources, request.copy(wantWords = true), renamed) { source, answer ->
+                english += LyricsSearchReport.answer(source, answer)
+            }
+        }
         val chosen = readable?.let { if (aids.lacksRomaji(it)) automaticRomaji.addTo(it) else it }
         onReport(
             LyricsSearchReport(
                 SongIdentity(request.title, request.artist, request.album, request.durationMs),
                 answers.map { (source, answer) -> LyricsSearchReport.answer(source, answer) }, chosen?.providerId,
+                english = english,
             ),
         )
         return chosen
@@ -356,15 +366,24 @@ internal class LyricsRepositoryEngine(
         aids: ReadingAids?,
         sources: List<LyricsSearchSource>,
         request: LyricsLookupRequest,
+        renamed: Map<LyricsSearchSource, LyricsLookupRequest> = emptyMap(),
+        onAnswer: (LyricsSearchSource, Result<LyricsProviderResult?>) -> Unit = { _, _ -> },
     ): LyricsProviderResult {
         if (aids == null || !aids.wantsEnglish(found)) return found
         val translators = sources.withIndex().filter { (_, source) -> onlineLyricsProviders[source]?.translatesOnRequest == true }
         if (translators.isEmpty()) return found
         val questions = translators.map { (index, source) ->
-            question { token -> fetchProvider(source, index, sources.size, request.copy(englishTranslation = true, cancellationToken = token)) }
+            val name = renamed[source] ?: request
+            question { token ->
+                fetchProvider(
+                    source, index, sources.size,
+                    request.copy(title = name.title, artist = name.artist, englishTranslation = true, cancellationToken = token),
+                )
+            }
         }
-        val english = askTogether(questions, request.cancellationToken).mapNotNull { it.getOrNull() }
-        return LyricsCombiner(aids).complete(found, english)
+        val answers = askTogether(questions, request.cancellationToken)
+        translators.zip(answers).forEach { (translator, answer) -> onAnswer(translator.value, answer) }
+        return LyricsCombiner(aids).complete(found, answers.mapNotNull { it.getOrNull() })
     }
 
     private companion object {

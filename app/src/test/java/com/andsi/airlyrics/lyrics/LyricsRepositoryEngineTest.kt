@@ -1081,6 +1081,41 @@ class LyricsRepositoryEngineTest {
         assertEquals(best?.providerId, report?.chosen)
     }
 
+    @Test
+    fun englishIsAskedForUnderTheNameThatTheSourceKnows() {
+        context.getSharedPreferences(AppLanguage.PREFS, Context.MODE_PRIVATE).edit().putString(AppLanguage.KEY_MODE, "es").commit()
+        val japanese = "\u541b\u306e\u540d\u524d\u3092\u547c\u3076"
+        val known = "\u6dbc\u5bae"
+        val lrc = "[00:01.00]$japanese"
+        val named = result("lrclib", lrc).copy(matchedTitle = known, matchedArtist = known, matchedDurationMs = 180_000L)
+        val apple = result("apple", lrc).copy(
+            wordByWordLines = listOf(
+                WordByWordLine(1_000, 2_000, japanese, listOf(WordByWordSegment(japanese, 1_000, 2_000)), romanizedText = "kimi no namae"),
+            ),
+        )
+        var report: LyricsSearchReport? = null
+        val best = engine(
+            onlineProviders = mapOf(
+                LyricsSearchSource.APPLE to FakePlainLyricsProvider("apple") { request ->
+                    val found = if (request.englishTranslation) apple.copy(lineLrc = "$lrc / and I call your name in the night") else apple
+                    Result.success(found.takeIf { request.title == known })
+                }.apply {
+                    supportsWordTiming = true
+                    translatesOnRequest = true
+                },
+                LyricsSearchSource.LRCLIB to FakePlainLyricsProvider("lrclib", Result.success(named)),
+            ),
+            settings = settings(
+                lyricsSearchSources = listOf(LyricsSearchSource.APPLE, LyricsSearchSource.LRCLIB), wordByWordLyricsEnabled = true,
+            ).copy(searchOptions = LyricsSearchOptions(preferReadingAids = true, acceptEnglishTranslation = true)),
+            patient = true,
+            onReport = { report = it },
+        ).lookupLyricsForPlayback(context, "Suzumiya", "Hirano", durationMs = 180_000L).getOrThrow()
+
+        assertEquals("and I call your name in the night", best?.wordByWordLines?.single()?.translatedText)
+        assertEquals(listOf(true), report?.english?.map { it.hasTranslation })
+    }
+
     private fun spicyResult() = result("spicy", "[00:01.00]word").copy(
         wordByWordLines = listOf(WordByWordLine(1000, 2000, "word", listOf(WordByWordSegment("word", 1000, 2000)))),
         access = LyricsAccess(1, Long.MAX_VALUE, "key", com.andsi.airlyrics.core.model.LyricsAttribution("Spicy Lyrics", emptyList())),

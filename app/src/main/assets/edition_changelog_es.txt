@@ -15,6 +15,7 @@ Mejorado
 Arreglado
 - Los estribillos repetidos conservan la traducción de Musixmatch siempre, y no solo la primera vez.
 - Las últimas fuentes de la lista podían quedarse sin preguntar.
+- La traducción al inglés de Apple Music se pide con los nombres que usa cada país, en las demás ediciones de la canción y con el título por el que la conoce.
 
 
 v2.4.0 - 2026-12-28

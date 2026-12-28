@@ -122,7 +122,7 @@ internal fun Context.localizedLastSearch(): String {
     val report = LyricsSearchReport.last ?: return getString(R.string.ui_last_search_none)
     val song = listOf(report.song.title, report.song.artist).filter { it.isNotBlank() }.joinToString(" · ")
     if (report.isProtected) return "$song\n\n${getString(R.string.ui_last_search_protected)}"
-    val answers = report.answers.joinToString("\n") { answer ->
+    fun describe(answer: LyricsSearchReport.Answer): String {
         val error = answer.error
         val found = when {
             error != null && error.errorType != LyricsLookupErrorType.NotFound -> localizedLyricsLookupMessage(error)
@@ -134,8 +134,10 @@ internal fun Context.localizedLastSearch(): String {
                 R.string.ui_card_translation.takeIf { answer.hasTranslation },
             ).joinToString(" · ") { getString(it) }
         }
-        "${localizedLyricsProviderName(answer.source.key)}: $found"
+        return found
     }
+    val answers = report.answers.map { "${localizedLyricsProviderName(it.source.key)}: ${describe(it)}" } +
+        report.english.map { "${localizedLyricsProviderName(it.source.key)} (${getString(R.string.ui_english)}): ${describe(it)}" }
     val chosen = report.chosen?.let { if (report.isSaved) localizedLyricsProviderName(it) else getString(R.string.ui_last_search_kept) }
-    return listOfNotNull(song, answers, chosen?.let { "→ $it" }).joinToString("\n\n")
+    return listOfNotNull(song, answers.joinToString("\n"), chosen?.let { "→ $it" }).joinToString("\n\n")
 }

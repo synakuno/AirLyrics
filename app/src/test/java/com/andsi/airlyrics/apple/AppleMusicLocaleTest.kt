@@ -24,8 +24,9 @@ class AppleMusicLocaleTest {
 
     @Test
     fun translationsAreAskedForInTheLanguageOfTheApp() {
-        assertEquals("es-ES", AppleMusicLocale.lyricsLanguage("es"))
+        assertEquals("es-ES,es-MX", AppleMusicLocale.lyricsLanguage("es"))
         assertEquals("", AppleMusicLocale.lyricsLanguage("zh"))
-        assertEquals("en-US", AppleMusicLocale.lyricsLanguage("pl"))
+        assertEquals("en-GB,en-US", AppleMusicLocale.lyricsLanguage("en"))
+        assertEquals("en-GB,en-US", AppleMusicLocale.lyricsLanguage("pl"))
     }
 }

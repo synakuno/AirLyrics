@@ -15,6 +15,7 @@ Improved
 Fixed
 - Choruses that are repeated keep the Musixmatch translation every time and not only the first.
 - The last sources of the list could be left without being asked.
+- The English translation of Apple Music is asked for with the names that each country uses, in the other releases of the song, and under the title it is known by.
 
 
 v2.4.0 - 2026-12-28
