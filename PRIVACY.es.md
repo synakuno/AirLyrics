@@ -1,6 +1,6 @@
 # Política de privacidad de AirLyrics+
 
-[English](PRIVACY.md) · [Español](PRIVACY.es.md)
+[English](PRIVACY.md) · [Español](PRIVACY.es.md) · [日本語](PRIVACY.ja.md) · [한국어](PRIVACY.ko.md) · [Français](PRIVACY.fr.md) · [Deutsch](PRIVACY.de.md) · [Italiano](PRIVACY.it.md) · [Русский](PRIVACY.ru.md) · [简体中文](PRIVACY.zh-CN.md) · [繁體中文](PRIVACY.zh-TW.md)
 
 *Última actualización: 28 de diciembre de 2026*
 

@@ -1,10 +1,12 @@
 # 项目架构
 
-[English](ARCHITECTURE.md) · [简体中文](ARCHITECTURE.zh-CN.md)
+[English](ARCHITECTURE.md) · [Español](ARCHITECTURE.es.md) · [简体中文](ARCHITECTURE.zh-CN.md)
 
 Android 应用以 Kotlin 编写，通过 JNI 调用 Rust 核心查询、解析和匹配歌词。 [Rust 核心](../lyrics-core/)
 
 Android 模块的构建和检查命令见[贡献指南](CONTRIBUTING.zh-CN.md#提交-pr-前)。
+
+> 本文介绍来自原版 AirLyrics 的基础架构。AirLyrics+ 新增的部分见[英文版](ARCHITECTURE.md#what-airlyrics-adds)。
 
 ## Android 主要职责
 

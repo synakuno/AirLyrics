@@ -11,7 +11,7 @@ AirLyrics+는 [AirLyrics](https://github.com/AirLyrics/AirLyrics)의 비공식 �
 | 내용 | 위치 |
 | --- | --- |
 | AirLyrics+의 문제나 아이디어 | [이 저장소의 Issues](https://github.com/synakuno/AirLyrics-Plus/issues) |
-| GitHub 가사 보관소에 있는 가사의 오류 | [ttml-archive-es의 Issues](https://github.com/synakuno/ttml-archive-es/issues) |
+| GitHub 가사 아카이브에 있는 가사의 오류 | [ttml-archive-es의 Issues](https://github.com/synakuno/ttml-archive-es/issues) |
 | 원본 앱에서도 발생하는 문제 | [AirLyrics의 Issues](https://github.com/AirLyrics/AirLyrics/issues) (원본 앱에서 먼저 확인한 뒤) |
 
 이 버전의 문제를 원본 프로젝트에 신고하지 말아 주세요. 같은 내용의 이슈가 이미 있다면 그곳에 새로운 정보를 덧붙여 주세요.

@@ -325,6 +325,8 @@ New versions can be installed from **Settings > About**. Every release is signed
 
 The ⚙️ is the one next to **Lyrics sources**. With the floating window, romaji and voices are in **Floating > Word-by-word lyrics**, translation and Chinese translations in **Floating > Content**, and the lock screen in **Floating > Display control**.
 
+The [user guide](docs/USER_GUIDE.md) explains everything step by step, in the ten languages of the app.
+
 <a name="ttml"></a>
 
 ### 📝 `.ttml` lyrics
@@ -371,7 +373,7 @@ cd AirLyrics-Plus
 ./gradlew assembleDebug
 ```
 
-You need JDK 17, the Android SDK, NDK `26.3.11579264`, Rust with the `aarch64-linux-android` target, and `cargo-ndk`. The app is written in Kotlin, and the lyrics search in Rust. The [documentation](docs/README.md) comes from the original project and explains its formats and architecture.
+You need JDK 17, the Android SDK, NDK `26.3.11579264`, Rust with the `aarch64-linux-android` target, and `cargo-ndk`. The app is written in Kotlin, and the lyrics search in Rust. The [documentation](docs/README.md) explains its architecture.
 
 <a name="credits"></a>
 
@@ -714,6 +716,8 @@ Las versiones nuevas se pueden instalar desde **Ajustes > Acerca de**. Todas van
 
 La ⚙️ es la que está junto a **Fuentes de letras**. Con la ventana flotante, el romaji y las voces están en **Flotante > Letras palabra por palabra**, la traducción y las traducciones en chino en **Flotante > Contenido**, y la pantalla de bloqueo en **Flotante > Control de visualización**.
 
+La [guía de uso](docs/USER_GUIDE.es.md) lo explica todo paso a paso, en los diez idiomas de la app.
+
 <a name="letras-ttml"></a>
 
 ### 📝 Letras `.ttml`
@@ -724,7 +728,7 @@ Funciona con cualquier letra sincronizada, pero luce más con archivos `.ttml` s
 - **Los coros**, marcados con `ttm:role="x-bg"`.
 - **El romaji y la traducción**, de `x-roman` y `x-translation`.
 
-Los demás formatos se explican en la [guía de formatos](docs/LYRICS_FORMAT.md), en inglés.
+Los demás formatos se explican en la [guía de formatos](docs/LYRICS_FORMAT.es.md).
 
 <a name="limitaciones"></a>
 
@@ -760,7 +764,7 @@ cd AirLyrics-Plus
 ./gradlew assembleDebug
 ```
 
-Hacen falta JDK 17, el SDK de Android, NDK `26.3.11579264`, Rust con el destino `aarch64-linux-android` y `cargo-ndk`. La app está escrita en Kotlin y la búsqueda de letras en Rust. La [documentación](docs/README.md) viene del proyecto original, en inglés y chino, y explica sus formatos y su arquitectura.
+Hacen falta JDK 17, el SDK de Android, NDK `26.3.11579264`, Rust con el destino `aarch64-linux-android` y `cargo-ndk`. La app está escrita en Kotlin y la búsqueda de letras en Rust. La [documentación](docs/README.es.md) explica su arquitectura.
 
 <a name="creditos"></a>
 
