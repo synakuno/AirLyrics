@@ -251,6 +251,7 @@ For karaoke with voices, romaji, and lyrics on the lock screen.
 
 **📚 Lyrics archive**
 - The songs in [ttml-archive-es](https://github.com/synakuno/ttml-archive-es), curated and translated into Spanish, load by themselves, go before every other source, and are updated when a correction is published. They also work offline once downloaded.
+- On Windows, [Lyric Harbor](https://github.com/synakuno/lyric-harbor) brings this same search and the archive to BetterLyrics.
 - On from the start only when the app is in Spanish. In other languages it is a switch in **Settings > Lyrics**.
 
 **🌍 10 languages**
@@ -386,6 +387,8 @@ You need JDK 17, the Android SDK, NDK `26.3.11579264`, Rust with the `aarch64-li
 | [AirLyrics](https://github.com/AirLyrics/AirLyrics) | AndSi-327 | The app this edition is built on: the floating window, the search, the editor, and Mochi Cat. Thank you! |
 | [Lyric Island](https://github.com/synakuno/lyric-island) | synakuno | The design and behavior of the card, the voices, and the second voice |
 | [BetterLyrics](https://github.com/jayfunc/BetterLyrics) | jayfunc | The Windows app that Lyric Island was made for |
+
+**On Windows:** [Lyric Harbor](https://github.com/synakuno/lyric-harbor) is the port of this app's lyrics search, as a BetterLyrics plugin.
 
 **Translations inherited from AirLyrics:** Traditional Chinese by [bingxyz](https://github.com/bingxyz) and Spanish by [NokiaXP](https://github.com/NokiaXP).
 
@@ -642,6 +645,7 @@ Para karaoke con voces, romaji y letra en la pantalla de bloqueo.
 
 **📚 Archivo de letras**
 - Las canciones de [ttml-archive-es](https://github.com/synakuno/ttml-archive-es), revisadas y traducidas al castellano, se cargan solas, van antes que cualquier otra fuente y se actualizan cuando se publica una corrección. Una vez descargadas funcionan sin conexión.
+- En Windows, [Lyric Harbor](https://github.com/synakuno/lyric-harbor) lleva esta misma búsqueda y el archivo a BetterLyrics.
 - Viene activado solo con la app en español. En los demás idiomas es un interruptor en **Ajustes > Letras**.
 
 **🌍 10 idiomas**
@@ -777,6 +781,8 @@ Hacen falta JDK 17, el SDK de Android, NDK `26.3.11579264`, Rust con el destino 
 | [AirLyrics](https://github.com/AirLyrics/AirLyrics) | AndSi-327 | La app de la que parte esta edición: la ventana flotante, la búsqueda, el editor y el Gato Mochi. ¡Gracias! |
 | [Lyric Island](https://github.com/synakuno/lyric-island) | synakuno | El diseño y el comportamiento de la tarjeta, las voces y la segunda voz |
 | [BetterLyrics](https://github.com/jayfunc/BetterLyrics) | jayfunc | La app de Windows para la que se hizo Lyric Island |
+
+**En Windows:** [Lyric Harbor](https://github.com/synakuno/lyric-harbor) es el port de la búsqueda de letras de esta app, como plugin de BetterLyrics.
 
 **Traducciones heredadas de AirLyrics:** chino tradicional de [bingxyz](https://github.com/bingxyz) y español de [NokiaXP](https://github.com/NokiaXP).
 
